@@ -133,3 +133,8 @@
   colour fields are all 'Ignore' except the cities/shading codes.
 - libgfortran treats CR before LF as end-of-record on every platform, so the
   CRLF .voa files read like LF ones.
+- Upstream infinite loop: CSZ1 with X <= 0 (LOG of a negative / 0/0) never
+  converges; reached by a KOP 6 curtain whose vertical spacing is shorter
+  than an element (fuzz case area_5_0022: the Fortran unit driver and the
+  JS both hang).  The JS now raises FortranHang the moment the ratio is NaN
+  (provably permanent), so terminating inputs are unaffected.

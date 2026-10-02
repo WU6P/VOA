@@ -7,7 +7,7 @@
 // the radial-ground ETA/CAYA...) left over from the previous call.  All its
 // locals therefore live in a per-run object (C.mufes), i.e. the values
 // persist exactly as long as the Fortran stack frame happens to.
-import { ftrunc, powc, sign, FortranStop } from './fortran.js';
+import { ftrunc, powc, sign, FortranStop, FortranHang } from './fortran.js';
 import {
   cx, cadd, csub, cmul, cmulr, cdivr, cdiv, conjg, rsub, radd, rdiv, cabs, csqrt, csq,
 } from './cplx.js';
@@ -58,6 +58,10 @@ export function cang(C, z) {
 }
 
 // ------------------------------------------------------------------ CSZ1
+// In each CSZ1 loop, once the convergence ratio is NaN it stays NaN (the
+// terms only propagate it), so the Fortran never leaves the loop: X <= 0
+// gives LOG(X) = NaN or 0/0 (curtains whose elements overlap, KOP 6).
+const hang = (X) => { throw new FortranHang('CSZ1 would loop forever (argument ' + X + '): antenna geometry is not physical'); };
 export function csz1(C, X) {
   const K = C.S.CON;
   const TESTQ = 4.0E-9;
@@ -70,6 +74,7 @@ export function csz1(C, X) {
       EN = EN + 1.0;
       TN = -TN * X2 * (2.0 * EN - 1.0) / ((2.0 * EN) * powc(2.0 * EN + 1.0, 2));
       if (Math.abs(TN / SI) <= TESTQ) break;
+      if (Number.isNaN(TN / SI)) hang(X);
       SI = SI + TN;
     }
     EN = 1.0;
@@ -79,6 +84,7 @@ export function csz1(C, X) {
       EN = EN + 1.0;
       TN = -TN * X2 * (2.0 * EN - 2.0) / ((2.0 * EN - 1.0) * powc(2.0 * EN, 2));
       if (Math.abs(TN / CI) <= TESTQ) break;
+      if (Number.isNaN(TN / CI)) hang(X);
       CI = CI + TN;
     }
     return [CI, -SI];
@@ -95,6 +101,7 @@ export function csz1(C, X) {
     res = cdiv(A, B);
     const T = cabs(res);
     if (Math.abs((T - TM1) / T) <= TESTQ) break;
+    if (Number.isNaN((T - TM1) / T)) hang(X);
     AM2 = AM1; AM1 = A; BM2 = BM1; BM1 = B; TM1 = T;
   }
   res = cadd(cx(0.0, K.PIO2), cdiv(cx(Math.cos(X), Math.sin(X)), cmul(cx(0.0, X), res)));

@@ -424,3 +424,7 @@ export function powc(x, n) {
 
 // Fortran STOP: ends the whole process (later input files are never run).
 export class FortranStop extends Error {}
+
+// The Fortran would loop forever here (no output exists to match): raised
+// instead of hanging, only once non-termination is certain.
+export class FortranHang extends Error {}
