@@ -5,7 +5,7 @@ variants: r4 (original float32), r8 (float64), dbg (float64 + state dump)."""
 import os, shutil, subprocess, sys, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REF = os.path.join(ROOT, 'ref')
-HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8'}
+HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8', 'dbgv': 'home_r8', 'r8v': 'home_r8'}
 
 
 def run(variant, deck_text, dump=None):

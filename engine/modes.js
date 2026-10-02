@@ -885,7 +885,7 @@ export function regmod(C) {
 // ------------------------------------------------------------------ ESMOD
 export function esmod(C) {
   const S = C.S, U = S.MUFS, R = S.RON, D = S.DON, K0 = S.CON, Z = S.ZON;
-  const SD = S.SIGD, E = S.ES, G = S.GEOG, A = S.ANOIS, Y = S.RAYS, M = S.MODES;
+  const SD = S.SIGD, E = S.ES, G = S.GEOG, A = S.ANOIS, Y = S.RAYS;
   const FREQ = S.FRQ.FREQ;
   let K = 1;
   for (let IS = 1; IS <= R.KM; IS++) if (E.FS[x3(2, K)] - E.FS[x3(2, IS)] > 0) K = IS;
@@ -911,8 +911,8 @@ export function esmod(C) {
   for (let IHOP = IHSRT; IHOP <= IHSTP; IHOP++) {
     IH = IH + 1;
     const GP = IHOP;
-    M.GHOP = D.GCD / GP;
-    const THET = 0.5 * M.GHOP;
+    const GHOP = D.GCD / GP;            // local in ESMOD (no COMMON /MODES/)
+    const THET = 0.5 * GHOP;
     const TANS = Math.sin(THET) / (1. - Math.cos(THET) + E.HS[K] / K0.RZ);
     const PSI = Math.atan(TANS);
     const SECS = 1. / Math.cos(PSI);
@@ -922,7 +922,7 @@ export function esmod(C) {
     const CDEL = Math.cos(DEL);
     const ADEL = DEL * K0.R2D;
     if (ADEL < D.AMIND) continue;
-    let PATH = 2. * Math.sin(.5 * M.GHOP) * (K0.RZ + E.HS[K]) / CDEL;
+    let PATH = 2. * Math.sin(.5 * GHOP) * (K0.RZ + E.HS[K]) / CDEL;
     const HOP = IHOP;
     PATH = HOP * PATH;
     const SFLOS = 32.45 + 20. * Math.log10(PATH * FREQ);

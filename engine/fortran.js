@@ -396,3 +396,23 @@ export function ipow(x, n) {
   }
   return r;
 }
+
+// REAL ** <integer constant>: gfortran expands constant powers at compile
+// time into a multiplication chain from GCC's powi_table (trans-expr.c
+// gfc_conv_powi), e.g. x**5 = (x*x*x)*(x*x), not the binary method above.
+const POWI_TABLE = [0, 1, 1, 2, 2, 3, 3, 4, 4, 6, 5, 6, 6, 10, 7, 9,
+  8, 16, 9, 16, 10, 12, 11, 13, 12, 17, 13, 18, 14, 24, 15, 26];
+export function powc(x, n) {
+  if (n === 0) return 1;
+  if (n < 0) return 1 / powc(x, -n);
+  if (n >= POWI_TABLE.length) throw new Error('powc: exponent table too small');
+  const cache = [];
+  cache[1] = x;
+  const rec = (k) => {
+    if (cache[k] !== undefined) return cache[k];
+    const a = rec(POWI_TABLE[k]);
+    const b = rec(k - POWI_TABLE[k]);
+    return (cache[k] = a * b);
+  };
+  return rec(n);
+}

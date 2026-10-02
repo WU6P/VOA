@@ -53,3 +53,18 @@
 - Every COMMON-block object is `Object.seal`ed: a misspelled member (e.g.
   SYGU vs the canonical SXGU in /ANOIS/) throws instead of silently creating
   a new property.  Found 2 such bugs on first run (SXGU/SXGL, GH_IPFG.IPFG).
+
+## Exact parity via V8 math (tools/v8math)
+- Residual differences vs the r8 oracle were all last-bit libm differences
+  (macOS libm vs V8's fdlibm), occasionally amplified by integer
+  truncation at exact ties: e.g. long-path HN(1)=0.5*GCD/(DR+DT) is exactly
+  3.0 in exact arithmetic when both ends use the inserted over-the-MUF mode
+  (GDFLX=GCDKM/XHOP); a 1-ulp acos difference in GCD flipped NHP 3 -> 2.
+- Fix: oracle variants r8v/dbgv link V8's src/base/ieee754.cc (same version
+  as node).  It must be compiled with clang DEFAULT fp-contract (FMA
+  fusion), as node builds it: with -ffp-contract=off ~0.5% of results are
+  1 ulp off; with defaults 220k/220k random inputs match Math.* exactly.
+  Math.pow is NOT V8's legacy::pow but the platform libm pow (100% match).
+- GCC folds sin(x)/cos(x) pairs into cexpi -> cexp(0+ix) on Darwin, which
+  bypasses sin/cos overrides; cexp is overridden too.
+- Result: full COMMON state bit-identical (rtol=0) on random circuits.

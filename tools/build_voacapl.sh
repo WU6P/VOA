@@ -20,5 +20,5 @@ for d in voa_lib hfmufesw; do
 done
 VSRC=$(sed -n '/_SOURCES *=/,/^$/p' "$SRC/voacapw/Makefile.am" | tr -d '\\' | tr ' \t' '\n\n' | grep '\.for$')
 for f in $VSRC; do $FC $BASE -cpp -I "$SRC/voacapw" -c "$SRC/voacapw/$f"; done
-$FC $BASE -o voacapl *.o
+$FC $BASE -o voacapl *.o $EXTRA_LIBS
 echo "built $OUT/voacapl"

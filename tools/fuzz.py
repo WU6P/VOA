@@ -137,6 +137,7 @@ def main():
     ap.add_argument('--methods', default='20,30')
     ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
     ap.add_argument('--r4', action='store_true', help='also measure float32 oracle noise')
+    ap.add_argument('--oracle', default='r8v', help='r8v (V8 math, exact) or r8 (platform libm)')
     ap.add_argument('--stop', type=int, default=0, help='stop after N failures')
     ap.add_argument('--state', action='store_true',
                     help='compare full COMMON-state dumps (dbg oracle) instead of printed output')
@@ -148,7 +149,7 @@ def main():
     if a.state:
         return state_mode(a, decks)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        refs = list(ex.map(lambda d: _safe(oracle_run, 'r8', d), decks))
+        refs = list(ex.map(lambda d: _safe(oracle_run, a.oracle, d), decks))
         r4s = list(ex.map(lambda d: _safe(oracle_run, 'r4', d), decks)) if a.r4 else None
     js = JS()
     stats = {}
@@ -185,7 +186,7 @@ def state_mode(a, decks):
     d = tempfile.mkdtemp(prefix='fuzzstate_')
     paths = [os.path.join(d, 'ref%05d.dump' % i) for i in range(len(decks))]
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        list(ex.map(lambda i: _safe(oracle_run, 'dbg', decks[i], paths[i]), range(len(decks))))
+        list(ex.map(lambda i: _safe(oracle_run, 'dbgv', decks[i], paths[i]), range(len(decks))))
     js = JS()
     bad = 0
     worst = 0.0

@@ -43,3 +43,12 @@ python3 "$T/gen_dumpst.py" > build_dbg/voacapw/dumpst.for
 python3 "$T/instrument.py" build_dbg
 "$T/build_voacapl.sh" build_dbg out_dbg $R8
 echo "instrumented oracle: $R/out_dbg/voacapl"
+
+# V8-math variants: same float64 build linked against V8's ieee754 (fdlibm)
+# so sin/cos/acos/exp/log... are bit-identical to node's Math.* -> the JS
+# port can be compared for exact equality.
+"$T/v8math/build.sh"
+V8L="$R/v8math/libm_override.o $R/v8math/ieee754.o $R/v8math/shim.o -lc++"
+EXTRA_LIBS="$V8L" "$T/build_voacapl.sh" build_r8 out_r8v $R8
+EXTRA_LIBS="$V8L" "$T/build_voacapl.sh" build_dbg out_dbgv $R8
+echo "V8-math oracles: $R/out_r8v/voacapl $R/out_dbgv/voacapl"

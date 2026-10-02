@@ -9,7 +9,7 @@ from fuzz import JS
 deck = open(sys.argv[1]).read()
 d = tempfile.mkdtemp(prefix='diag_')
 ref_dump, js_dump = os.path.join(d, 'ref.dump'), os.path.join(d, 'js.dump')
-ref_out = run('dbg', deck, ref_dump)
+ref_out = run(os.environ.get('VOA_ORACLE', 'dbgv'), deck, ref_dump)
 r = JS().run(deck, dump=True)
 if 'error' in r:
     print('JS error:', r['error']); sys.exit(2)

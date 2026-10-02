@@ -73,6 +73,21 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.ANTDAT = {});
+    B.NOSTAK = 0;
+    B.STKSPM = 0;
+    B.NUMBAY = 0;
+    B.BAYSPM = 0;
+    B.DIPLNM = 0;
+    B.RRSPM = 0;
+    B.STKHTM = 0;
+    B.STKRAT = new Float64Array(9);
+    B.BAYPHS = new Float64Array(15);
+    B.DFMHZ = 0;
+    B.OFMHZ = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.ANTNAMEC = {});
     B.ANTNAME = '';
     Object.seal(B);
@@ -121,6 +136,14 @@ export function newState() {
   {
     const B = (S.CCOEFF = {});
     B.COEFF = '';
+    Object.seal(B);
+  }
+  {
+    const B = (S.CCPARM = {});
+    B.UUST = 0;
+    B.NAT = 0;
+    B.AH1 = 0;
+    B.BH1 = 0;
     Object.seal(B);
   }
   {
@@ -214,6 +237,21 @@ export function newState() {
   {
     const B = (S.CQUIET = {});
     B.IQUIET = 0;
+    Object.seal(B);
+  }
+  {
+    const B = (S.CROS = {});
+    B.CPFR = 0;
+    B.CP11 = 0;
+    B.FR1 = 0;
+    B.H1 = 0;
+    B.PFR = 0;
+    B.P11 = 0;
+    B.P11S = 0;
+    B.Q2 = 0;
+    B.R2 = 0;
+    B.R3 = 0;
+    B.SL = 0;
     Object.seal(B);
   }
   {
@@ -338,6 +376,11 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.FLOORC = {});
+    B.FLOOR = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.FONE = {});
     B.ANEW = new Float64Array(4);
     B.BNEW = new Float64Array(4);
@@ -355,8 +398,38 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.FWAVE = {});
+    B.EIL = 0;
+    B.CEIL = 0;
+    B.XB = 0;
+    B.XS = 0;
+    B.XH = 0;
+    B.XR = 0;
+    B.C = new Float64Array(9);
+    B.R = new Float64Array(15);
+    B.PS = new Float64Array(15);
+    B.A = new Float64Array(9);
+    B.Y = new Float64Array(15);
+    B.Z = new Float64Array(9);
+    B.WAVE = 0;
+    B.BETA = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.GAIN_10 = {});
     B.GAIN10 = new Float64Array(2611);
+    Object.seal(B);
+  }
+  {
+    const B = (S.GENERAL = {});
+    B.D1 = 0;
+    B.E1 = 0;
+    B.F1 = 0;
+    B.P1 = 0;
+    B.Q1 = 0;
+    B.S1 = 0;
+    B.BETA = 0;
+    B.RLAMBDA = 0;
     Object.seal(B);
   }
   {
@@ -392,6 +465,17 @@ export function newState() {
     B.METHOD = 0;
     B.NOISE = 0;
     B.NPSL = 0;
+    Object.seal(B);
+  }
+  {
+    const B = (S.LOGP = {});
+    B.FI = new Float64Array(36);
+    B.RIM = new Float64Array(36);
+    B.X = new Float64Array(36);
+    B.Y = new Float64Array(36);
+    B.IEK = new Int32Array(36);
+    B.RL = new Float64Array(36);
+    B.H = new Float64Array(31);
     Object.seal(B);
   }
   {
@@ -651,6 +735,16 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.SURF = {});
+    B.RO = 0;
+    B.COSTH = 0;
+    B.SINTH = 0;
+    B.RNUMB = 0;
+    B.GAMMA = 0;
+    B.EPQ = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.TIME = {});
     B.IT = 0;
     B.GMT = 0;
@@ -679,6 +773,12 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.TRIG = {});
+    B.A = new Float64Array(363);
+    B.B = new Float64Array(363);
+    Object.seal(B);
+  }
+  {
     const B = (S.TWO = {});
     const buf = new Float64Array(5855);
     B.F2D = view(buf, 0, 576);
@@ -699,6 +799,24 @@ export function newState() {
   {
     const B = (S.TWO_AB = {});
     B.AB = new Float64Array(319);
+    Object.seal(B);
+  }
+  {
+    const B = (S.WARR = {});
+    B.W3 = new Float64Array(92);
+    B.W4 = new Float64Array(92);
+    B.W5 = new Float64Array(92);
+    B.W6 = new Float64Array(92);
+    B.W9 = new Float64Array(92);
+    B.W10 = new Float64Array(92);
+    Object.seal(B);
+  }
+  {
+    const B = (S.WWAR = {});
+    B.WW1 = new Float64Array(2822);
+    B.WW2 = new Float64Array(2822);
+    B.WW3 = new Float64Array(2822);
+    B.WW4 = new Float64Array(2822);
     Object.seal(B);
   }
   {
@@ -1095,6 +1213,83 @@ export const DUMP_ORDER = [
   ['CANTENNA', 'DIEL', 20, false],
   ['CANTENNA', 'ARRAY', 54600, false],
   ['CANTENNA', 'AEFF', 600, false],
+  ['GENERAL', 'D1', 0, false],
+  ['GENERAL', 'E1', 0, false],
+  ['GENERAL', 'F1', 0, false],
+  ['GENERAL', 'P1', 0, false],
+  ['GENERAL', 'Q1', 0, false],
+  ['GENERAL', 'S1', 0, false],
+  ['GENERAL', 'BETA', 0, false],
+  ['GENERAL', 'RLAMBDA', 0, false],
+  ['CROS', 'CPFR', 0, false],
+  ['CROS', 'CP11', 0, false],
+  ['CROS', 'FR1', 0, false],
+  ['CROS', 'H1', 0, false],
+  ['CROS', 'PFR', 0, false],
+  ['CROS', 'P11', 0, false],
+  ['CROS', 'P11S', 0, false],
+  ['CROS', 'Q2', 0, false],
+  ['CROS', 'R2', 0, false],
+  ['CROS', 'R3', 0, false],
+  ['CROS', 'SL', 0, false],
+  ['CCPARM', 'UUST', 0, false],
+  ['CCPARM', 'NAT', 0, true],
+  ['CCPARM', 'AH1', 0, false],
+  ['CCPARM', 'BH1', 0, false],
+  ['SURF', 'RO', 0, false],
+  ['SURF', 'COSTH', 0, false],
+  ['SURF', 'SINTH', 0, false],
+  ['SURF', 'RNUMB', 0, false],
+  ['SURF', 'GAMMA', 0, false],
+  ['SURF', 'EPQ', 0, false],
+  ['TRIG', 'A', 362, false],
+  ['TRIG', 'B', 362, false],
+  ['WARR', 'W3', 91, false],
+  ['WARR', 'W4', 91, false],
+  ['WARR', 'W5', 91, false],
+  ['WARR', 'W6', 91, false],
+  ['WARR', 'W9', 91, false],
+  ['WARR', 'W10', 91, false],
+  ['WWAR', 'WW1', 2821, false],
+  ['WWAR', 'WW2', 2821, false],
+  ['WWAR', 'WW3', 2821, false],
+  ['WWAR', 'WW4', 2821, false],
+  ['LOGP', 'FI', 35, false],
+  ['LOGP', 'RIM', 35, false],
+  ['LOGP', 'X', 35, false],
+  ['LOGP', 'Y', 35, false],
+  ['LOGP', 'IEK', 35, true],
+  ['LOGP', 'RL', 35, false],
+  ['LOGP', 'H', 30, false],
+  ['FLOORC', 'FLOOR', 0, false],
+  ['ANTDAT', 'NOSTAK', 0, true],
+  ['ANTDAT', 'STKSPM', 0, false],
+  ['ANTDAT', 'NUMBAY', 0, true],
+  ['ANTDAT', 'BAYSPM', 0, false],
+  ['ANTDAT', 'DIPLNM', 0, false],
+  ['ANTDAT', 'RRSPM', 0, false],
+  ['ANTDAT', 'STKHTM', 0, false],
+  ['ANTDAT', 'STKRAT', 8, false],
+  ['ANTDAT', 'BAYPHS', 14, false],
+  ['ANTDAT', 'DFMHZ', 0, false],
+  ['ANTDAT', 'OFMHZ', 0, false],
+  ['FWAVE', 'EIL', 0, false],
+  ['FWAVE', 'CEIL', 0, false],
+  ['FWAVE', 'XB', 0, false],
+  ['FWAVE', 'XS', 0, false],
+  ['FWAVE', 'XH', 0, false],
+  ['FWAVE', 'XR', 0, false],
+  ['FWAVE', 'C', 8, false],
+  ['FWAVE', 'R', 14, false],
+  ['FWAVE', 'PS', 14, false],
+  ['FWAVE', 'A', 8, false],
+  ['FWAVE', 'Y', 14, false],
+  ['FWAVE', 'Z', 8, false],
+  ['FWAVE', 'WAVE', 0, false],
+  ['FWAVE', 'BETA', 0, false],
+  ['CTYPE11G', 'GAIN_TYPE11', 91, false],
+  ['GAIN_10', 'GAIN10', 2610, false],
+  ['DESIGNFREQ', 'FREQDESIGN', 0, false],
 ];
 
 // dims of every array member, for debugging/inspection
@@ -1129,6 +1324,8 @@ export const DIMS = {
   'ALPHA.LBMAP': [2],
   'ALPHA.MODE': [13],
   'ALPHA.MODER': [13],
+  'ANTDAT.STKRAT': [8],
+  'ANTDAT.BAYPHS': [14],
   'CANTENNA.IATS': [20],
   'CANTENNA.ANTTYPE': [20],
   'CANTENNA.ANTNAME': [20],
@@ -1169,6 +1366,12 @@ export const DIMS = {
   'FRQ.FREA': [13],
   'FRQ.FREL': [29],
   'FRQ.ITXRCP': [2],
+  'FWAVE.C': [8],
+  'FWAVE.R': [14],
+  'FWAVE.PS': [14],
+  'FWAVE.A': [8],
+  'FWAVE.Y': [14],
+  'FWAVE.Z': [8],
   'GAIN_10.GAIN10': [90, 29],
   'GEOG.GYZ': [5],
   'GEOG.RAT': [5],
@@ -1178,6 +1381,13 @@ export const DIMS = {
   'GEOG.ARTIC': [5],
   'GEOG.SIGPAT': [5],
   'GEOG.EPSPAT': [5],
+  'LOGP.FI': [35],
+  'LOGP.RIM': [35],
+  'LOGP.X': [35],
+  'LOGP.Y': [35],
+  'LOGP.IEK': [35],
+  'LOGP.RL': [35],
+  'LOGP.H': [30],
   'LOSX.ANDVX': [45, 3],
   'LOSX.ADVX': [45, 3],
   'LOSX.AOFX': [45, 3],
@@ -1304,6 +1514,8 @@ export const DIMS = {
   'SSP.SUN': [2, 12],
   'TIME.UTIME': [24],
   'TIME.XLMT': [24],
+  'TRIG.A': [362],
+  'TRIG.B': [362],
   'TWO.F2D': [16, 6, 6],
   'TWO.P': [29, 16, 8],
   'TWO.ABP': [2, 9],
@@ -1312,6 +1524,16 @@ export const DIMS = {
   'TWO.SYS': [9, 16, 6],
   'TWO.PERR': [9, 4, 6],
   'TWO_AB.AB': [318],
+  'WARR.W3': [91],
+  'WARR.W4': [91],
+  'WARR.W5': [91],
+  'WARR.W6': [91],
+  'WARR.W9': [91],
+  'WARR.W10': [91],
+  'WWAR.WW1': [91, 31],
+  'WWAR.WW2': [91, 31],
+  'WWAR.WW3': [91, 31],
+  'WWAR.WW4': [91, 31],
   'ZON.ABPS': [7],
   'ZON.CREL': [7],
   'ZON.EFF': [7],

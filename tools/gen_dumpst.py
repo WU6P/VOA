@@ -25,6 +25,9 @@ DUMP_BLOCKS = [
     'FRQ', 'GEOG', 'GH_IPFG', 'INFORM', 'ION', 'LOSX', 'LPATH', 'MFAC',
     'MODES', 'MUFS', 'ONE', 'PANTENNA', 'PSCA', 'RAYS', 'REFLX', 'RON', 'SIGD',
     'SNCOM', 'SON', 'SSP', 'TIME', 'TON', 'TWO', 'TWO_AB', 'ZON', 'CANTENNA',
+    # antenna library (wp10dwin)
+    'GENERAL', 'CROS', 'CCPARM', 'SURF', 'TRIG', 'WARR', 'WWAR', 'LOGP', 'FLOORC',
+    'ANTDAT', 'FWAVE', 'CTYPE11G', 'GAIN_10', 'DESIGNFREQ',
 ]
 
 

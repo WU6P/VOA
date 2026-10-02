@@ -6,6 +6,7 @@
 // rounding.
 import { fmt, readFmt, readList, nint, ftrunc } from './fortran.js';
 import { unit } from './input.js';
+import { antinit2, antcal } from './ccir.js';
 
 // ------------------------------------------------------------- DAZEL0
 // Great-circle azimuth (deg) and distance (km); double precision in Fortran.
@@ -132,44 +133,6 @@ export function antmodel(iant, gain) {
   if (iant === 48) return fmt("(8hNOSC-95#,i2.2)", iant)[0];
   if (iant >= 90 && iant <= 99) return fmt("(8hExtern #,i2.2)", iant)[0];
   return 'Unknown???';
-}
-
-// ------------------------------------------------------------- SETMAXGAIN
-export function setmaxgain(C, freqoper) {
-  const P = C.S.CCIRPARM;
-  if (P.MODEGAIN === 0) P.GISO = P.PARM[1];
-  else throw new Error('SETMAXGAIN modegain ' + P.MODEGAIN + ' not ported yet');
-}
-
-// ------------------------------------------------------------- ANTINIT2 (types 0, 11)
-export function antinit2(C) {
-  const P = C.S.CCIRPARM;
-  const iant = nint(P.PARM[2]);
-  setmaxgain(C, P.PARM[5]);
-  if (iant === 11 || iant === 12) return;
-  if (iant === 0) {
-    // isotrope: umax=vmax=0, z6=1, then GAINORM with an uninitialised iperf.
-    // Z6 is never used for type 0 (ANTCAL returns giso).
-    P.UMAX = 0; P.VMAX = 0; P.Z6 = 1.;
-    return;
-  }
-  throw new Error('CCIR antenna type ' + iant + ' not ported yet');
-}
-
-// ------------------------------------------------------------- ANTCAL (types 0, 11)
-export function antcal(C, bmain, bazim, del) {
-  const S = C.S, P = S.CCIRPARM;
-  const jant = nint(P.PARM[2]);
-  let gain = P.GISO;
-  if (jant === 11) {
-    let ielev = nint(del);
-    if (ielev < 0) ielev = 0;
-    if (ielev > 90) ielev = 90;
-    gain = gain + S.CTYPE11G.GAIN_TYPE11[ielev + 1];
-  } else if (jant !== 0) {
-    throw new Error('ANTCAL type ' + jant + ' not ported yet');
-  }
-  return gain;
 }
 
 // ------------------------------------------------------------- ANTCALC (point-to-point)
