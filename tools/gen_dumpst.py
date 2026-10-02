@@ -77,7 +77,7 @@ def main():
     w("        CALL GET_ENVIRONMENT_VARIABLE('VOA_DUMP', FN)")
     w("        ON = LEN_TRIM(FN) .GT. 0")
     w('        IF (.NOT. ON) RETURN')
-    w('        LU = 99')
+    w('        LU = 977')
     w("        OPEN(LU, FILE=TRIM(FN), STATUS='REPLACE')")
     w('        DO 10 I = 1, %d' % total)
     w('   10   PREV(I) = 0.D0')
