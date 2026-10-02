@@ -1,0 +1,8252 @@
+{
+ "A11": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 6,
+    "name": "GAMMA",
+    "shape": [
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 24,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/esind.for:ESIND",
+   "voacapw/f2var.for:F2VAR",
+   "voacapw/versy.for:VERSY"
+  ]
+ },
+ "ALLMODE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "ABPS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "CREL",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "FLDST",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "HN",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "HP",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "PROB",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "RELY",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "RGAIN",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "SIGPOW",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "SN",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "SPRO",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "TGAIN",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "TIMED",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "TLOSS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "B",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "FSLOS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "GRLOS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "ADV",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "OBF",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "NMODE",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "TLLOW",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "TLHGH",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "EFF",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NREL",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NMMOD",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 1848,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/mpath.for:MPATH",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/serprb.for:SERPRB",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG"
+  ]
+ },
+ "ALPHA": {
+  "members": [
+   {
+    "bytes": 3,
+    "n": 12,
+    "name": "IMON",
+    "shape": [
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "CHARACTER*3"
+   },
+   {
+    "bytes": 10,
+    "n": 2,
+    "name": "ITRAN",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 10,
+    "n": 2,
+    "name": "IRCVR",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 10,
+    "n": 2,
+    "name": "LBMAP",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 2,
+    "n": 13,
+    "name": "MODE",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "CHARACTER*2"
+   },
+   {
+    "bytes": 2,
+    "n": 13,
+    "name": "MODER",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "CHARACTER*2"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "ITLAT",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "ITLONG",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "IRLAT",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "IRLONG",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "IRLATU",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "IRLONGU",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 5,
+    "n": 1,
+    "name": "NYEAR",
+    "shape": [],
+    "type": "CHARACTER*5"
+   }
+  ],
+  "size": 159,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/geom.for:GEOM",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/relbil.for:RELBIL"
+  ]
+ },
+ "ANOIS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ATNU",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ATNY",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "CC",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RCNSE",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DU",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SIGM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SXGU",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SXGL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KJ",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JK",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 48,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/anois1.for:ANOIS1",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/serprb.for:SERPRB"
+  ]
+ },
+ "ANTDAT": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NOSTAK",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "STKSPM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NUMBAY",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BAYSPM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DIPLNM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RRSPM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "STKHTM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 8,
+    "name": "STKRAT",
+    "shape": [
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "BAYPHS",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DFMHZ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "OFMHZ",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 124,
+  "used_in": [
+   "wp10dwin/curtain.for:CURTAIN",
+   "wp10dwin/f2.for:F2",
+   "wp10dwin/pattrn0.for:PATTRN0"
+  ]
+ },
+ "ANTNAMEC": {
+  "members": [
+   {
+    "bytes": 20,
+    "n": 1,
+    "name": "ANTNAME",
+    "shape": [],
+    "type": "CHARACTER*20"
+   }
+  ],
+  "size": 20,
+  "used_in": [
+   "voacapw/antcalc.for:ANTCALC"
+  ]
+ },
+ "AZEL": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZTLAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZTLON",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZTHT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZRLAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZRLON",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZRHT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZTAZ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZRAZ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZTELV",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZRELV",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZDGC",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZTAKOF",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZRAKOF",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 56,
+  "used_in": [
+   "voa_lib/dazel1.for:DAZEL1",
+   "voacapw/dazel.for:DAZEL",
+   "voacapw/distxy.for:DISTXY",
+   "voacapw/gridxy.for:GRIDXY"
+  ]
+ },
+ "CANTENNA": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NUMANTS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "IATS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 10,
+    "n": 20,
+    "name": "ANTTYPE",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 70,
+    "n": 20,
+    "name": "ANTNAME",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*70"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "XFQS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "XFQE",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "DESIGNFREQ",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 24,
+    "n": 20,
+    "name": "ANTFILE",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*24"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "BEAMMAIN",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "OFFAZIM",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "COND",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "DIEL",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 54600,
+    "name": "ARRAY",
+    "shape": [
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      91
+     ],
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 600,
+    "name": "AEFF",
+    "shape": [
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 245364,
+  "used_in": [
+   "voacapw/antcalc.for:ANTPRINT",
+   "voacapw/antcalc.for:ANTSAVE",
+   "voacapw/decred.for:DECRED",
+   "voacapw/gain.for:GAIN",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/pwrdb.for:PWRDB",
+   "voacapw/setvars.for:SETVARS"
+  ]
+ },
+ "CANTENNA_DECK": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NANTENNAS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 80,
+    "n": 22,
+    "name": "ANTENNAS",
+    "shape": [
+     [
+      1,
+      22
+     ]
+    ],
+    "type": "CHARACTER*80"
+   }
+  ],
+  "size": 1764,
+  "used_in": [
+   "voacapw/batch_s.for:BATCH_S"
+  ]
+ },
+ "CARD_DECK": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NCARDS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 80,
+    "n": 50,
+    "name": "CARDS",
+    "shape": [
+     [
+      1,
+      50
+     ]
+    ],
+    "type": "CHARACTER*80"
+   }
+  ],
+  "size": 4004,
+  "used_in": [
+   "voacapw/batch_s.for:BATCH_S"
+  ]
+ },
+ "CAREA": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IAREA",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/hfmufs.for:HFMUFS"
+  ]
+ },
+ "CAREAANT": {
+  "members": [
+   {
+    "bytes": 2,
+    "n": 65520,
+    "name": "IARRAY360",
+    "shape": [
+     [
+      1,
+      360
+     ],
+     [
+      1,
+      91
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "INTEGER*2"
+   }
+  ],
+  "size": 131040,
+  "used_in": [
+   "voacapw/antcalc.for:ANTPRINT",
+   "voacapw/antcalc.for:ANTSAVE",
+   "voacapw/gain.for:GAIN"
+  ]
+ },
+ "CAREACH": {
+  "members": [
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "AREACH",
+    "shape": [],
+    "type": "CHARACTER*1"
+   }
+  ],
+  "size": 1,
+  "used_in": [
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CBOTLINES": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NBOTLINES",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "LINESBOT",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 60,
+  "used_in": [
+   "voacapw/read_asc.for:READ_ASC",
+   "voacapw/voacap.for:VOACAP"
+  ]
+ },
+ "CCANCEL_BATCH": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ICANCEL_BATCH",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/cancel.for:COUNT_BATCH",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CCIRAF": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NCIRAF_TP",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 911,
+    "name": "CIRAF",
+    "shape": [
+     [
+      1,
+      911
+     ]
+    ],
+    "type": "CHARACTER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 911,
+    "name": "CIRAF_LAT",
+    "shape": [
+     [
+      1,
+      911
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 911,
+    "name": "CIRAF_LON",
+    "shape": [
+     [
+      1,
+      911
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 10936,
+  "used_in": [
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/rdciraf.for:RDCIRAF",
+   "voacapw/zones.for:ZONES_TO_TP"
+  ]
+ },
+ "CCIRAF_MAX": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 340,
+    "name": "CIRAF_LAT_MAX",
+    "shape": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      85
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 340,
+    "name": "CIRAF_LON_MAX",
+    "shape": [
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      85
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 2720,
+  "used_in": [
+   "voacapw/rdciraf.for:RDCIRAF"
+  ]
+ },
+ "CCIRAF_TP": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NTP",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 911,
+    "name": "IDX_TP",
+    "shape": [
+     [
+      1,
+      911
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 3648,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CCIRPARM": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "PARM",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "Z6",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "UMAX",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "VMAX",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GISO",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MODEGAIN",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 6,
+    "name": "GAINMAX",
+    "shape": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 30,
+    "name": "GAINMAXB",
+    "shape": [
+     [
+      1,
+      30
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 264,
+  "used_in": [
+   "voacapw/antcalc.for:ANTCALC",
+   "wp10dwin/antcal.for:ANTCAL",
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/ccirgain.for:CCIRGAIN",
+   "wp10dwin/readant.for:READANT",
+   "wp10dwin/setmaxga.for:SETMAXGAIN"
+  ]
+ },
+ "CCOEFF": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "COEFF",
+    "shape": [],
+    "type": "CHARACTER*4"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/redmap.for:REDMAP"
+  ]
+ },
+ "CCPARM": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "UUST",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NAT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "AH1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BH1",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 16,
+  "used_in": [
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/logparm.for:LOGPARM",
+   "wp10dwin/parmprec.for:PARMPREC"
+  ]
+ },
+ "CDAILY": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 12,
+    "name": "IDAILY",
+    "shape": [
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 48,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP"
+  ]
+ },
+ "CDAY": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IDAY",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outtop.for:OUTTOP"
+  ]
+ },
+ "CDISTANCE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IDISTANCE",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NDISTANCE",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHR",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 12,
+  "used_in": [
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CGAINS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "GAINT",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "GAINR",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 104,
+  "used_in": [
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/relbil.for:RELBIL"
+  ]
+ },
+ "CHARRIS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHARRIS",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CHOURS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NHOURS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "IHOURS",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 100,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outciraf.for:OUTCIRAF"
+  ]
+ },
+ "CLISTING": {
+  "members": [
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "LISTING",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "FORMFEED",
+    "shape": [],
+    "type": "CHARACTER*1"
+   }
+  ],
+  "size": 2,
+  "used_in": [
+   "voacapw/listin.for:LISTIN",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CMODEL": {
+  "members": [
+   {
+    "bytes": 8,
+    "n": 1,
+    "name": "MODEL",
+    "shape": [],
+    "type": "CHARACTER*8"
+   }
+  ],
+  "size": 8,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CNFREQS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NFREQS",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4"
+  ]
+ },
+ "CNORTH_POLE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "G_MAGNETIC_LAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "G_MAGNETIC_LON",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 8,
+  "used_in": [
+   "voacapw/geom.for:GEOM",
+   "voacapw/voacapw.for:SET_MAGNETIC_POLE"
+  ]
+ },
+ "CON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D2R",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DCL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GAMA",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PI",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PI2",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PIO2",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "R2D",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RZ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "VOFL",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 36,
+  "used_in": [
+   "hfmufesw/cang.for:CANG",
+   "hfmufesw/coll.for:COLL",
+   "hfmufesw/csz1.for:(main)",
+   "hfmufesw/ech.for:ECH",
+   "hfmufesw/mufesgan.for:MUFESGAN",
+   "hfmufesw/mutual.for:MUTUAL",
+   "hfmufesw/onej.for:ONEJ",
+   "hfmufesw/react.for:REACT",
+   "hfmufesw/resist.for:RESIST",
+   "hfmufesw/zmut.for:ZMUT",
+   "voacapw/anois1.for:ANOIS1",
+   "voacapw/babs.for:BABS",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/convh.for:CONVH",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/distxy.for:DISTXY",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/fdist.for:FDIST",
+   "voacapw/findf.for:FINDF",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/gain.for:GAIN",
+   "voacapw/geom.for:GEOM",
+   "voacapw/geotim.for:GEOTIM",
+   "voacapw/gettop.for:GETTOP",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/magvar.for:MAGVAR",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/penang.for:PENANG",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/serprb.for:SERPRB",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG",
+   "voacapw/tabs.for:TABS",
+   "voacapw/timvar.for:TIMVAR",
+   "voacapw/versy.for:VERSY",
+   "voacapw/virtim.for:VIRTIM",
+   "wp10dwin/iongain.for:IONGAIN2"
+  ]
+ },
+ "CONTRL": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "IELECT",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 12,
+    "name": "KTOUT",
+    "shape": [
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 12,
+    "name": "MONTHS",
+    "shape": [
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 12,
+    "name": "SUNSP",
+    "shape": [
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IANTOU",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ICARD",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "INTEG",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IRED",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ISOUT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ISPROC",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ISSN",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITYPE",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JDASH",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JFREQ",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JLONG",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KCARD",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KRUN",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MAPIN",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MAXNAM",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MONOLD",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MOREM",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MORES",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NUMNAM",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NUPROC",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MAXMET",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MSPEC",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "M100",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 248,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/fixlin.for:FIXLIN",
+   "voacapw/flolin.for:FLOLIN",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/lecden.for:LECDEN",
+   "voacapw/listin.for:LISTIN",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/mpath.for:MPATH",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG"
+  ]
+ },
+ "CPROGRESS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IAREA_BATCH",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 80,
+    "n": 1,
+    "name": "ALF_LABEL",
+    "shape": [],
+    "type": "CHARACTER*80"
+   }
+  ],
+  "size": 84,
+  "used_in": [
+   "voacapw/outarea.for:PROGRESS_LABEL",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CQUIET": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IQUIET",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/antcalc.for:ANTCALC",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CROS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "CPFR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "CP11",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "FR1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "H1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PFR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "P11",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "P11S",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "Q2",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "R2",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "R3",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SL",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 44,
+  "used_in": [
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/dirgain.for:DIRGAIN",
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/parmprec.for:PARMPREC"
+  ]
+ },
+ "CROUND": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IROUND",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CTIME": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NTIME",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "CTOPLINES": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NTOPLINES",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "LINESTOP",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 32,
+  "used_in": [
+   "voacapw/read_asc.for:READ_ASC",
+   "voacapw/voacap.for:VOACAP"
+  ]
+ },
+ "CTYPE11G": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "GAIN_TYPE11",
+    "shape": [
+     [
+      1,
+      91
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 364,
+  "used_in": [
+   "wp10dwin/antcal.for:ANTCAL",
+   "wp10dwin/ccirgain.for:CCIRGAIN",
+   "wp10dwin/readant.for:READANT"
+  ]
+ },
+ "CUR": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DIJ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "EIL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "HIJ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KODE",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 16,
+  "used_in": [
+   "hfmufesw/coll.for:COLL",
+   "hfmufesw/ech.for:ECH",
+   "hfmufesw/mufesgan.for:MUFESGAN",
+   "hfmufesw/zmut.for:ZMUT"
+  ]
+ },
+ "C_BAR": {
+  "members": [
+   {
+    "bytes": 8,
+    "n": 1,
+    "name": "PCT_DONE",
+    "shape": [],
+    "type": "REAL*8"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "S_PCT_DONE",
+    "shape": [],
+    "type": "CHARACTER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PCT_FACT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IABORT_DIR",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 20,
+  "used_in": [
+   "wp10dwin/dirgain.for:DIRGAIN"
+  ]
+ },
+ "C_METHOD_USED": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "METHOD_USED",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/genois.for:GENOIS"
+  ]
+ },
+ "C_NOISE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MODE_N1",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MODE_N2",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MODE_N3",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 12,
+  "used_in": [
+   "voacapw/genois.for:GENOIS"
+  ]
+ },
+ "C_NOISES": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XN_ATNOS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XN_GALACTIC",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XN_MMN",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 12,
+  "used_in": [
+   "voacapw/genois.for:GENOIS"
+  ]
+ },
+ "C_S_TO_I": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "I_S_TO_I",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "DATR": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "WT",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "XT",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NPL",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XNPL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TWDIV",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 176,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/gethp.for:GETHP",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "DESIGNFREQ": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "FREQDESIGN",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/antcalc.for:ANTCALC",
+   "wp10dwin/readant.for:READANT",
+   "wp10dwin/setmaxga.for:SETMAXGAIN"
+  ]
+ },
+ "DON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ALATD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "AMIN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "AMIND",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BTR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BTRD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DLONG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DMP",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ERTR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GCD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GCDKM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PMP",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PWR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TLAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TLATD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TLONG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TLONGD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RSN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SIGTR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RLAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RLATD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RLONG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RLONGD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BRTD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "FLUX",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ULAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ULATD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ULONG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ULONGD",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SSN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D90R",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D50R",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D10R",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D90S",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D50S",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D10S",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 140,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/anois1.for:ANOIS1",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/fdist.for:FDIST",
+   "voacapw/findf.for:FINDF",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/gain.for:GAIN",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/geom.for:GEOM",
+   "voacapw/geotim.for:GEOTIM",
+   "voacapw/gmloss.for:GMLOSS",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/mpath.for:MPATH",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/sang.for:SANG",
+   "voacapw/seltxr.for:SELTXR_ALEX",
+   "voacapw/seltxr.for:SELTXR_ORIG",
+   "voacapw/serprb.for:SERPRB",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG"
+  ]
+ },
+ "DOS_COL": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NCOLORS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 6,
+    "n": 20,
+    "name": "COLORS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*6"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "INDEX_DOS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 6,
+    "n": 20,
+    "name": "DOSCOL",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*6"
+   }
+  ],
+  "size": 324,
+  "used_in": [
+   "voa_lib/col_dos.for:COL_DOS",
+   "voa_lib/doscolr.for:DOSCOLR",
+   "voa_lib/icoldos.for:ICOLDOS"
+  ]
+ },
+ "DUDL_NOIS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DU_NOIS",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DL_NOIS",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 104,
+  "used_in": [
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/relbil.for:RELBIL"
+  ]
+ },
+ "ES": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 15,
+    "name": "FS",
+    "shape": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "HS",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 80,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esind.for:ESIND",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/setlng.for:SETLNG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG"
+  ]
+ },
+ "FIELDS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "METHOD",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 50,
+    "n": 1,
+    "name": "METHODNAME",
+    "shape": [],
+    "type": "CHARACTER*50"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ICOEFFS",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "YEAR",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 8,
+    "n": 10,
+    "name": "MONTHA",
+    "shape": [
+     [
+      1,
+      10
+     ]
+    ],
+    "type": "REAL*8"
+   },
+   {
+    "bytes": 4,
+    "n": 10,
+    "name": "SSNA",
+    "shape": [
+     [
+      1,
+      10
+     ]
+    ],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 8,
+    "n": 10,
+    "name": "QINDEXA",
+    "shape": [
+     [
+      1,
+      10
+     ]
+    ],
+    "type": "REAL*8"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHR1",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHR2",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHRINC",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITIMECODE",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 10,
+    "n": 1,
+    "name": "TLATDEG",
+    "shape": [],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 10,
+    "n": 1,
+    "name": "TLONDEG",
+    "shape": [],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 20,
+    "n": 1,
+    "name": "TNAME",
+    "shape": [],
+    "type": "CHARACTER*20"
+   },
+   {
+    "bytes": 10,
+    "n": 1,
+    "name": "RLATDEG",
+    "shape": [],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 10,
+    "n": 1,
+    "name": "RLONDEG",
+    "shape": [],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 20,
+    "n": 1,
+    "name": "RNAME",
+    "shape": [],
+    "type": "CHARACTER*20"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IPATH",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GCDKM",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GCDNMI",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GCDMI",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TAZR",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 11,
+    "name": "FREQ",
+    "shape": [
+     [
+      1,
+      11
+     ]
+    ],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NOISE",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "AMIND",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XLUFP",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RSN",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PMP",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DMPX",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "FPROB",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 8,
+    "n": 1,
+    "name": "REC_DIR",
+    "shape": [],
+    "type": "CHARACTER*8"
+   },
+   {
+    "bytes": 12,
+    "n": 1,
+    "name": "REC_FILE",
+    "shape": [],
+    "type": "CHARACTER*12"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "REC_BEAR",
+    "shape": [],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "REC_GAIN",
+    "shape": [],
+    "type": "REAL*4"
+   }
+  ],
+  "size": 490,
+  "used_in": [
+   "voacapw/batch.for:BATCH",
+   "voacapw/gettr.for:GETTR",
+   "voacapw/read_asc.for:READ_ASC",
+   "voacapw/voacap.for:VOACAP"
+  ]
+ },
+ "FIELDSA": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NUMANTS",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "INDEX_ANT",
+    "shape": [],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "MINFREQ",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "MAXFREQ",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "DESIGN_FREQ",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 8,
+    "n": 4,
+    "name": "XMTR_DIR",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "CHARACTER*8"
+   },
+   {
+    "bytes": 12,
+    "n": 4,
+    "name": "XMTR_FILE",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "CHARACTER*12"
+   },
+   {
+    "bytes": 10,
+    "n": 4,
+    "name": "XMTR_MODEL",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "BEAM_MAIN",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "TXPOWER",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL*4"
+   }
+  ],
+  "size": 208,
+  "used_in": [
+   "voacapw/batch.for:BATCH",
+   "voacapw/gettr.for:GETTR",
+   "voacapw/read_asc.for:READ_ASC",
+   "voacapw/voacap.for:VOACAP"
+  ]
+ },
+ "FIELD_SSN": {
+  "members": [
+   {
+    "bytes": 8,
+    "n": 5,
+    "name": "FLAT",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL*8"
+   },
+   {
+    "bytes": 8,
+    "n": 5,
+    "name": "FLON",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL*8"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "UTIME",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "INTEGER*4"
+   },
+   {
+    "bytes": 8,
+    "n": 5,
+    "name": "FOF2",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL*8"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "SSN_EFF",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL*4"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SSN_AVE",
+    "shape": [],
+    "type": "REAL*4"
+   }
+  ],
+  "size": 164,
+  "used_in": [
+   "voacapw/read_asc.for:READ_ASC"
+  ]
+ },
+ "FILES": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LUI",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LUO",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU2",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU5",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU6",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU15",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU16",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU20",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU25",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU26",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LU35",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 44,
+  "used_in": [
+   "voacapw/anois1.for:ANOIS1",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/fixlin.for:FIXLIN",
+   "voacapw/flolin.for:FLOLIN",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/gphbod.for:GPHBOD",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/listin.for:LISTIN",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/mpath.for:MPATH",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outlay.for:OUTLAY",
+   "voacapw/outlin.for:OUTLIN",
+   "voacapw/outmuf.for:OUTMUF",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG",
+   "voacapw/tabbod.for:TABBOD",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "FLOORC": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "FLOOR",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/ccirgain.for:CCIRGAIN"
+  ]
+ },
+ "FONE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "ANEW",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "BNEW",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2,
+    "name": "ACHI",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2,
+    "name": "BCHI",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 40,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/redmap.for:REDMAP"
+  ]
+ },
+ "FRQ": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "FREA",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 29,
+    "name": "FREL",
+    "shape": [
+     [
+      1,
+      29
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "FREQ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JMODE",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 2,
+    "name": "ITXRCP",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 184,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/babs.for:BABS",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/fdist.for:FDIST",
+   "voacapw/findf.for:FINDF",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/gettop.for:GETTOP",
+   "voacapw/gmloss.for:GMLOSS",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/penang.for:PENANG",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/selmod.for:SELMOD",
+   "voacapw/seltxr.for:SELTXR_ALEX",
+   "voacapw/seltxr.for:SELTXR_ORIG",
+   "voacapw/setluf.for:SETLUF",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG",
+   "voacapw/tabbod.for:TABBOD",
+   "voacapw/tabs.for:TABS"
+  ]
+ },
+ "FWAVE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "EIL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "CEIL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XB",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XH",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 8,
+    "name": "C",
+    "shape": [
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "R",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "PS",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 8,
+    "name": "A",
+    "shape": [
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "Y",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 8,
+    "name": "Z",
+    "shape": [
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "WAVE",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BETA",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 296,
+  "used_in": [
+   "wp10dwin/f2.for:F2",
+   "wp10dwin/pattrn0.for:PATTRN0"
+  ]
+ },
+ "GAIN_10": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 2610,
+    "name": "GAIN10",
+    "shape": [
+     [
+      1,
+      90
+     ],
+     [
+      1,
+      29
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 10440,
+  "used_in": [
+   "wp10dwin/antcal.for:ANTCAL",
+   "wp10dwin/readant.for:READANT"
+  ]
+ },
+ "GENERAL": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "D1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "E1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "F1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "P1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "Q1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "S1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BETA",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RLAMBDA",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 32,
+  "used_in": [
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/dirgain.for:DIRGAIN",
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/logparm.for:LOGPARM",
+   "wp10dwin/parmprec.for:PARMPREC",
+   "wp10dwin/trigfun.for:TRIGFUN"
+  ]
+ },
+ "GEOG": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "GYZ",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "RAT",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "GMDIP",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "CLCK",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "ABIY",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "ARTIC",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "SIGPAT",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "EPSPAT",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 160,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/babs.for:BABS",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/f2var.for:F2VAR",
+   "voacapw/gain.for:GAIN",
+   "voacapw/geom.for:GEOM",
+   "voacapw/geotim.for:GEOTIM",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/magvar.for:MAGVAR",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/setlng.for:SETLNG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/setvars.for:SETVARS",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG",
+   "voacapw/tabs.for:TABS",
+   "voacapw/timvar.for:TIMVAR",
+   "voacapw/versy.for:VERSY"
+  ]
+ },
+ "GH_IPFG": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IPFG",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/regmod.for:REGMOD"
+  ]
+ },
+ "HFMUFES_ONE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "D1D",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "ELL",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NMX",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NO",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "ZS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "COMPLEX"
+   }
+  ],
+  "size": 248,
+  "used_in": [
+   "hfmufesw/mufesgan.for:MUFESGAN",
+   "hfmufesw/sim.for:SIM"
+  ]
+ },
+ "INFORM": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "INFO",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHSHR",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHLNG",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 12,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/fdist.for:FDIST",
+   "voacapw/findf.for:FINDF",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/seltxr.for:SELTXR_ALEX",
+   "voacapw/seltxr.for:SELTXR_ORIG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/setvars.for:SETVARS",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG"
+  ]
+ },
+ "ION": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHRE",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHRO",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IHRS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LUFP",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "METHOD",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NOISE",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NPSL",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 28,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/geom.for:GEOM",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/mpath.for:MPATH",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outlin.for:OUTLIN",
+   "voacapw/outmuf.for:OUTMUF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/serprb.for:SERPRB",
+   "voacapw/setgph.for:SETGPH",
+   "voacapw/setluf.for:SETLUF",
+   "voacapw/setout.for:SETOUT"
+  ]
+ },
+ "LOGP": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 35,
+    "name": "FI",
+    "shape": [
+     [
+      1,
+      35
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 35,
+    "name": "RIM",
+    "shape": [
+     [
+      1,
+      35
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 35,
+    "name": "X",
+    "shape": [
+     [
+      1,
+      35
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 35,
+    "name": "Y",
+    "shape": [
+     [
+      1,
+      35
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 35,
+    "name": "IEK",
+    "shape": [
+     [
+      1,
+      35
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 35,
+    "name": "RL",
+    "shape": [
+     [
+      1,
+      35
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 30,
+    "name": "H",
+    "shape": [
+     [
+      1,
+      30
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 960,
+  "used_in": [
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/logparm.for:LOGPARM",
+   "wp10dwin/parmprec.for:PARMPREC"
+  ]
+ },
+ "LOSX": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "ANDVX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "ADVX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "AOFX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "ARFX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "GRLOSX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "TGAINX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "TLSKM",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 45,
+    "name": "EFFLP",
+    "shape": [
+     [
+      1,
+      45
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "IAFTXR",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 3972,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/findf.for:FINDF",
+   "voacapw/gmloss.for:GMLOSS",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/seltxr.for:SELTXR_ALEX",
+   "voacapw/seltxr.for:SELTXR_ORIG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG"
+  ]
+ },
+ "LPATH": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GCDLNG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 90,
+    "name": "TXRGML",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DELOPT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GMIN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "YMIN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2,
+    "name": "LTXRGM",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 384,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/gettop.for:GETTOP",
+   "voacapw/gmloss.for:GMLOSS",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/seltxr.for:SELTXR_ALEX",
+   "voacapw/seltxr.for:SELTXR_ORIG"
+  ]
+ },
+ "METSET": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITRUN",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITOUT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 40,
+    "name": "JTRUN",
+    "shape": [
+     [
+      1,
+      40
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 40,
+    "name": "JTOUT",
+    "shape": [
+     [
+      1,
+      40
+     ]
+    ],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 328,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/listin.for:LISTIN",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/setout.for:SETOUT",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "MFAC": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "F2M3",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "HPF2",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "ZENANG",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "ZENMAX",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IEDP",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "FSECV",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 96,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/f2var.for:F2VAR",
+   "voacapw/genion.for:GENION",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/lecden.for:LECDEN",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/outpar.for:OUTPAR"
+  ]
+ },
+ "MODES": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GHOP",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "DELMOD",
+    "shape": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "HPMOD",
+    "shape": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "HTMOD",
+    "shape": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "FVMOD",
+    "shape": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "ITMOD",
+    "shape": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "AFMOD",
+    "shape": [
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 436,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/fdist.for:FDIST",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/regmod.for:REGMOD"
+  ]
+ },
+ "MUFS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "EMUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "F1MUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "F2MUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "ESMUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "ALLMUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "FOT",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "XLUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "HPF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "ANGMUF",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MODMUF",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "SIGL",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "SIGU",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "DELMUF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "HPMUF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "HTMUF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "FVMUF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "AFMUF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "NHOPMF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "YFOT",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "YHPF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "YMUF",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 1044,
+  "used_in": [
+   "voacapw/alosfv.for:ALOSFV",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/frqcom.for:FRQCOM",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outlay.for:OUTLAY",
+   "voacapw/outmuf.for:OUTMUF",
+   "voacapw/prbmuf.for:PRBMUF",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/setgph.for:SETGPH",
+   "voacapw/setluf.for:SETLUF",
+   "voacapw/setout.for:SETOUT",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG",
+   "voacapw/tabbod.for:TABBOD"
+  ]
+ },
+ "MUT": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "CFAC",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "CT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "H2",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PROD1",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RHI2",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "R21",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "X21",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "Y0",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "Z0",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 36,
+  "used_in": [
+   "hfmufesw/mufesgan.for:MUFESGAN",
+   "hfmufesw/mutual.for:MUTUAL",
+   "hfmufesw/react.for:REACT",
+   "hfmufesw/resist.for:RESIST"
+  ]
+ },
+ "NAMEX": {
+  "members": [
+   {
+    "bytes": 10,
+    "n": 100,
+    "name": "NAMES",
+    "shape": [
+     [
+      1,
+      100
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 85,
+    "n": 1,
+    "name": "INPUT",
+    "shape": [],
+    "type": "CHARACTER*85"
+   }
+  ],
+  "size": 1085,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/listin.for:LISTIN",
+   "voacapw/monitr.for:MONITR"
+  ]
+ },
+ "ONE": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 6,
+    "name": "IA",
+    "shape": [
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 6,
+    "name": "IB",
+    "shape": [
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 60,
+    "name": "IKIM",
+    "shape": [
+     [
+      1,
+      10
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 275,
+    "name": "ESLCOF",
+    "shape": [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      55
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 427,
+    "name": "ESMCOF",
+    "shape": [
+     [
+      1,
+      7
+     ],
+     [
+      1,
+      61
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 275,
+    "name": "ESUCOF",
+    "shape": [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      55
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 988,
+    "name": "F2COF",
+    "shape": [
+     [
+      1,
+      13
+     ],
+     [
+      1,
+      76
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 441,
+    "name": "FM3COF",
+    "shape": [
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      49
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 198,
+    "name": "ERCOF",
+    "shape": [
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      22
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 10704,
+  "used_in": [
+   "voacapw/redaily.for:REDAILY",
+   "voacapw/redmap.for:REDMAP",
+   "voacapw/versy.for:VERSY",
+   "voacapw/virtim.for:VIRTIM",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "OUTFMT": {
+  "members": [
+   {
+    "bytes": 6,
+    "n": 26,
+    "name": "KLINE",
+    "shape": [
+     [
+      1,
+      26
+     ]
+    ],
+    "type": "CHARACTER*6"
+   }
+  ],
+  "size": 156,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/fixlin.for:FIXLIN",
+   "voacapw/flolin.for:FLOLIN",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF"
+  ]
+ },
+ "OUTGH": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "PLOTI",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "PLOTJ",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "PLOTK",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "XOUT",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NPLOTS",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 344,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/gphbod.for:GPHBOD",
+   "voacapw/outtab.for:OUTTAB",
+   "voacapw/setgph.for:SETGPH",
+   "voacapw/tabbod.for:TABBOD"
+  ]
+ },
+ "OUTLAB": {
+  "members": [
+   {
+    "bytes": 5,
+    "n": 11,
+    "name": "LABEL",
+    "shape": [
+     [
+      1,
+      11
+     ]
+    ],
+    "type": "CHARACTER*5"
+   },
+   {
+    "bytes": 2,
+    "n": 5,
+    "name": "LAYTYP",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "CHARACTER*2"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "IEAST",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "INORTH",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "ISOUTH",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 1,
+    "n": 1,
+    "name": "IWEST",
+    "shape": [],
+    "type": "CHARACTER*1"
+   },
+   {
+    "bytes": 5,
+    "n": 1,
+    "name": "LABLI",
+    "shape": [],
+    "type": "CHARACTER*5"
+   },
+   {
+    "bytes": 5,
+    "n": 1,
+    "name": "LABLJ",
+    "shape": [],
+    "type": "CHARACTER*5"
+   },
+   {
+    "bytes": 5,
+    "n": 1,
+    "name": "LABLK",
+    "shape": [],
+    "type": "CHARACTER*5"
+   }
+  ],
+  "size": 84,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/geom.for:GEOM",
+   "voacapw/gphbod.for:GPHBOD",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outmuf.for:OUTMUF",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/setgph.for:SETGPH"
+  ]
+ },
+ "OUTPRT": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 26,
+    "name": "LINBOT",
+    "shape": [
+     [
+      1,
+      26
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "LINBD",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 15,
+    "name": "LINTOP",
+    "shape": [
+     [
+      1,
+      15
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 14,
+    "name": "LINTP",
+    "shape": [
+     [
+      1,
+      14
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GRPTYP",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JOUT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LINBYP",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LINES",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LINMAX",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LINTYP",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "LPAGES",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NLINE",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 308,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/gphbod.for:GPHBOD",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outant.for:OUTANT",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outgph.for:OUTGPH",
+   "voacapw/outlay.for:OUTLAY",
+   "voacapw/outlin.for:OUTLIN",
+   "voacapw/outmuf.for:OUTMUF",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/outtab.for:OUTTAB",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/setout.for:SETOUT",
+   "voacapw/tabbod.for:TABBOD"
+  ]
+ },
+ "PANTENNA": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "PWRKW",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "PWRDBA",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 160,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/pwrdb.for:PWRDB"
+  ]
+ },
+ "PON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 40,
+    "name": "INDEX",
+    "shape": [
+     [
+      1,
+      20
+     ],
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "IPIVOT",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 20,
+    "name": "PIVOT",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 320,
+  "used_in": [
+   "hfmufesw/cmpinv.for:CMPINV",
+   "hfmufesw/matinv.for:MATINV",
+   "hfmufesw/sqmult.for:SQMULT"
+  ]
+ },
+ "PSCA": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "PSC",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "PSCB",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IPSC",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 36,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/esind.for:ESIND",
+   "voacapw/f2var.for:F2VAR"
+  ]
+ },
+ "RAYS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 40,
+    "name": "ANG",
+    "shape": [
+     [
+      1,
+      40
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 6000,
+    "name": "IFOB",
+    "shape": [
+     [
+      1,
+      40
+     ],
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NANG",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 24164,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/findf.for:FINDF",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/sang.for:SANG",
+   "voacapw/setlng.for:SETLNG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/setvars.for:SETVARS"
+  ]
+ },
+ "REFLX": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "DELFX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "HPFLX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "HTFLX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "GDFLX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "FVFLX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "DSKPKM",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "DELSKP",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "HPSKP",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "HTSKP",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "DMAXKM",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "FVSKP",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3,
+    "name": "ISKP",
+    "shape": [
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "IMODE",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "AFFLX",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 15,
+    "name": "DELPEN",
+    "shape": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "GML",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 135,
+    "name": "FHP",
+    "shape": [
+     [
+      1,
+      45
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 5004,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/fdist.for:FDIST",
+   "voacapw/findf.for:FINDF",
+   "voacapw/gmloss.for:GMLOSS",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/penang.for:PENANG",
+   "voacapw/seltxr.for:SELTXR_ALEX",
+   "voacapw/seltxr.for:SELTXR_ORIG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG"
+  ]
+ },
+ "RGRID": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IPROJ",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PLAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "PLON",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XMIN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XMAX",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "YYMIN",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "YMAX",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NX",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NY",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 36,
+  "used_in": [
+   "voacapw/decred.for:DECRED",
+   "voacapw/gridxy.for:GRIDXY",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/outarea.for:OUTAREA"
+  ]
+ },
+ "RON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "CLAT",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "CLONG",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "GLAT",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 5,
+    "name": "RD",
+    "shape": [
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 15,
+    "name": "FI",
+    "shape": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 15,
+    "name": "YI",
+    "shape": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 15,
+    "name": "HI",
+    "shape": [
+     [
+      1,
+      3
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 150,
+    "name": "HPRIM",
+    "shape": [
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 150,
+    "name": "HTRUE",
+    "shape": [
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 150,
+    "name": "FVERT",
+    "shape": [
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KM",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KFX",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 150,
+    "name": "AFAC",
+    "shape": [
+     [
+      1,
+      30
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 150,
+    "name": "HTR",
+    "shape": [
+     [
+      1,
+      50
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 150,
+    "name": "FNSQ",
+    "shape": [
+     [
+      1,
+      50
+     ],
+     [
+      1,
+      3
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 3868,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/alosfv.for:ALOSFV",
+   "voacapw/bendy.for:BENDY",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/esind.for:ESIND",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/f2var.for:F2VAR",
+   "voacapw/findf.for:FINDF",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/genion.for:GENION",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/geom.for:GEOM",
+   "voacapw/geotim.for:GEOTIM",
+   "voacapw/gethp.for:GETHP",
+   "voacapw/gettop.for:GETTOP",
+   "voacapw/inmuf.for:INMUF",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/ionset.for:IONSET",
+   "voacapw/lecden.for:LECDEN",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/oution.for:OUTION",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/pen.for:PEN",
+   "voacapw/penang.for:PENANG",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/selmod.for:SELMOD",
+   "voacapw/setlng.for:SETLNG",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/setvars.for:SETVARS",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG",
+   "voacapw/timvar.for:TIMVAR",
+   "voacapw/versy.for:VERSY"
+  ]
+ },
+ "RTANT": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XETA",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XSIG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XEPS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XND",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XNL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XNH",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "TEX",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITANT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IRANT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RETA",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RSIG",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "REPS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RND",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RNL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RNH",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 4,
+    "name": "REX",
+    "shape": [
+     [
+      1,
+      4
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "TEFF",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "REFF",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2,
+    "name": "KASANT",
+    "shape": [
+     [
+      1,
+      2
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITSANT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JTSANT",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 112,
+  "used_in": [
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF"
+  ]
+ },
+ "SIGD": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DSL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ASM",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DSU",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "AGLAT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DSLF",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ASMF",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "DSUF",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ACAV",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "FEAV",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "AFE",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "BFE",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "HNU",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "HTLOSS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XNUZ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XVE",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 60,
+  "used_in": [
+   "voacapw/babs.for:BABS",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/settxr.for:SETTXR_ALEX",
+   "voacapw/settxr.for:SETTXR_ORIG",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG"
+  ]
+ },
+ "SNCOM": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "SNXX",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 52,
+  "used_in": [
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/relbil.for:RELBIL"
+  ]
+ },
+ "SON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "ANGLE",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "ANGLER",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "CPROB",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DBLOS",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DBLOSL",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DBLOSU",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DBU",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DELAY",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "DBW",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "NHP",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "XNYNOIS",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "PROBMP",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "RELIAB",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "SNDB",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "SNPR",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "SNRLW",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "SNRUP",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "SPROB",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "VHIGH",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 13,
+    "name": "RNEFF",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 1,
+    "n": 13,
+    "name": "MDL",
+    "shape": [
+     [
+      1,
+      13
+     ]
+    ],
+    "type": "CHARACTER*1"
+   }
+  ],
+  "size": 1053,
+  "used_in": [
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/mpath.for:MPATH",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtab.for:OUTTAB",
+   "voacapw/relbil.for:RELBIL",
+   "voacapw/serprb.for:SERPRB",
+   "voacapw/setluf.for:SETLUF"
+  ]
+ },
+ "SSP": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "SUN",
+    "shape": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "MONTH",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 100,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/ef1var.for:EF1VAR",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/timvar.for:TIMVAR"
+  ]
+ },
+ "SURF": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RO",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "COSTH",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SINTH",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "RNUMB",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GAMMA",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "EPQ",
+    "shape": [],
+    "type": "REAL"
+   }
+  ],
+  "size": 24,
+  "used_in": [
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/logparm.for:LOGPARM",
+   "wp10dwin/parmprec.for:PARMPREC",
+   "wp10dwin/surfim.for:SURFIM"
+  ]
+ },
+ "TIME": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "IT",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GMT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "UTIME",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GMTR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 24,
+    "name": "XLMT",
+    "shape": [
+     [
+      1,
+      24
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ITIM",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "JTX",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 212,
+  "used_in": [
+   "voacapw/anois1.for:ANOIS1",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/curmuf.for:CURMUF_ALEX",
+   "voacapw/curmuf.for:CURMUF_ORIG",
+   "voacapw/decred.for:DECRED",
+   "voacapw/fobby.for:FOBBY",
+   "voacapw/frqcom.for:FRQCOM",
+   "voacapw/geotim.for:GEOTIM",
+   "voacapw/gphbod.for:GPHBOD",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/ionplt.for:IONPLT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/nommuf.for:NOMMUF",
+   "voacapw/out_si.for:OUT_SI",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outbod.for:OUTBOD",
+   "voacapw/outbod.for:OUTBOD2",
+   "voacapw/outbod.for:OUTBOD3",
+   "voacapw/outbod.for:OUTBOD4",
+   "voacapw/outbod2.for:OUTBOD2",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outlay.for:OUTLAY",
+   "voacapw/outmuf.for:OUTMUF",
+   "voacapw/outpar.for:OUTPAR",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/setluf.for:SETLUF",
+   "voacapw/setout.for:SETOUT",
+   "voacapw/tabbod.for:TABBOD",
+   "voacapw/timvar.for:TIMVAR",
+   "voacapw/virtim.for:VIRTIM"
+  ]
+ },
+ "TON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ADJ",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ADS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GNOS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "GOT",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "REL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SL",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SLS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SPR",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SU",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "SUS",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "XNOISE",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "ZNOISE",
+    "shape": [],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NF",
+    "shape": [],
+    "type": "INTEGER"
+   }
+  ],
+  "size": 52,
+  "used_in": [
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/hfarea.for:HFAREA",
+   "voacapw/hfciraf.for:HFCIRAF",
+   "voacapw/hfmufs.for:HFMUFS",
+   "voacapw/hfmufs2.for:HFMUFS2",
+   "voacapw/lngpat.for:LNGPAT",
+   "voacapw/luffy.for:LUFFY",
+   "voacapw/outall.for:OUTALL",
+   "voacapw/outarea.for:OUTAREA",
+   "voacapw/outciraf.for:OUTCIRAF",
+   "voacapw/outtop.for:OUTTOP",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/serprb.for:SERPRB",
+   "voacapw/sigdis.for:SIGDIS_ALEX",
+   "voacapw/sigdis.for:SIGDIS_ORIG"
+  ]
+ },
+ "TRIG": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 362,
+    "name": "A",
+    "shape": [
+     [
+      0,
+      361
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 362,
+    "name": "B",
+    "shape": [
+     [
+      0,
+      361
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 2896,
+  "used_in": [
+   "wp10dwin/antinit2.for:ANTINIT2",
+   "wp10dwin/dirgain.for:DIRGAIN",
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/parmprec.for:PARMPREC"
+  ]
+ },
+ "TWO": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 576,
+    "name": "F2D",
+    "shape": [
+     [
+      1,
+      16
+     ],
+     [
+      1,
+      6
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 3712,
+    "name": "P",
+    "shape": [
+     [
+      1,
+      29
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 18,
+    "name": "ABP",
+    "shape": [
+     [
+      1,
+      2
+     ],
+     [
+      1,
+      9
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 300,
+    "name": "DUD",
+    "shape": [
+     [
+      1,
+      5
+     ],
+     [
+      1,
+      12
+     ],
+     [
+      1,
+      5
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 168,
+    "name": "FAM",
+    "shape": [
+     [
+      1,
+      14
+     ],
+     [
+      1,
+      12
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 864,
+    "name": "SYS",
+    "shape": [
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      16
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 216,
+    "name": "PERR",
+    "shape": [
+     [
+      1,
+      9
+     ],
+     [
+      1,
+      4
+     ],
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 23416,
+  "used_in": [
+   "voacapw/anois1.for:ANOIS1",
+   "voacapw/blkdat.for:BLOCK DATA",
+   "voacapw/f2dis.for:F2DIS",
+   "voacapw/genfam.for:GENFAM",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/noisy.for:NOISY",
+   "voacapw/redmap.for:REDMAP",
+   "voacapw/syssy.for:SYSSY",
+   "voacapw/versy.for:VERSY",
+   "voacapw/virtim.for:VIRTIM",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "TWO_AB": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 318,
+    "name": "AB",
+    "shape": [
+     [
+      1,
+      318
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 1272,
+  "used_in": [
+   "voacapw/versy.for:VERSY",
+   "voacapw/virtim.for:VIRTIM",
+   "voacapw/voacapw.for:VOACAPW"
+  ]
+ },
+ "WAITS": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 48,
+    "name": "HH",
+    "shape": [
+     [
+      1,
+      48
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 48,
+    "name": "XI",
+    "shape": [
+     [
+      1,
+      48
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 384,
+  "used_in": [
+   "hfmufesw/agauss.for:AGAUSS",
+   "hfmufesw/mufesgan.for:MUFESGAN"
+  ]
+ },
+ "WARR": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "W3",
+    "shape": [
+     [
+      0,
+      90
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "W4",
+    "shape": [
+     [
+      0,
+      90
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "W5",
+    "shape": [
+     [
+      0,
+      90
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "W6",
+    "shape": [
+     [
+      0,
+      90
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "W9",
+    "shape": [
+     [
+      0,
+      90
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 91,
+    "name": "W10",
+    "shape": [
+     [
+      0,
+      90
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 2184,
+  "used_in": [
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/parmprec.for:PARMPREC"
+  ]
+ },
+ "WIN_COL": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NCOLORS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 6,
+    "n": 20,
+    "name": "DOS_COLORS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*6"
+   },
+   {
+    "bytes": 10,
+    "n": 20,
+    "name": "COLORS",
+    "shape": [
+     [
+      1,
+      20
+     ]
+    ],
+    "type": "CHARACTER*10"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NCITIES_COLORS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 6,
+    "n": 7,
+    "name": "DOS_CITIES",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "CHARACTER*6"
+   },
+   {
+    "bytes": 20,
+    "n": 7,
+    "name": "CITIES_COLORS",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "CHARACTER*20"
+   },
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "NCONTOURS_COLORS",
+    "shape": [],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 6,
+    "n": 8,
+    "name": "DOS_CONTOURS",
+    "shape": [
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "CHARACTER*6"
+   },
+   {
+    "bytes": 20,
+    "n": 8,
+    "name": "CONTOURS_COLORS",
+    "shape": [
+     [
+      1,
+      8
+     ]
+    ],
+    "type": "CHARACTER*20"
+   }
+  ],
+  "size": 722,
+  "used_in": [
+   "voa_lib/wincolr.for:WINCOLR"
+  ]
+ },
+ "WWAR": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 2821,
+    "name": "WW1",
+    "shape": [
+     [
+      0,
+      90
+     ],
+     [
+      0,
+      30
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2821,
+    "name": "WW2",
+    "shape": [
+     [
+      0,
+      90
+     ],
+     [
+      0,
+      30
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2821,
+    "name": "WW3",
+    "shape": [
+     [
+      0,
+      90
+     ],
+     [
+      0,
+      30
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 2821,
+    "name": "WW4",
+    "shape": [
+     [
+      0,
+      90
+     ],
+     [
+      0,
+      30
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 45136,
+  "used_in": [
+   "wp10dwin/gainrel.for:GAINREL",
+   "wp10dwin/parmprec.for:PARMPREC"
+  ]
+ },
+ "ZANTENNA": {
+  "members": [
+   {
+    "bytes": 6,
+    "n": 6,
+    "name": "COLOR",
+    "shape": [
+     [
+      1,
+      6
+     ]
+    ],
+    "type": "CHARACTER*6"
+   },
+   {
+    "bytes": 12,
+    "n": 1,
+    "name": "CITYNAME",
+    "shape": [],
+    "type": "CHARACTER*12"
+   }
+  ],
+  "size": 48,
+  "used_in": [
+   "voacapw/areamap.for:AREAMAP",
+   "voacapw/areamap.for:GETTRA"
+  ]
+ },
+ "ZMETHOD": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 1,
+    "name": "KMETH",
+    "shape": [],
+    "type": "INTEGER*4"
+   }
+  ],
+  "size": 4,
+  "used_in": [
+   "voacapw/read_asc.for:READ_ASC"
+  ]
+ },
+ "ZON": {
+  "members": [
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "ABPS",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "CREL",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "EFF",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "FLDST",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "GRLOS",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "HN",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "HP",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "PROB",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "RELY",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "RGAIN",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "SIGPOW",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "SN",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "SPRO",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "TGAIN",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "TIMED",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "TLOSS",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "B",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "FSLOS",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "ADV",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "OBF",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "NMODE",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "INTEGER"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "TLLOW",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   },
+   {
+    "bytes": 4,
+    "n": 7,
+    "name": "TLHGH",
+    "shape": [
+     [
+      1,
+      7
+     ]
+    ],
+    "type": "REAL"
+   }
+  ],
+  "size": 644,
+  "used_in": [
+   "voacapw/allmodes.for:ALLMODES",
+   "voacapw/decred.for:DECRED",
+   "voacapw/esmod.for:ESMOD",
+   "voacapw/esreg.for:ESREG",
+   "voacapw/genois.for:GENOIS",
+   "voacapw/genois.for:GENOIS_OLD",
+   "voacapw/gmloss.for:GMLOSS",
+   "voacapw/regmod.for:REGMOD",
+   "voacapw/setvars.for:SETVARS"
+  ]
+ }
+}
