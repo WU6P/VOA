@@ -1,3 +1,5 @@
+import { XI_, HH_ } from './mufes.js';
+
 // BLOCK DATA (voacapw/blkdat.for) plus the constant initialisation done at
 // the top of PROGRAM VOACAPW.  Literal values are copied verbatim: e.g. PI is
 // 3.1415926 and D2R is .01745329251 in VOACAP, not Math.PI/180.
@@ -100,6 +102,9 @@ export function blockData(S) {
   const F = S.FILES;
   F.LUI = 15; F.LUO = 16; F.LU2 = 2; F.LU5 = 11; F.LU6 = 12; F.LU15 = 15; F.LU16 = 16;
   F.LU20 = 20; F.LU25 = 25; F.LU26 = 26; F.LU35 = 35;
+  // DATA (XI(J)...)/(HH(J)...) in MUFESGAN initialise COMMON /WAITS/ at load
+  fill(S.WAITS.XI, XI_);
+  fill(S.WAITS.HH, HH_);
 }
 
 // PROGRAM VOACAPW preamble

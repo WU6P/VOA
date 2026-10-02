@@ -116,8 +116,21 @@ export function readant(C, filename) {
     } catch (e) {
       for (let i = 1; i <= 30; i++) P.GAINMAXB[i] = -99999.;
     }
-  } else if (jant === 13 || jant === 14) {
-    throw new Error('antenna type ' + jant + ' (gain table file) not ported yet');
+  } else if (jant === 13) {        // 360 x 91 gain table (scratch file type13.tmp)
+    C.type13 = [];
+    for (let iang = 0; iang <= 359; iang++) {
+      const v = readFmt(u, '(9x,10f7.3)', 91);
+      C.type13[iang + 1] = Float64Array.from([0, ...v]);
+      // READANT: EQUIVALENCE (gains, gain_type11) -- every row lands in /CTYPE11G/
+      for (let i = 1; i <= 91; i++) S.CTYPE11G.GAIN_TYPE11[i] = v[i - 1];
+    }
+  } else if (jant === 14) {        // 30 x (eff + 91 gains) (scratch file type14.tmp)
+    C.type14 = [];
+    for (let ifreq = 1; ifreq <= 30; ifreq++) {
+      const v = readFmt(u, '(2x,f6.1,(t10,10f7.3))', 92);
+      C.type14[ifreq] = { eff: v[0], gains: Float64Array.from([0, ...v.slice(1)]) };
+      for (let i = 1; i <= 91; i++) S.CTYPE11G.GAIN_TYPE11[i] = v[i];   // EQUIVALENCE, as above
+    }
   }
   S.DESIGNFREQ.FREQDESIGN = 0.;
   return description;
@@ -195,6 +208,31 @@ export function antcalc(C, deckLines) {
             antgains[ifreq + 30 * ielev] = antcal(C, beam_main, ztaz[itr], ielev);
           }
         }
+      } else if (jant === 13) {                         // 360-degree table
+        for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) efficiency[ifreq] = P.PARM[3];
+        let offazim = ztaz[itr] - beam_main;
+        if (offazim < 0.) offazim = offazim + 360.;
+        const iazim = Math.trunc(offazim);
+        let iazim2 = iazim + 1;
+        if (iazim2 === 360) iazim2 = 0;
+        const gains1 = C.type13[iazim + 1], gains2 = C.type13[iazim2 + 1];
+        const fract = offazim - iazim;
+        for (let ielev = 0; ielev <= 90; ielev++) {
+          const g1 = gains1[ielev + 1], g2 = gains2[ielev + 1];
+          const g = g1 + (g2 - g1) * fract + P.PARM[1];
+          for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) antgains[ifreq + 30 * ielev] = g;
+        }
+      } else if (jant === 14) {                         // point-to-point table
+        for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) {
+          efficiency[ifreq] = C.type14[ifreq].eff;
+          for (let ielev = 0; ielev <= 90; ielev++) {
+            antgains[ifreq + 30 * ielev] = C.type14[ifreq].gains[ielev + 1] + P.PARM[1];
+          }
+        }
+      } else if (jant === 48) {                         // NOSC inverted cone
+        for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) {
+          for (let ielev = 0; ielev <= 90; ielev++) antgains[ifreq + 30 * ielev] = invcon(C, 30, ifreq, ielev);
+        }
       } else if (jant >= 21 && jant <= 30) {           // IONCAP antennas
         const indx = jant - 20;
         const I = ioninit(indx, P.PARM);
@@ -245,4 +283,38 @@ export function antcalc(C, deckLines) {
       C.runFiles[fileant] = out.join('\n') + '\n';
     }
   }
+}
+
+// ------------------------------------------------------------- INVCON (type 48)
+const DFREQ = [0, 2.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 17.0, 18.0, 20.0, 22.0, 24.0, 26.0, 28.0, 30.0];
+const DDEG = [0, 0.0, 5.0, 10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 55.0, 90.0];
+const CONE = [null,
+  [-20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0, -20.0],
+  [-9.0, -7.0, -8.2, -8.6, -8.8, -8.3, -7.7, -7.7, -8.3, -8.3, -8.0, -8.0, -8.8, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0, -10.0],
+  [-5.0, -3.0, -3.5, -3.8, -3.9, -4.0, -4.1, -3.9, -4.7, -5.1, -4.9, -4.7, -6.4, -7.0, -6.5, -6.0, -6.4, -7.6, -8.9, -10.0, -10.0, -10.0],
+  [-2.1, -.1, -.7, -1.0, -1.3, -1.4, -1.5, -1.7, -2.0, -2.6, -2.6, -2.9, -4.7, -4.7, -4.0, -3.9, -4.7, -5.6, -6.7, -8.0, -10.0, -10.0],
+  [-.7, 1.3, .8, .4, .1, -.7, -2.2, -2.3, -1.7, -2.4, -5.1, -6.7, -5.0, -3.8, -3.5, -3.7, -4.3, -5.1, -5.7, -6.7, -8.3, -10.0],
+  [-.5, 1.5, 1.4, 1.2, .3, -1.0, -4.2, -4.7, -3.1, -2.9, -6.6, -6.9, -4.0, -3.2, -3.7, -4.2, -4.8, -5.3, -5.6, -6.1, -7.6, -9.0],
+  [-.3, 1.7, 1.6, 1.5, 1.2, -1.6, -5.5, -7.2, -6.0, -5.0, -8.0, -8.5, -3.5, -2.7, -4.0, -4.7, -5.3, -5.7, -6.0, -6.9, -8.1, -10.0],
+  [-.4, 1.5, 1.5, 1.5, 1.5, -2.2, -7.0, -11.5, -7.5, -5.8, -10.4, -12.0, -2.5, -2.0, -4.3, -5.3, -6.3, -6.9, -7.4, -8.0, -9.0, -10.0],
+  [-.5, 1.5, 1.5, 1.5, 1.3, -3.0, -8.4, -10.6, -6.7, -5.2, -9.8, -14.0, -2.4, -2.4, -5.0, -6.2, -7.0, -7.8, -8.3, -10.0, -10.0, -10.0],
+  [-.8, 1.2, 1.3, 1.2, .3, -4.1, -10.5, -11.3, -5.9, -5.0, -8.5, -17.0, -7.5, -6.0, -6.4, -6.9, -7.6, -8.3, -10.0, -10.0, -10.0, -10.0],
+  [-1.5, .5, .4, .1, -1.0, -5.4, -12.1, -10.3, -6.1, -5.2, -8.5, -17.0, -15.0, -10.3, -8.5, -8.0, -8.1, -8.8, -10.0, -10.0, -10.0, -10.0],
+  [-2.2, -.2, -.5, -1.0, -2.2, -7.3, -12.0, -8.5, -5.6, -5.2, -7.5, -15.5, -20.0, -15.0, -10.5, -8.9, -8.9, -10.0, -10.0, -10.0, -10.0, -10.0],
+  [-40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0, -40.0]];
+const cone = (j, k) => CONE[k][j - 1];
+export function invcon(C, kop, fmc, deltd) {
+  if (kop !== 30) throw new Error(' check kop ');
+  const freq = fmc, delta = deltd;
+  let ian = C.invconIan ?? 0, ifr = C.invconIfr ?? 0;     // stale if no bracket found
+  for (let iang = 2; iang <= 13; iang++) if (!(delta > DDEG[iang])) { ian = iang; break; }
+  for (let ifrq = 2; ifrq <= 22; ifrq++) if (!(freq > DFREQ[ifrq])) { ifr = ifrq; break; }
+  C.invconIan = ian; C.invconIfr = ifr;
+  const xint = (a, b, c) => a * (1.0 - c) + b * c;
+  const wtf = (a, b, c) => (a - b) / (c - b);
+  const fwt = wtf(freq, DFREQ[ifr], DFREQ[ifr - 1]);
+  const awt = wtf(delta, DDEG[ian], DDEG[ian - 1]);
+  const g1 = xint(cone(ifr, ian), cone(ifr, ian - 1), awt);
+  const g2 = xint(cone(ifr - 1, ian), cone(ifr - 1, ian - 1), awt);
+  return xint(g1, g2, fwt);
 }

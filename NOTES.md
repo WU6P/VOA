@@ -86,3 +86,10 @@
   2.213203E-4; found via the exact-state fuzz + a standalone antenna driver
   (tools/antdrv/), then tools/constcheck.py was written to check every real
   literal of every ported routine against the JS (4 leftovers, all benign).
+- READANT reads type-13/14 tables through `EQUIVALENCE (gains, gain_type11)`,
+  so every row read also overwrites COMMON /CTYPE11G/ (last row wins).
+  Reproduced so full-state parity holds.
+- MUFESGAN's `DATA XI/HH` initialises COMMON /WAITS/ at program load, not at
+  first call: the dump shows them even when no HFMUFES antenna is used.
+- INVCON (type 48) keeps IAN/IFR from the previous call when no bracket
+  is found (elevation > 90 never happens; frequency > 30 cannot either).

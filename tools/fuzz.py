@@ -19,6 +19,7 @@ import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+EXTRA_ANTS = {}
 ROOT = os.path.join(HERE, '..')
 sys.path.insert(0, HERE)
 from oracle import run as oracle_run  # noqa: E402
@@ -47,6 +48,40 @@ def rand_point(rng):
     else:
         lat = math.degrees(math.asin(rng.uniform(-1, 1)))
     return lat, rng.uniform(-180, 180)
+
+
+ANT_SRC = os.path.join(ROOT, 'ref', 'voacapl', 'voacapl', 'itshfbc', 'antennas')
+ANT_DST = os.path.join(ROOT, 'ref', 'home_r8', 'itshfbc', 'antennas')
+INT_PARAMS = {  # (type -> parameter indices that are counts/modes; never perturbed)
+    1: {2, 6, 7, 10, 13}, 2: {2, 6, 7, 10}, 3: {2, 6, 7, 10}, 4: {2, 6, 7, 10}, 5: {2, 6}, 6: {2, 6},
+    7: {2}, 8: {2}, 9: {2}, 10: {2, 9}, 11: {2}, 12: {2, 6, 7, 14, 15}, 26: {2, 6, 9}, 36: {2, 6, 9},
+    34: {2, 12}, 43: {2, 12}, 47: {2, 9}, 21: {2}, 22: {2}, 23: {2}, 24: {2}, 25: {2}, 27: {2}, 28: {2},
+    29: {2}, 30: {2}, 31: {2}, 32: {2}, 35: {2}, 37: {2}, 38: {2}, 39: {2}, 41: {2}, 44: {2}, 45: {2}, 46: {2},
+}
+
+
+def random_antenna(rng, sample):
+    """Perturb the parameters of a sample antenna file; keep table lines."""
+    lines = open(os.path.join(ANT_SRC, sample), encoding='latin-1').read().replace('\r', '').split('\n')
+    n = int(lines[1].split()[0])
+    jant = int(float(lines[3].split()[0]))
+    fixed = INT_PARAMS.get(jant, {2})
+    for i in range(1, n + 1):
+        tok = lines[1 + i].split()[0]
+        v = float(tok)
+        if i in fixed:
+            continue
+        if i == 3:          # dielectric
+            v = rng.choice([4.0, 10.0, 15.0, 80.0, 30.0])
+        elif i == 4:        # conductivity
+            v = rng.choice([.001, .01, .005, 5.0, .03])
+        elif i == 5:        # operating freq (overwritten by ANTCALC)
+            pass
+        elif v != 0:
+            v = v * rng.uniform(0.75, 1.25)
+        rest = lines[1 + i][len(lines[1 + i]) - len(lines[1 + i].lstrip()) + len(tok):]
+        lines[1 + i] = ' %10.5f%s' % (v, rest)
+    return '\n'.join(lines)
 
 
 def make_deck(rng, methods, ants=None):
@@ -114,8 +149,11 @@ class JS:
         self.p = subprocess.Popen(['node', os.path.join(HERE, 'jsbatch.mjs')], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True, bufsize=1)
 
-    def run(self, deck, dump=False):
-        self.p.stdin.write(json.dumps({'id': 0, 'deck': deck, 'dump': dump}) + '\n')
+    def run(self, deck, dump=False, antennas=None):
+        req = {'id': 0, 'deck': deck, 'dump': dump}
+        if antennas:
+            req['antennas'] = antennas
+        self.p.stdin.write(json.dumps(req) + '\n')
         self.p.stdin.flush()
         return json.loads(self.p.stdout.readline())
 
@@ -142,6 +180,7 @@ def main():
     ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
     ap.add_argument('--r4', action='store_true', help='also measure float32 oracle noise')
     ap.add_argument('--ants', default='', help='comma list of antenna files (relative to antennas/) to draw Tx/Rx from')
+    ap.add_argument('--rand-ants', default='', help='comma list of sample files to perturb into random antennas')
     ap.add_argument('--oracle', default='r8v', help='r8v (V8 math, exact) or r8 (platform libm)')
     ap.add_argument('--stop', type=int, default=0, help='stop after N failures')
     ap.add_argument('--state', action='store_true',
@@ -150,7 +189,19 @@ def main():
     methods = [int(x) for x in a.methods.split(',')]
     rng = random.Random(a.seed)
     ants = [x for x in a.ants.split(',') if x]
+    extra = {}
+    if a.rand_ants:
+        os.makedirs(os.path.join(ANT_DST, 'fz'), exist_ok=True)
+        srcs = [x for x in a.rand_ants.split(',') if x]
+        for k in range(max(40, a.n // 3)):
+            name = 'fz/r%d_%04d' % (a.seed, k)
+            txt = random_antenna(rng, rng.choice(srcs))
+            open(os.path.join(ANT_DST, name), 'w', encoding='latin-1').write(txt)
+            extra[name] = txt
+        ants = list(extra)
     decks = [make_deck(rng, methods, ants) for _ in range(a.n)]
+    global EXTRA_ANTS
+    EXTRA_ANTS = extra
     os.makedirs(a.keep, exist_ok=True)
     if a.state:
         return state_mode(a, decks)
@@ -162,7 +213,7 @@ def main():
     fails = 0
     for i, deck in enumerate(decks):
         ref = refs[i]
-        got = js.run(deck)
+        got = js.run(deck, antennas=EXTRA_ANTS)
         if isinstance(ref, Exception):
             k = 'oracle-error'
             res = k if 'error' in got else 'oracle-error/js-ok'
@@ -197,7 +248,7 @@ def state_mode(a, decks):
     bad = 0
     worst = 0.0
     for i, deck in enumerate(decks):
-        r = js.run(deck, dump=True)
+        r = js.run(deck, dump=True, antennas=EXTRA_ANTS)
         if 'error' in r:
             print('JS error case', i, r['error'].split(chr(10))[0]); bad += 1; continue
         jp = paths[i] + '.js'

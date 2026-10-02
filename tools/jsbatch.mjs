@@ -6,10 +6,11 @@ import { loadData } from '../engine/data_node.js';
 const data = loadData();
 const rl = createInterface({ input: process.stdin });
 rl.on('line', (line) => {
-  const { id, deck, dump } = JSON.parse(line);
+  const { id, deck, dump, antennas } = JSON.parse(line);
   let res;
   try {
-    const r = runDeck(deck, { data, dump: !!dump });
+    const d = antennas ? { ...data, antennas: { ...data.antennas, ...antennas } } : data;
+    const r = runDeck(deck, { data: d, dump: !!dump });
     res = { id, out: r.out, dump: r.dump };
   } catch (e) {
     res = { id, error: String(e && e.stack || e) };
