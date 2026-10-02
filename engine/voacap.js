@@ -13,6 +13,7 @@ import * as I from './ionos.js';
 import * as MU from './muf.js';
 import * as LF from './luffy.js';
 import * as OUT from './output.js';
+import * as OUT2 from './output2.js';
 
 export class NotPorted extends Error {}
 class StopRun extends Error {}
@@ -104,14 +105,14 @@ const R = {
   luffy: (C, ipfg) => LF.luffy(C, ipfg),
   setluf: (C) => LF.setluf(C),
   outlin: (C) => OUT.outlin(C),
-  outtab: notPorted('OUTTAB'),
-  outlay: notPorted('OUTLAY'),
-  outpar: notPorted('OUTPAR'),
-  oution: notPorted('OUTION'),
-  nommuf: notPorted('NOMMUF'),
-  outmuf: notPorted('OUTMUF'),
-  outgph: notPorted('OUTGPH'),
-  outant: notPorted('OUTANT'),
+  outtab: (C) => OUT2.outtab(C),
+  outlay: (C) => OUT2.outlay(C),
+  outpar: (C) => OUT2.outpar(C),
+  oution: (C) => OUT2.oution(C),
+  nommuf: (C) => OUT2.nommuf(C),
+  outmuf: (C) => OUT2.outmuf(C),
+  outgph: (C) => OUT2.outgph(C),
+  outant: (C) => OUT2.outant(C),
   runfreqs: notPorted('RUNFREQS'),
   redaily: notPorted('REDAILY'),
 };
@@ -127,7 +128,7 @@ function hfmufs(C) {
   listin(C);
   if (M.ITRUN <= 0) return end(C);
   for (let i = 1; i <= 12; i++) S.CDAILY.IDAILY[i] = 0;
-  for (;;) {
+  deck: for (;;) {
     // label 100
     decred(C);
     if (M.ITRUN <= 0) return end(C);
@@ -157,7 +158,7 @@ function hfmufs(C) {
         if (K.MSPEC === 121) meth = 30;
         I.sang(C);
         dumpck(C, 'SANG', S.SSP.MONTH, 0, 0);
-        if (M.ITRUN === 6) { R.outant(C); break; }   // GO TO 100 (handled by outer loop)
+        if (M.ITRUN === 6) { R.outant(C); continue deck; }   // GO TO 100
         I.setout(C);
         dumpck(C, 'SETOUT', S.SSP.MONTH, 0, 0);
         const IFREQ = F.FREL[14];
@@ -227,10 +228,31 @@ function hfmufs(C) {
         // label 410
         if (M.ITOUT === 3) R.outmuf(C);
         else if (M.ITOUT === 4) R.outgph(C);
-        if (K.ISOUT > 0) throw new NotPorted('OUTGRAPH extra plots');
+        // label 450: extra diurnal graphs requested on an OUTGRAPH card
+        if (K.ISOUT > 0 && M.ITRUN > 2 && !(M.ITRUN > 4 && M.ITRUN <= 6) && !(M.ITRUN > 8)) outgraph(C);
       }
     }
   }
+}
+
+function outgraph(C) {
+  const S = C.S, K = S.CONTRL, M = S.METSET, ION = S.ION;
+  const ITEMP = ION.METHOD, JTEMP = M.ITRUN, KTEMP = M.ITOUT;
+  for (let i = 1; i <= 12; i++) {
+    ION.METHOD = K.KTOUT[i];
+    if (ION.METHOD === ITEMP || ION.METHOD === 0) continue;
+    if (ION.METHOD < 0) throw new NotPorted('OUTGRAPH to the alternate output file (negative method)');
+    if (ION.METHOD >= 30) continue;
+    M.ITOUT = M.JTOUT[ION.METHOD];
+    M.ITRUN = M.JTRUN[ION.METHOD];
+    // LUF-based graphs only if this run computed LUFs (ITRUN 7 or 8)
+    const lufOK = M.ITRUN !== 8 || JTEMP === 7 || JTEMP === 8;
+    if (M.ITOUT === 3) { if (lufOK) R.outmuf(C); }
+    else if (M.ITOUT === 4) { if (lufOK) R.outgph(C); }
+  }
+  ION.METHOD = ITEMP;
+  M.ITRUN = JTEMP;
+  M.ITOUT = KTEMP;
 }
 
 function end(C) {

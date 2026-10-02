@@ -1,5 +1,6 @@
 // System performance: LUFFY (short/long path, METHOD 30 smoothing),
 // FRQCOM, SETLUF.  Ports of voacapw/{luffy, frqcom, setluf}.for
+import { outall } from './output2.js';
 import { ftrunc } from './fortran.js';
 import { lecden } from './muf.js';
 import { anois1, genois, pwrdb } from './noise.js';
@@ -227,7 +228,7 @@ export function luffy(C, IPFLAG) {
           AL.MODER[IFX] = S.OUTLAB.LAYTYP[IS];
           O.ANGLER[IFX] = AM.B[2];
         }
-        if (S.ION.METHOD === 25) throw new Error('METHOD 25 (OUTALL) not ported yet');
+        outall(C, IFX);
       } else if (O.RELIAB[IFX] >= PLUF) { lufFound = IFX; break; }
       if (K0.MSPEC === 121) {
         const idx = ftrunc((IPFLAG + 1) / 100);

@@ -93,3 +93,21 @@
   first call: the dump shows them even when no HFMUFES antenna is used.
 - INVCON (type 48) keeps IAN/IFR from the previous call when no bracket
   is found (elevation > 90 never happens; frequency > 30 cannot either).
+
+## All 30 METHODs (2026-10-02)
+- OUTANT's FORMAT 500 is `1H<FF>,32X,...`: a literal form-feed byte inside
+  a Hollerith (invisible with plain `cat`).  Every routine was scanned for
+  control bytes; that is the only one.
+- HFMUFS: METHOD 13-15 (`ITRUN=6`) does `GO TO 100` = read the next deck
+  block, abandoning the month loop (my first port only left the frequency
+  loop).
+- GPHBOD walks COMMON /TIME/ IT itself (IT=1..25), so after any line-printer
+  graph IT is left changed; part of the dumped state.
+- TABBOD's format pieces IFMT(26) are SAVEd; IFMT(3) is only set on the
+  heading pass.  OUTALL patches its DATA-initialised format strings in
+  place (implicit SAVE) with internal WRITEs.
+- OUTGRAPH extra plots: LUF graphs (ITRUN=8 methods) are only drawn when
+  the run itself was ITRUN 7 or 8.  Negative methods (alternate output
+  file) are not ported (NotPorted).
+- fuzz.py --rich varies TIME (incl. wrap and step 0), several months,
+  LINEMAX, OUTGRAPH cards and second EXECUTE blocks.

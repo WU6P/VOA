@@ -139,9 +139,51 @@ def make_deck(rng, methods, ants=None):
     L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (2, 2, 2, 30, f(0.0, 10, 3), ra, f(rbeam, 6, 1), f(rg, 10, 4))))
     L.append(card('FREQUENCY', ''.join(f(x, 5, 2) for x in freqs)))
     L.append(card('METHOD', '%5d    0' % meth))
+    if RICH:
+        enrich(rng, L, methods)
     L.append('EXECUTE')
+    if RICH and rng.random() < 0.4:            # a second run in the same deck
+        L.append(card('METHOD', '%5d    0' % rng.choice(methods)))
+        if rng.random() < 0.5:
+            nf2 = rng.choice([11, 3, 1])
+            fr2 = sorted(round(rng.uniform(2, 30), 2) for _ in range(nf2)) + [0.0] * (11 - nf2)
+            L.append(card('FREQUENCY', ''.join(f(x, 5, 2) for x in fr2)))
+        L.append('EXECUTE')
     L.append('QUIT')
     return '\n'.join(L) + '\n'
+
+
+RICH = False
+GRAPH_METHODS = [3, 4, 5, 6, 8, 9, 10, 11, 26, 27, 28, 29, 1, 7, 20, 30, 31]
+
+
+def enrich(rng, L, methods):
+    """Vary the cards the basic generator keeps fixed: hours, months,
+    page length, OUTGRAPH requests."""
+    def setcard(name, text):
+        for i, ln in enumerate(L):
+            if ln.startswith(name):
+                L[i] = text
+                return
+    if rng.random() < 0.6:
+        h0 = rng.randint(0, 24)
+        h1 = rng.randint(1, 24)
+        step = rng.choice([1, 1, 2, 3, 5, 6, 0])
+        itim = rng.choice([1, 1, -1, 0])
+        setcard('TIME', 'TIME      %5d%5d%5d%5d' % (h0, h1, step, itim))
+    if rng.random() < 0.5:
+        nm = rng.randint(1, 4)
+        months = rng.sample(range(1, 13), nm)
+        year = rng.choice([1994, 2007, 2026])
+        setcard('MONTH', 'MONTH     %5d' % year + ''.join(f(m, 5, 2) for m in months))
+        setcard('SUNSPOT', 'SUNSPOT   ' + ''.join(f(rng.choice([0, 25, 80, 160]), 5, 0) for _ in months))
+    if rng.random() < 0.4:
+        setcard('LINEMAX', 'LINEMAX   %5d' % rng.choice([20, 30, 45, 66, 99]))
+    if rng.random() < 0.35:
+        k = rng.randint(1, 5)
+        req = [rng.choice(GRAPH_METHODS) for _ in range(k)] + [0] * (12 - k)
+        L.insert(len(L) - 1, 'OUTGRAPH  ' + ''.join('%5d' % m for m in req))
+
 
 
 class JS:
@@ -180,6 +222,7 @@ def main():
     ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
     ap.add_argument('--r4', action='store_true', help='also measure float32 oracle noise')
     ap.add_argument('--ants', default='', help='comma list of antenna files (relative to antennas/) to draw Tx/Rx from')
+    ap.add_argument('--rich', action='store_true', help='vary TIME/MONTH/LINEMAX, add OUTGRAPH and second runs')
     ap.add_argument('--rand-ants', default='', help='comma list of sample files to perturb into random antennas')
     ap.add_argument('--oracle', default='r8v', help='r8v (V8 math, exact) or r8 (platform libm)')
     ap.add_argument('--stop', type=int, default=0, help='stop after N failures')
@@ -188,6 +231,8 @@ def main():
     a = ap.parse_args()
     methods = [int(x) for x in a.methods.split(',')]
     rng = random.Random(a.seed)
+    global RICH
+    RICH = a.rich
     ants = [x for x in a.ants.split(',') if x]
     extra = {}
     if a.rand_ants:

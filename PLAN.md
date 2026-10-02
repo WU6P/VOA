@@ -16,6 +16,7 @@ original Fortran by differential testing on thousands of random circuits.
 | `out_r4` | upstream flags, REAL*4 | the program as users run it |
 | `out_r8` | `-fdefault-real-8 -fdefault-double-8 -ffp-contract=off` | the JS port must match this |
 | `out_dbg` | r8 + generated `DUMPST` checkpoints | localise divergence to a routine/variable |
+| `out_r8v` / `out_dbgv` | r8 / dbg linked against V8's fdlibm (`ref/v8math`) | **exact** (rtol=0) comparison with node |
 
 r4-vs-r8 differences measure the original's own float32 rounding noise; the
 port is only required to be closer to r8 than r4 is.
@@ -34,11 +35,11 @@ port is only required to be closer to r8 than r4 is.
 
 ## Phases
 - [x] P0 oracles built (r4/r8/dbg), harness, COMMON inventory
-- [ ] P1 data: coefficient files → JSON; antenna files
-- [ ] P2 geometry + ionosphere (REDMAP, GEOM, SANG, GEOTIM, VIRTIM, TIMVAR, EF1VAR, F2VAR, ESIND, IONSET)
-- [ ] P3 MUF (CURMUF, GENION, LECDEN, ...)
-- [ ] P4 system performance (LUFFY and its 40 callees) + noise
-- [ ] P5 antennas (gain tables, wp10dwin models)
-- [ ] P6 output formatting → byte-identical voacapx.out for METHOD 30 etc.
+- [x] P1 data: coefficient files → JSON; antenna files
+- [x] P2 geometry + ionosphere (REDMAP, GEOM, SANG, GEOTIM, VIRTIM, TIMVAR, EF1VAR, F2VAR, ESIND, IONSET)
+- [x] P3 MUF (CURMUF, GENION, LECDEN, ...)
+- [x] P4 system performance (LUFFY and its 40 callees) + noise
+- [x] P5 antennas: all types 0-14, 21-48 (CCIR 705, IONCAP, HFMUFES/ITS-78, NOSC)
+- [x] P6 output: all 30 METHODs byte-identical (incl. OUTGRAPH extra plots)
 - [ ] P7 fuzz parity campaign + report
 - [ ] P8 browser UI (offline page), then area coverage
