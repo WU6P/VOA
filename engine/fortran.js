@@ -376,7 +376,9 @@ export function nint(x) {
   return x < 0 ? -r : r;
 }
 export const ftrunc = Math.trunc;                                // INT(), IFIX(), real->int assignment
-export const sign = (a, b) => (b >= 0 && !Object.is(b, -0) ? Math.abs(a) : -Math.abs(a)); // SIGN(a,b)
+// SIGN(a,b): the oracle is built with -fno-sign-zero, under which gfortran's
+// SIGN treats -0.0 as positive (F77 semantics).
+export const sign = (a, b) => (b >= 0 ? Math.abs(a) : -Math.abs(a));
 export const mod = (a, b) => a % b;                              // MOD (sign of a), reals and ints
 export const idiv = (a, b) => Math.trunc(a / b);                 // integer division
 export const alog10 = Math.log10;

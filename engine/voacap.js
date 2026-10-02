@@ -1,0 +1,229 @@
+// VOACAP point-to-point driver: PROGRAM VOACAPW + SUBROUTINE HFMUFS.
+//
+//   import { runDeck } from './voacap.js'
+//   const { out } = runDeck(deckText, { data })      // out = voacapx.out text
+//
+// `data` = { coeffs, antennas } (data/coeffs.json, data/antennas.json).
+import { newState, DUMP_ORDER } from './state.js';
+import { blockData, mainInit, setvars } from './blkdat.js';
+import { fmt } from './fortran.js';
+import { unit, listin, decred } from './input.js';
+import { antcalc } from './antenna.js';
+import * as I from './ionos.js';
+
+export class NotPorted extends Error {}
+class StopRun extends Error {}
+
+export const VERSN = '16.1207W';
+
+export function runDeck(deckText, opts) {
+  const S = newState();
+  blockData(S);
+  mainInit(S);
+  const deckLines = deckText.replace(/\r/g, '').split('\n');
+  if (deckLines.length && deckLines[deckLines.length - 1] === '') deckLines.pop();
+  const C = {
+    S,
+    data: opts.data,
+    versn: opts.versn || VERSN,
+    listing: ' ',
+    formfeed: ' ',
+    model: '  VOACAP',
+    runFiles: {},
+    units: {},
+    dumpLines: opts.dump ? [] : null,
+    dumpPrev: opts.dump ? new Float64Array(DUMP_ORDER.reduce((a, r) => a + Math.max(1, r[2]), 0)) : null,
+    stopAfter: opts.stopAfter || null,
+  };
+  C.lui = () => C.units[S.FILES.LUI];
+  C.write = (spec, ...items) => { C.units[S.FILES.LUO].lines.push(...fmt(spec, ...items)); };
+  S.CQUIET.IQUIET = 1;
+  S.CMODEL.MODEL = C.model;
+  // geomagnetic north pole: voacapl's lookup of database/north_pole.txt is
+  // broken (missing path separator) so it always uses the built-in default.
+  S.CNORTH_POLE.G_MAGNETIC_LAT = opts.poleLat ?? 78.5;
+  S.CNORTH_POLE.G_MAGNETIC_LON = opts.poleLon ?? -69.0;
+  antcalc(C, deckLines);
+  // units: LU5 deck, LU6 output, LU15 aux in, LU16 aux out, LU35 procedures
+  C.units[S.FILES.LU5] = unit(deckLines);
+  C.units[S.FILES.LU6] = unit([]);
+  C.units[S.FILES.LU15] = unit([]);
+  C.units[S.FILES.LU16] = unit([]);
+  C.units[S.FILES.LU35] = unit([]);
+  try {
+    hfmufs(C);
+  } catch (e) {
+    if (!(e instanceof StopRun)) throw e;
+  }
+  return {
+    out: C.units[S.FILES.LU6].lines.join('\n') + '\n',
+    dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null,
+    state: S,
+  };
+}
+
+// ------------------------------------------------------------------ dump
+function dumpck(C, name, m, h, f) {
+  const tag = `${name} m=${m} h=${h} f=${f}`;
+  if (C.dumpLines) {
+    const L = C.dumpLines, prev = C.dumpPrev, S = C.S;
+    L.push('# ' + tag);
+    let k = 0;
+    for (const [blk, nm, n, isInt] of DUMP_ORDER) {
+      const B = S[blk];
+      if (n === 0) {
+        const v = B[nm];
+        if (v !== prev[k]) { L.push(`${blk} ${nm} 1 ${isInt ? v : num(v)}`); prev[k] = v; }
+        k++;
+      } else {
+        const A = B[nm];
+        for (let i = 1; i <= n; i++, k++) {
+          const v = A[i];
+          if (v !== prev[k]) { L.push(`${blk} ${nm} ${i} ${isInt ? v : num(v)}`); prev[k] = v; }
+        }
+      }
+    }
+  }
+  if (C.stopAfter && C.stopAfter(tag)) throw new StopRun(tag);
+}
+const num = (v) => (Number.isFinite(v) ? v.toExponential(17) : String(v));
+
+const notPorted = (name) => () => { throw new NotPorted(name + ' not ported yet'); };
+const R = {
+  curmuf: notPorted('CURMUF'),
+  frqcom: notPorted('FRQCOM'),
+  luffy: notPorted('LUFFY'),
+  setluf: notPorted('SETLUF'),
+  outlin: notPorted('OUTLIN'),
+  outtab: notPorted('OUTTAB'),
+  outlay: notPorted('OUTLAY'),
+  outpar: notPorted('OUTPAR'),
+  oution: notPorted('OUTION'),
+  nommuf: notPorted('NOMMUF'),
+  outmuf: notPorted('OUTMUF'),
+  outgph: notPorted('OUTGPH'),
+  outant: notPorted('OUTANT'),
+  runfreqs: notPorted('RUNFREQS'),
+  redaily: notPorted('REDAILY'),
+};
+export function register(routines) { Object.assign(R, routines); }
+
+// ------------------------------------------------------------------ HFMUFS
+function hfmufs(C) {
+  const S = C.S, K = S.CONTRL, M = S.METSET, F = S.FRQ, ION = S.ION, D = S.DON;
+  S.FILES.LUI = S.FILES.LU5;
+  S.FILES.LUO = S.FILES.LU6;
+  S.CAREA.IAREA = 0;
+  setvars(S);
+  listin(C);
+  if (M.ITRUN <= 0) return end(C);
+  for (let i = 1; i <= 12; i++) S.CDAILY.IDAILY[i] = 0;
+  for (;;) {
+    // label 100
+    decred(C);
+    if (M.ITRUN <= 0) return end(C);
+    if (S.CAREA.IAREA !== 0) throw new NotPorted('area coverage');
+    if (S.C_S_TO_I.I_S_TO_I !== 0) throw new NotPorted('S/I calculation');
+    const igraph = F.FREL[1] < 0 ? 1 : 0;
+    let more = true;
+    for (let imonth = 1; imonth <= 12 && more; imonth++) {
+      S.SSP.MONTH = K.MONTHS[imonth];
+      if (S.SSP.MONTH === 0) { more = false; break; }
+      D.SSN = K.SUNSP[imonth];
+      I.redmap(C, D.SSN, S.SSP.MONTH);
+      dumpck(C, 'REDMAP', S.SSP.MONTH, 0, 0);
+      S.CDAY.IDAY = S.CDAILY.IDAILY[imonth];
+      if (S.CDAY.IDAY !== 0) R.redaily(C, D.SSN, S.SSP.MONTH, S.CDAY.IDAY);
+      I.geom(C);
+      dumpck(C, 'GEOM', S.SSP.MONTH, 0, 0);
+      let nfr = igraph * 2 + 1;
+      if (igraph === 1 && ION.METHOD === 26) nfr = 1;
+      for (let ifr = 1; ifr <= nfr; ifr++) {
+        if (igraph === 1) R.runfreqs(C, ifr);
+        // DO 10 NF=1,11 ... NF is COMMON /TON/ NF, read later by LUFFY & co.
+        let nf;
+        for (nf = 1; nf <= 11; nf++) if (F.FREL[nf] === 0.) break;
+        S.TON.NF = nf - 1;
+        let meth = ION.METHOD;
+        if (K.MSPEC === 121) meth = 30;
+        I.sang(C);
+        dumpck(C, 'SANG', S.SSP.MONTH, 0, 0);
+        if (M.ITRUN === 6) { R.outant(C); break; }   // GO TO 100 (handled by outer loop)
+        I.setout(C);
+        dumpck(C, 'SETOUT', S.SSP.MONTH, 0, 0);
+        const IFREQ = F.FREL[14];
+        for (let ihr = 1; ihr <= S.CHOURS.NHOURS; ihr++) {
+          const JT = S.CHOURS.IHOURS[ihr];
+          S.TIME.JTX = ihr;
+          I.geotim(C, JT);
+          dumpck(C, 'GEOTIM', S.SSP.MONTH, JT, 0);
+          if (K.KRUN <= 2) {
+            I.virtim(C);
+            dumpck(C, 'VIRTIM', S.SSP.MONTH, JT, 0);
+            if (M.ITRUN <= 0) return end(C);
+            if (K.KRUN <= 1) {
+              I.timvar(C);
+              dumpck(C, 'TIMVAR', S.SSP.MONTH, JT, 0);
+              I.f2var(C);
+              dumpck(C, 'F2VAR', S.SSP.MONTH, JT, 0);
+            }
+            if (K.KRUN < 1 || K.KRUN > 1) {
+              // label 135 is reached when KRUN > 1 (from VIRTIM branch) or
+              // KRUN < 1 (fall through after F2VAR)
+              I.esind(C);
+              dumpck(C, 'ESIND', S.SSP.MONTH, JT, 0);
+            }
+          }
+          // label 140
+          const ITRUN = M.ITRUN;
+          if (ITRUN < 2) { R.outpar(C); }
+          else if (ITRUN === 2) { I.ionset(C); R.oution(C); }
+          else {
+            I.ionset(C);
+            dumpck(C, 'IONSET', S.SSP.MONTH, JT, 0);
+            if (ITRUN === 3) R.nommuf(C);
+            else {
+              R.curmuf(C);
+              dumpck(C, 'CURMUF', S.SSP.MONTH, JT, 0);
+              if (ITRUN === 5) break;         // GO TO 410
+              if (ITRUN === 7) {
+                if (IFREQ <= 0) R.frqcom(C, F.FREL, IFREQ);
+                else F.FREL[12] = S.MUFS.ALLMUF[S.TIME.IT];
+                let IPFG;
+                if (ION.METHOD === 22 || ION.METHOD === 25 || K.MSPEC === 125) IPFG = 100;
+                else if (ION.METHOD === 21) IPFG = K.MSPEC === 121 ? 100 : 200;
+                else {
+                  IPFG = 100;
+                  if (K.MSPEC !== 121 && D.GCDKM >= S.LPATH.GCDLNG) IPFG = 200;
+                  if (meth === 30 && D.GCDKM >= S.LPATH.GCDLNG) IPFG = 200;
+                }
+                R.luffy(C, IPFG);
+                dumpck(C, 'LUFFY', S.SSP.MONTH, JT, 0);
+                R.setluf(C);
+                dumpck(C, 'SETLUF', S.SSP.MONTH, JT, 0);
+              } else if (ITRUN === 8) {
+                let IPFG = 300;
+                if (D.GCDKM >= S.LPATH.GCDLNG) IPFG = 400;
+                R.luffy(C, IPFG);
+                dumpck(C, 'LUFFY', S.SSP.MONTH, JT, 0);
+              }
+            }
+          }
+          // label 300
+          if (K.MSPEC === 125) continue;
+          if (M.ITOUT === 7) R.outlin(C);
+          else if (M.ITOUT === 8) R.outtab(C);
+          else if (M.ITOUT === 10) R.outlay(C);
+        }
+        // label 410
+        if (M.ITOUT === 3) R.outmuf(C);
+        else if (M.ITOUT === 4) R.outgph(C);
+        if (K.ISOUT > 0) throw new NotPorted('OUTGRAPH extra plots');
+      }
+    }
+  }
+}
+
+function end(C) {
+  C.write("(1H ,'*****END OF RUN*****',5X,'VOACAP ',a8)", C.versn);
+}
