@@ -89,8 +89,9 @@ def main():
             w('    B.ABMAP = view(buf, %d, 6);' % (o['ABP'] + 12))
         if b == 'ONE':
             w('    B.COFION = view(buf, 0, 2604);   // VIRTIM EQUIVALENCE(ESLCOF,COFION)')
+        w('    Object.seal(B);')
         w('  }')
-    w('  return S;')
+    w('  return Object.seal(S);')
     w('}')
     w('')
     # dump order, identical to DUMPST

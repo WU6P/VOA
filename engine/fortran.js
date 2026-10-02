@@ -382,3 +382,17 @@ export const sign = (a, b) => (b >= 0 ? Math.abs(a) : -Math.abs(a));
 export const mod = (a, b) => a % b;                              // MOD (sign of a), reals and ints
 export const idiv = (a, b) => Math.trunc(a / b);                 // integer division
 export const alog10 = Math.log10;
+
+// REAL ** INTEGER as gfortran evaluates it (__builtin_powi: binary
+// exponentiation by repeated multiplication), not Math.pow.
+export function ipow(x, n) {
+  if (n === 0) return 1;
+  if (n < 0) return 1 / ipow(x, -n);
+  let r = 1, b = x, first = true;
+  while (n > 0) {
+    if (n & 1) { r = first ? b : r * b; first = false; }
+    n >>= 1;
+    if (n) b = b * b;
+  }
+  return r;
+}

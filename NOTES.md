@@ -29,3 +29,27 @@
   `W` original, `A` Alex Shovkoplyas's CURMUF/SETTXR/SELTXR/SIGDIS,
   `a` Alex's with IONCAP absorption; voacapl `--absorption-mode=W|I|A|a`
   overrides it.
+
+## Upstream quirks reproduced on purpose (16.1207W / voacapl c12a98b)
+- `set_magnetic_pole`: default file path is `root//'database'` with no
+  separator, so `database/north_pole.txt` (79.5N) is never read and the
+  built-in 78.5N 69.0W is always used.  voacap.com runs voacapl, so it uses
+  78.5N too.  JS default = 78.5/-69.0 (overridable).
+- `FDIST` label 160 (changed by G. Hand 1997): `IF(abs(DHOPKM-GDFLX).le..001)
+  go to 145` skips the mode when distances MATCH and records it when they
+  differ -- the inverse of the original IONCAP `IF(DHOPKM-GDFLX) 145,165,145`.
+  Only reachable on flat reflectrix segments.
+- `SELTXR_orig`: when the first mode is < 0.9 hop it advances LTXRGM but
+  keeps XHPM/IHOP computed for mode 1.
+- `SETTXR_orig` indexes GYZ by control-area K (Alex's version maps via LX).
+- `ESREG` RETURNs after presetting slots 6-7; the Es-F mode code is dead.
+- `ALOSFV` keeps DATA-initialised A(3) across calls (SAVE semantics); CF may
+  be read before set when no E-layer height exceeds HTMUF(1).
+- `INMUF` compacts modes into slots 1..INUM but never clears INUM+1..6, so
+  stale modes from the previous hop can survive into REGMOD.
+- `GENOIS` with MONTH-card year " 2089" switches to the pre-2007 GENOIS_old.
+
+## JS state safety
+- Every COMMON-block object is `Object.seal`ed: a misspelled member (e.g.
+  SYGU vs the canonical SXGU in /ANOIS/) throws instead of silently creating
+  a new property.  Found 2 such bugs on first run (SXGU/SXGL, GH_IPFG.IPFG).

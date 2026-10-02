@@ -11,6 +11,7 @@ import { unit, listin, decred } from './input.js';
 import { antcalc } from './antenna.js';
 import * as I from './ionos.js';
 import * as MU from './muf.js';
+import * as LF from './luffy.js';
 
 export class NotPorted extends Error {}
 class StopRun extends Error {}
@@ -92,9 +93,9 @@ const num = (v) => (Number.isFinite(v) ? v.toExponential(17) : String(v));
 const notPorted = (name) => () => { throw new NotPorted(name + ' not ported yet'); };
 const R = {
   curmuf: (C) => MU.curmuf(C),
-  frqcom: notPorted('FRQCOM'),
-  luffy: notPorted('LUFFY'),
-  setluf: notPorted('SETLUF'),
+  frqcom: (C, arr, ifreq) => LF.frqcom(C, arr, ifreq),
+  luffy: (C, ipfg) => LF.luffy(C, ipfg),
+  setluf: (C) => LF.setluf(C),
   outlin: notPorted('OUTLIN'),
   outtab: notPorted('OUTTAB'),
   outlay: notPorted('OUTLAY'),

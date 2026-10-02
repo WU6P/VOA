@@ -8,6 +8,7 @@ export function newState() {
   {
     const B = (S.A11 = {});
     B.GAMMA = new Float64Array(7);
+    Object.seal(B);
   }
   {
     const B = (S.ALLMODE = {});
@@ -36,6 +37,7 @@ export function newState() {
     B.EFF = new Float64Array(21);
     B.NREL = 0;
     B.NMMOD = 0;
+    Object.seal(B);
   }
   {
     const B = (S.ALPHA = {});
@@ -52,6 +54,7 @@ export function newState() {
     B.IRLATU = '';
     B.IRLONGU = '';
     B.NYEAR = '';
+    Object.seal(B);
   }
   {
     const B = (S.ANOIS = {});
@@ -67,10 +70,12 @@ export function newState() {
     B.SXGL = 0;
     B.KJ = 0;
     B.JK = 0;
+    Object.seal(B);
   }
   {
     const B = (S.ANTNAMEC = {});
     B.ANTNAME = '';
+    Object.seal(B);
   }
   {
     const B = (S.CANTENNA = {});
@@ -88,15 +93,18 @@ export function newState() {
     B.DIEL = new Float64Array(21);
     B.ARRAY = new Float64Array(54601);
     B.AEFF = new Float64Array(601);
+    Object.seal(B);
   }
   {
     const B = (S.CAREA = {});
     B.IAREA = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CBOTLINES = {});
     B.NBOTLINES = 0;
     B.LINESBOT = new Int32Array(15);
+    Object.seal(B);
   }
   {
     const B = (S.CCIRPARM = {});
@@ -108,46 +116,56 @@ export function newState() {
     B.MODEGAIN = 0;
     B.GAINMAX = new Float64Array(7);
     B.GAINMAXB = new Float64Array(31);
+    Object.seal(B);
   }
   {
     const B = (S.CCOEFF = {});
     B.COEFF = '';
+    Object.seal(B);
   }
   {
     const B = (S.CDAILY = {});
     B.IDAILY = new Int32Array(13);
+    Object.seal(B);
   }
   {
     const B = (S.CDAY = {});
     B.IDAY = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CGAINS = {});
     B.GAINT = new Float64Array(14);
     B.GAINR = new Float64Array(14);
+    Object.seal(B);
   }
   {
     const B = (S.CHOURS = {});
     B.NHOURS = 0;
     B.IHOURS = new Int32Array(25);
+    Object.seal(B);
   }
   {
     const B = (S.CLISTING = {});
     B.LISTING = '';
     B.FORMFEED = '';
+    Object.seal(B);
   }
   {
     const B = (S.CMODEL = {});
     B.MODEL = '';
+    Object.seal(B);
   }
   {
     const B = (S.CNFREQS = {});
     B.NFREQS = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CNORTH_POLE = {});
     B.G_MAGNETIC_LAT = 0;
     B.G_MAGNETIC_LON = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CON = {});
@@ -160,6 +178,7 @@ export function newState() {
     B.R2D = 0;
     B.RZ = 0;
     B.VOFL = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CONTRL = {});
@@ -190,43 +209,52 @@ export function newState() {
     B.MAXMET = 0;
     B.MSPEC = 0;
     B.M100 = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CQUIET = {});
     B.IQUIET = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CROUND = {});
     B.IROUND = 0;
+    Object.seal(B);
   }
   {
     const B = (S.CTOPLINES = {});
     B.NTOPLINES = 0;
     B.LINESTOP = new Int32Array(8);
+    Object.seal(B);
   }
   {
     const B = (S.CTYPE11G = {});
     B.GAIN_TYPE11 = new Float64Array(92);
+    Object.seal(B);
   }
   {
     const B = (S.C_METHOD_USED = {});
     B.METHOD_USED = 0;
+    Object.seal(B);
   }
   {
     const B = (S.C_NOISE = {});
     B.MODE_N1 = 0;
     B.MODE_N2 = 0;
     B.MODE_N3 = 0;
+    Object.seal(B);
   }
   {
     const B = (S.C_NOISES = {});
     B.XN_ATNOS = 0;
     B.XN_GALACTIC = 0;
     B.XN_MMN = 0;
+    Object.seal(B);
   }
   {
     const B = (S.C_S_TO_I = {});
     B.I_S_TO_I = 0;
+    Object.seal(B);
   }
   {
     const B = (S.DATR = {});
@@ -236,10 +264,12 @@ export function newState() {
     B.NPL = 0;
     B.XNPL = 0;
     B.TWDIV = 0;
+    Object.seal(B);
   }
   {
     const B = (S.DESIGNFREQ = {});
     B.FREQDESIGN = 0;
+    Object.seal(B);
   }
   {
     const B = (S.DON = {});
@@ -278,16 +308,19 @@ export function newState() {
     B.D90S = 0;
     B.D50S = 0;
     B.D10S = 0;
+    Object.seal(B);
   }
   {
     const B = (S.DUDL_NOIS = {});
     B.DU_NOIS = new Float64Array(14);
     B.DL_NOIS = new Float64Array(14);
+    Object.seal(B);
   }
   {
     const B = (S.ES = {});
     B.FS = new Float64Array(16);
     B.HS = new Float64Array(6);
+    Object.seal(B);
   }
   {
     const B = (S.FILES = {});
@@ -302,6 +335,7 @@ export function newState() {
     B.LU25 = 0;
     B.LU26 = 0;
     B.LU35 = 0;
+    Object.seal(B);
   }
   {
     const B = (S.FONE = {});
@@ -309,6 +343,7 @@ export function newState() {
     B.BNEW = new Float64Array(4);
     B.ACHI = new Float64Array(3);
     B.BCHI = new Float64Array(3);
+    Object.seal(B);
   }
   {
     const B = (S.FRQ = {});
@@ -317,10 +352,12 @@ export function newState() {
     B.FREQ = 0;
     B.JMODE = 0;
     B.ITXRCP = new Int32Array(3);
+    Object.seal(B);
   }
   {
     const B = (S.GAIN_10 = {});
     B.GAIN10 = new Float64Array(2611);
+    Object.seal(B);
   }
   {
     const B = (S.GEOG = {});
@@ -332,16 +369,19 @@ export function newState() {
     B.ARTIC = new Float64Array(6);
     B.SIGPAT = new Float64Array(6);
     B.EPSPAT = new Float64Array(6);
+    Object.seal(B);
   }
   {
     const B = (S.GH_IPFG = {});
     B.IPFG = 0;
+    Object.seal(B);
   }
   {
     const B = (S.INFORM = {});
     B.INFO = 0;
     B.IHSHR = 0;
     B.IHLNG = 0;
+    Object.seal(B);
   }
   {
     const B = (S.ION = {});
@@ -352,6 +392,7 @@ export function newState() {
     B.METHOD = 0;
     B.NOISE = 0;
     B.NPSL = 0;
+    Object.seal(B);
   }
   {
     const B = (S.LOSX = {});
@@ -364,6 +405,7 @@ export function newState() {
     B.TLSKM = new Float64Array(136);
     B.EFFLP = new Float64Array(46);
     B.IAFTXR = new Int32Array(4);
+    Object.seal(B);
   }
   {
     const B = (S.LPATH = {});
@@ -373,6 +415,7 @@ export function newState() {
     B.GMIN = 0;
     B.YMIN = 0;
     B.LTXRGM = new Int32Array(3);
+    Object.seal(B);
   }
   {
     const B = (S.METSET = {});
@@ -380,6 +423,7 @@ export function newState() {
     B.ITOUT = 0;
     B.JTRUN = new Int32Array(41);
     B.JTOUT = new Int32Array(41);
+    Object.seal(B);
   }
   {
     const B = (S.MFAC = {});
@@ -389,6 +433,7 @@ export function newState() {
     B.ZENMAX = new Float64Array(6);
     B.IEDP = 0;
     B.FSECV = new Float64Array(4);
+    Object.seal(B);
   }
   {
     const B = (S.MODES = {});
@@ -399,6 +444,7 @@ export function newState() {
     B.FVMOD = new Float64Array(19);
     B.ITMOD = new Int32Array(19);
     B.AFMOD = new Float64Array(19);
+    Object.seal(B);
   }
   {
     const B = (S.MUFS = {});
@@ -423,11 +469,13 @@ export function newState() {
     B.YFOT = new Float64Array(5);
     B.YHPF = new Float64Array(5);
     B.YMUF = new Float64Array(5);
+    Object.seal(B);
   }
   {
     const B = (S.NAMEX = {});
     B.NAMES = new Array(101).fill('');
     B.INPUT = '';
+    Object.seal(B);
   }
   {
     const B = (S.ONE = {});
@@ -442,10 +490,12 @@ export function newState() {
     B.FM3COF = view(buf, 1965, 441);
     B.ERCOF = view(buf, 2406, 198);
     B.COFION = view(buf, 0, 2604);   // VIRTIM EQUIVALENCE(ESLCOF,COFION)
+    Object.seal(B);
   }
   {
     const B = (S.OUTFMT = {});
     B.KLINE = new Array(27).fill('');
+    Object.seal(B);
   }
   {
     const B = (S.OUTGH = {});
@@ -454,6 +504,7 @@ export function newState() {
     B.PLOTK = new Float64Array(25);
     B.XOUT = new Float64Array(14);
     B.NPLOTS = 0;
+    Object.seal(B);
   }
   {
     const B = (S.OUTLAB = {});
@@ -466,6 +517,7 @@ export function newState() {
     B.LABLI = '';
     B.LABLJ = '';
     B.LABLK = '';
+    Object.seal(B);
   }
   {
     const B = (S.OUTPRT = {});
@@ -481,23 +533,27 @@ export function newState() {
     B.LINTYP = 0;
     B.LPAGES = 0;
     B.NLINE = 0;
+    Object.seal(B);
   }
   {
     const B = (S.PANTENNA = {});
     B.PWRKW = new Float64Array(21);
     B.PWRDBA = new Float64Array(21);
+    Object.seal(B);
   }
   {
     const B = (S.PSCA = {});
     B.PSC = new Float64Array(5);
     B.PSCB = new Float64Array(5);
     B.IPSC = 0;
+    Object.seal(B);
   }
   {
     const B = (S.RAYS = {});
     B.ANG = new Float64Array(41);
     B.IFOB = new Int32Array(6001);
     B.NANG = 0;
+    Object.seal(B);
   }
   {
     const B = (S.REFLX = {});
@@ -518,6 +574,7 @@ export function newState() {
     B.DELPEN = new Float64Array(16);
     B.GML = new Float64Array(136);
     B.FHP = new Float64Array(136);
+    Object.seal(B);
   }
   {
     const B = (S.RON = {});
@@ -536,6 +593,7 @@ export function newState() {
     B.AFAC = new Float64Array(151);
     B.HTR = new Float64Array(151);
     B.FNSQ = new Float64Array(151);
+    Object.seal(B);
   }
   {
     const B = (S.SIGD = {});
@@ -554,10 +612,12 @@ export function newState() {
     B.HTLOSS = 0;
     B.XNUZ = 0;
     B.XVE = 0;
+    Object.seal(B);
   }
   {
     const B = (S.SNCOM = {});
     B.SNXX = new Float64Array(14);
+    Object.seal(B);
   }
   {
     const B = (S.SON = {});
@@ -582,11 +642,13 @@ export function newState() {
     B.VHIGH = new Float64Array(14);
     B.RNEFF = new Float64Array(14);
     B.MDL = new Array(14).fill('');
+    Object.seal(B);
   }
   {
     const B = (S.SSP = {});
     B.SUN = new Float64Array(25);
     B.MONTH = 0;
+    Object.seal(B);
   }
   {
     const B = (S.TIME = {});
@@ -597,6 +659,7 @@ export function newState() {
     B.XLMT = new Float64Array(25);
     B.ITIM = 0;
     B.JTX = 0;
+    Object.seal(B);
   }
   {
     const B = (S.TON = {});
@@ -613,6 +676,7 @@ export function newState() {
     B.XNOISE = 0;
     B.ZNOISE = 0;
     B.NF = 0;
+    Object.seal(B);
   }
   {
     const B = (S.TWO = {});
@@ -630,10 +694,12 @@ export function newState() {
     B.HMYM = view(buf, 3824, 464);
     B.FAKABP = view(buf, 4288, 12);
     B.ABMAP = view(buf, 4300, 6);
+    Object.seal(B);
   }
   {
     const B = (S.TWO_AB = {});
     B.AB = new Float64Array(319);
+    Object.seal(B);
   }
   {
     const B = (S.ZON = {});
@@ -660,8 +726,9 @@ export function newState() {
     B.NMODE = new Int32Array(8);
     B.TLLOW = new Float64Array(8);
     B.TLHGH = new Float64Array(8);
+    Object.seal(B);
   }
-  return S;
+  return Object.seal(S);
 }
 
 // [block, member, n, isInt] in DUMPST order (tools/gen_dumpst.py)

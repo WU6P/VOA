@@ -1,6 +1,6 @@
 // Layer MUFs and electron density profile.
 // Ports of voacapw/{curmuf (CURMUF_orig), lecden, gethp, bendy, pen, f2dis, xlin}.for
-import { ftrunc } from './fortran.js';
+import { ftrunc, ipow } from './fortran.js';
 
 // ------------------------------------------------------------------ LECDEN
 // Electron density profile for sample area K -> HTR(1:50,1), FNSQ(1:50,1)
@@ -42,7 +42,8 @@ export function lecden(C, K) {
       } else {
         LIN = 1;
         M.FSECV[K] = Math.sqrt(FLOW);
-        let DENOM = 1. - (FI[1 + o] / FI[2 + o]) ** 2;
+        const RT = FI[1 + o] / FI[2 + o];
+        let DENOM = 1. - RT * RT;
         DENOM = Math.max(.17, DENOM);
         const YB = (HI[2 + o] - HI[1 + o]) / DENOM;
         if (YS - YB >= 0) {
@@ -181,17 +182,17 @@ export function gethp(C, FXX) {
   };
   for (let IG = 1; IG <= DT.NT; IG++) {
     let ZG = 1.0 - DT.XT[IG];
-    let ZI = HT * (1. - DT.TWDIV * (ZG ** NPL)) + HTR[1];
+    let ZI = HT * (1. - DT.TWDIV * (ipow(ZG, NPL))) + HTR[1];
     let YSQ = interpY(ZI) / FR;
     YSQ = Math.min(YSQ, 0.9999);
     let YMUP = 1. / Math.sqrt(1. - YSQ);
-    YMUP = YMUP * (ZG ** (NPL - 1));
+    YMUP = YMUP * (ipow(ZG, NPL - 1));
     ZG = 1. + DT.XT[IG];
-    ZI = HT * (1. - DT.TWDIV * (ZG ** NPL)) + HTR[1];
+    ZI = HT * (1. - DT.TWDIV * (ipow(ZG, NPL))) + HTR[1];
     YSQ = interpY(ZI) / FR;
     YSQ = Math.min(YSQ, 0.9999);
     let ZMUP = 1. / Math.sqrt(1. - YSQ);
-    ZMUP = ZMUP * (ZG ** (NPL - 1));
+    ZMUP = ZMUP * (ipow(ZG, NPL - 1));
     HP = HP + DT.WT[IG] * (YMUP + ZMUP);
   }
   return [HTR[1] + HRMZ * HP, HTR[1] + HT];
