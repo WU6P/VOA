@@ -47,6 +47,12 @@
   be read before set when no E-layer height exceeds HTMUF(1).
 - `INMUF` compacts modes into slots 1..INUM but never clears INUM+1..6, so
   stale modes from the previous hop can survive into REGMOD.
+- `IONGAIN2` (IONCAP curtain, type 26): `IF(abs(DELTA-PIO2).gt.0001)` --
+  `0001` is the INTEGER 1, not .0001, so every elevation above ~32.7 deg
+  (within 1 rad of vertical) is forced to floor + SOK (= -30 + elements per
+  bay, e.g. -26 dB).  Clearly a typo for .0001; reproduced.
+- `IONGAIN2` has a blanket SAVE: X is read on the DELTA<=0 path (monopole /
+  vertical-LP efficiency) so the 0-degree gain depends on the previous call.
 - `GENOIS` with MONTH-card year " 2089" switches to the pre-2007 GENOIS_old.
 
 ## JS state safety

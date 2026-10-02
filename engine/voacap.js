@@ -37,6 +37,12 @@ export function runDeck(deckText, opts) {
     dumpLines: opts.dump ? [] : null,
     dumpPrev: opts.dump ? new Float64Array(DUMP_ORDER.reduce((a, r) => a + Math.max(1, r[2]), 0)) : null,
     stopAfter: opts.stopAfter || null,
+    // Fortran SAVE / static storage, per run (zero-initialised like .bss)
+    ionX: 0,                                   // IONGAIN2 X
+    alosfvA: new Float64Array([0, 0.2, 0.1, 0.1]),   // ALOSFV DATA A/0.2,0.1,0.1/
+    alosfvCF: 0,                               // ALOSFV CF (may be read unset)
+    versyG: new Float64Array(77),              // VERSY G(76) (not SAVEd; stack reuse)
+    antinitOnce: false,                        // ANTINIT2 ionce
   };
   C.lui = () => C.units[S.FILES.LUI];
   C.write = (spec, ...items) => { C.units[S.FILES.LUO].lines.push(...fmt(spec, ...items)); };

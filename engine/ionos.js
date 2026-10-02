@@ -449,12 +449,11 @@ export function ef1var(C, CYCEN, II) {
 }
 
 // VERSY: geographic variation of maps KIK..LIK at sample area II -> GAMMA(IZ)
-const VG = new Float64Array(77);      // G(76): local, not SAVEd; kept static
 const ICV = [0, 1, 56, 117, 172, 248, 297];
 export function versy(C, KIK, LIK, II) {
   const S = C.S, R = S.RON, O = S.ONE, AB = S.TWO_AB.AB, GA = S.A11.GAMMA;
   const IKIM = (a, b) => O.IKIM[a + 10 * (b - 1)];
-  const G = VG;
+  const G = C.versyG;                 // G(76): local, not SAVEd; kept per run
   const C360 = 360. * S.CON.D2R;
   const CENLG = R.CLONG[II];
   const CENLAT = R.CLAT[II];

@@ -7,6 +7,7 @@
 import { fmt, readFmt, readList, nint, ftrunc } from './fortran.js';
 import { unit } from './input.js';
 import { antinit2, antcal } from './ccir.js';
+import { ioninit, iongain } from './ioncap.js';
 
 // ------------------------------------------------------------- DAZEL0
 // Great-circle azimuth (deg) and distance (km); double precision in Fortran.
@@ -191,6 +192,21 @@ export function antcalc(C, deckLines) {
           if (jant === 11) efficiency[ifreq] = P.PARM[3];
           for (let ielev = 0; ielev <= 90; ielev++) {
             antgains[ifreq + 30 * ielev] = antcal(C, beam_main, ztaz[itr], ielev);
+          }
+        }
+      } else if (jant >= 21 && jant <= 30) {           // IONCAP antennas
+        const indx = jant - 20;
+        const I = ioninit(indx, P.PARM);
+        let offazim = ztaz[itr] - beam_main;
+        if (offazim < 0.) offazim = offazim + 360.;
+        for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) {
+          const freq = ifreq;
+          P.PARM[5] = freq;
+          for (let ielev = 0; ielev <= 90; ielev++) {
+            const delev = ielev * .01745329;
+            const [g, e] = iongain(C, indx, offazim, I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, delev, freq);
+            antgains[ifreq + 30 * ielev] = g;
+            efficiency[ifreq] = e;
           }
         }
       } else {

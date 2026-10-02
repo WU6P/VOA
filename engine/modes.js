@@ -109,15 +109,13 @@ export function fobby(C, K) {
 }
 
 // ------------------------------------------------------------------ ALOSFV
-const AL_A = new Float64Array([0, 0.2, 0.1, 0.1]);   // DATA A/0.2,0.1,0.1/ (SAVEd, modified)
-let AL_CF = 0;                                       // CF: local, may be read unset
 export function alosfv(C, K) {
-  const S = C.S, R = S.RON, M = S.MUFS, A = AL_A;
+  const S = C.S, R = S.RON, M = S.MUFS, A = C.alosfvA;   // DATA A, SAVEd and modified
   const HT = R.HTRUE, HPR = R.HPRIM, AF = R.AFAC, YI = R.YI;
   const HM = [0, 0, 0];
   HM[1] = M.HPMUF[1] - M.HTMUF[1];
   let HZ = R.HI[x3(1, K)] - YI[x3(1, K)];
-  let CF = AL_CF;
+  let CF = C.alosfvCF;
   for (let IH = 1; IH <= 10; IH++) {
     if (HT[x30(IH, K)] - M.HTMUF[1] <= 0) { AF[x30(IH, K)] = 0.0; continue; }
     let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(1, K)];
@@ -196,7 +194,7 @@ export function alosfv(C, K) {
     }
   }
   for (let IH = 1; IH <= 30; IH++) AF[x30(IH, K)] = Math.max(0., AF[x30(IH, K)]);
-  AL_CF = CF;
+  C.alosfvCF = CF;
 }
 
 // ------------------------------------------------------------------ SETLNG

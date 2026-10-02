@@ -49,7 +49,7 @@ def rand_point(rng):
     return lat, rng.uniform(-180, 180)
 
 
-def make_deck(rng, methods):
+def make_deck(rng, methods, ants=None):
     tlat, tlon = rand_point(rng)
     r = rng.random()
     if r < 0.08:                                  # short hop
@@ -77,9 +77,13 @@ def make_deck(rng, methods):
     freqs += [0.0] * (11 - nfreq)
     meth = rng.choice(methods)
     coeffs = rng.choice(['CCIR', 'CCIR', 'URSI'])
-    ta = rng.choice(ANTS_T)
-    ra = rng.choice(ANTS_R)
+    ta = rng.choice(ants or ANTS_T)
+    ra = rng.choice(ants or ANTS_R)
     tgain = rng.choice([0.0, 0.0, 6.0, 17.0, -3.0])
+    if ants:                                   # design freq (0 = operating) / beam
+        tgain = rng.choice([0.0, 0.0, round(rng.uniform(2, 30), 3), 0.85, 1.2])
+    tbeam = rng.choice([0.0, 0.0, round(rng.uniform(0, 359.9), 1)]) if ants else 0.0
+    rbeam = rng.choice([0.0, round(rng.uniform(0, 359.9), 1)]) if ants else 0.0
     pwr = rng.choice([0.1, 0.5, 1.0, 1.5, 100.0, 500.0])
     rg = rng.choice([0.0, 0.0, 3.0])
     path = 'L' if npsl else 'S'
@@ -96,8 +100,8 @@ def make_deck(rng, methods):
     L.append(card('SYSTEM', '%s%s%s%s%s%s%s' % (f(1.0, 5, 0), f(noise, 5, 0), f(amind, 5, 2), f(lufp, 5, 0),
                                                f(rsn, 5, 1), f(pmp, 5, 2), f(dmp, 5, 2))))
     L.append(card('FPROB', ''.join(f(x, 5, 2) for x in fprob)))
-    L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (1, 1, 2, 30, f(tgain, 10, 3), ta, f(0.0, 6, 1), f(pwr, 10, 4))))
-    L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (2, 2, 2, 30, f(0.0, 10, 3), ra, f(0.0, 6, 1), f(rg, 10, 4))))
+    L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (1, 1, 2, 30, f(tgain, 10, 3), ta, f(tbeam, 6, 1), f(pwr, 10, 4))))
+    L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (2, 2, 2, 30, f(0.0, 10, 3), ra, f(rbeam, 6, 1), f(rg, 10, 4))))
     L.append(card('FREQUENCY', ''.join(f(x, 5, 2) for x in freqs)))
     L.append(card('METHOD', '%5d    0' % meth))
     L.append('EXECUTE')
@@ -137,6 +141,7 @@ def main():
     ap.add_argument('--methods', default='20,30')
     ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
     ap.add_argument('--r4', action='store_true', help='also measure float32 oracle noise')
+    ap.add_argument('--ants', default='', help='comma list of antenna files (relative to antennas/) to draw Tx/Rx from')
     ap.add_argument('--oracle', default='r8v', help='r8v (V8 math, exact) or r8 (platform libm)')
     ap.add_argument('--stop', type=int, default=0, help='stop after N failures')
     ap.add_argument('--state', action='store_true',
@@ -144,7 +149,8 @@ def main():
     a = ap.parse_args()
     methods = [int(x) for x in a.methods.split(',')]
     rng = random.Random(a.seed)
-    decks = [make_deck(rng, methods) for _ in range(a.n)]
+    ants = [x for x in a.ants.split(',') if x]
+    decks = [make_deck(rng, methods, ants) for _ in range(a.n)]
     os.makedirs(a.keep, exist_ok=True)
     if a.state:
         return state_mode(a, decks)

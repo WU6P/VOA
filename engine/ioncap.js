@@ -259,7 +259,10 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         lab = 385; break;
       }
       case 6: {
-        if (!(Math.abs(DELTA - PIO2) > .0001)) { RAIN = floor; lab = 610; break; }
+        // (sic) Fortran: IF(abs(DELTA-PIO2).gt.0001) -- "0001" is the INTEGER 1,
+        // not .0001: every elevation within 1 rad of vertical (> ~32.7 deg)
+        // takes the "vertical" branch and gets floor + SOK.
+        if (!(Math.abs(DELTA - PIO2) > 1)) { RAIN = floor; lab = 610; break; }
         SOK = 0.;
         let DY = EX[2] / WAVE; if (EX[2] <= 0.) DY = Math.abs(EX[2]);
         let DZ = EX[3] / WAVE; if (EX[3] <= 0.) DZ = Math.abs(EX[3]);
