@@ -12,6 +12,7 @@ import { antcalc } from './antenna.js';
 import * as I from './ionos.js';
 import * as MU from './muf.js';
 import * as LF from './luffy.js';
+import * as OUT from './output.js';
 
 export class NotPorted extends Error {}
 class StopRun extends Error {}
@@ -96,7 +97,7 @@ const R = {
   frqcom: (C, arr, ifreq) => LF.frqcom(C, arr, ifreq),
   luffy: (C, ipfg) => LF.luffy(C, ipfg),
   setluf: (C) => LF.setluf(C),
-  outlin: notPorted('OUTLIN'),
+  outlin: (C) => OUT.outlin(C),
   outtab: notPorted('OUTTAB'),
   outlay: notPorted('OUTLAY'),
   outpar: notPorted('OUTPAR'),
