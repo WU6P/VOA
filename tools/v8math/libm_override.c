@@ -21,3 +21,14 @@ double complex cexp(double complex z){
   double e = v8_exp(creal(z));
   return CMPLX(e * v8_cos(cimag(z)), e * v8_sin(cimag(z)));
 }
+/* CABS / CSQRT: platform libm algorithms are unspecified; the exact oracle
+   uses these plain definitions, implemented identically in engine/cplx.js. */
+#include <math.h>
+double cabs(double complex z){ double a = creal(z), b = cimag(z); return sqrt(a*a + b*b); }
+double complex csqrt(double complex z){
+  double a = creal(z), b = cimag(z);
+  if (a == 0.0 && b == 0.0) return CMPLX(0.0, b);
+  double t = sqrt((fabs(a) + cabs(z)) * 0.5);
+  if (a >= 0.0) return CMPLX(t, b / (2.0 * t));
+  return CMPLX(fabs(b) / (2.0 * t), copysign(t, b));
+}

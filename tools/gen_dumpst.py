@@ -28,6 +28,8 @@ DUMP_BLOCKS = [
     # antenna library (wp10dwin)
     'GENERAL', 'CROS', 'CCPARM', 'SURF', 'TRIG', 'WARR', 'WWAR', 'LOGP', 'FLOORC',
     'ANTDAT', 'FWAVE', 'CTYPE11G', 'GAIN_10', 'DESIGNFREQ',
+    # HFMUFES antenna library (hfmufesw)
+    'PON', 'CUR', 'MUT', 'WAITS', 'HFMUFES_ONE',
 ]
 
 
@@ -44,17 +46,23 @@ def numeric(t):
 
 
 def members():
+    """(block, member, part) with part None, 'RE' or 'IM' (COMPLEX)."""
     out = []
     for b in DUMP_BLOCKS:
         for m in COMMONS[b]['members']:
-            if numeric(m['type']):
-                out.append((b, m))
+            if not numeric(m['type']):
+                continue
+            if m['type'].startswith('COMPLEX'):
+                out.append((b, m, 'RE'))
+                out.append((b, m, 'IM'))
+            else:
+                out.append((b, m, None))
     return out
 
 
 def main():
     mem = members()
-    total = sum(m['n'] for _, m in mem)
+    total = sum(m['n'] for _, m, _ in mem)
     L = []
     w = L.append
     w('      SUBROUTINE DUMPST(TAG)')
@@ -88,9 +96,11 @@ def main():
     w('      IF (.NOT. ON) RETURN')
     w("      WRITE(LU,'(A,A)') '# ', TRIM(TAG)")
     w('      K = 0')
-    for b, m in mem:
+    for b, m, part in mem:
         nm = 'Q_%s_%s' % (b, m['name'])
         isint = m['type'].startswith('INTEGER') or m['type'].startswith('LOGICAL')
+        dname = m['name'] + ('_' + part if part else '')
+        wrap = (lambda r: 'DBLE(%s)' % r) if part != 'IM' else (lambda r: 'DIMAG(%s)' % r)
         if m['shape']:
             flat = '%s_FLAT' % nm
             # iterate in storage order via a flat alias is not possible without
@@ -100,16 +110,16 @@ def main():
             for j in reversed(range(len(dims))):
                 w('      DO %d %s = %d, %d' % (1000 + j, idx[j], dims[j][0], dims[j][1]))
             ref = '%s(%s)' % (nm, ','.join(idx))
-            emit_value(w, ref, b, m['name'], isint, linear=lin_expr(dims, idx))
+            emit_value(w, wrap(ref), b, dname, isint, linear=lin_expr(dims, idx))
             for j in range(len(dims)):
                 w(' %4d CONTINUE' % (1000 + j))
         else:
-            emit_value(w, nm, b, m['name'], isint, linear='1')
+            emit_value(w, wrap(nm), b, dname, isint, linear='1')
     w('      CALL FLUSH(LU)')
     w('      RETURN')
     w('      END')
     # declare loop indices
-    maxr = max((len(m['shape']) for _, m in mem), default=0)
+    maxr = max((len(m['shape']) for _, m, _ in mem), default=0)
     decl = '      INTEGER ' + ', '.join('I%d' % (j + 1) for j in range(maxr))
     L.insert(L.index('      CHARACTER*256 FN'), decl)
     # the numbered DO loops reuse labels; make them unique
@@ -148,10 +158,10 @@ def lin_expr(dims, idx):
 
 def emit_value(w, ref, blk, name, isint, linear):
     w('      K = K + 1')
-    w('      V = DBLE(%s)' % ref)
+    w('      V = %s' % ref)
     w('      IF (V .NE. PREV(K)) THEN')
     if isint:
-        w("        WRITE(LU,'(A,1X,A,1X,I0,1X,I0)') '%s', '%s', %s, %s" % (blk, name, linear, ref))
+        w("        WRITE(LU,'(A,1X,A,1X,I0,1X,I0)') '%s', '%s', %s, NINT(V)" % (blk, name, linear))
     else:
         w("        WRITE(LU,'(A,1X,A,1X,I0,1X,ES25.17E3)') '%s', '%s', %s, V" % (blk, name, linear))
     w('        PREV(K) = V')

@@ -271,6 +271,14 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.CUR = {});
+    B.DIJ = 0;
+    B.EIL = 0;
+    B.HIJ = 0;
+    B.KODE = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.C_METHOD_USED = {});
     B.METHOD_USED = 0;
     Object.seal(B);
@@ -450,6 +458,15 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.HFMUFES_ONE = {});
+    B.D1D = new Float64Array(21);
+    B.ELL = new Float64Array(21);
+    B.NMX = 0;
+    B.NO = 0;
+    B.ZS_RE = new Float64Array(21); B.ZS_IM = new Float64Array(21);
+    Object.seal(B);
+  }
+  {
     const B = (S.INFORM = {});
     B.INFO = 0;
     B.IHSHR = 0;
@@ -556,6 +573,19 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.MUT = {});
+    B.CFAC = 0;
+    B.CT = 0;
+    B.H2 = 0;
+    B.PROD1 = 0;
+    B.RHI2 = 0;
+    B.R21 = 0;
+    B.X21 = 0;
+    B.Y0 = 0;
+    B.Z0 = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.NAMEX = {});
     B.NAMES = new Array(101).fill('');
     B.INPUT = '';
@@ -623,6 +653,13 @@ export function newState() {
     const B = (S.PANTENNA = {});
     B.PWRKW = new Float64Array(21);
     B.PWRDBA = new Float64Array(21);
+    Object.seal(B);
+  }
+  {
+    const B = (S.PON = {});
+    B.INDEX = new Int32Array(41);
+    B.IPIVOT = new Int32Array(21);
+    B.PIVOT = new Float64Array(21);
     Object.seal(B);
   }
   {
@@ -799,6 +836,12 @@ export function newState() {
   {
     const B = (S.TWO_AB = {});
     B.AB = new Float64Array(319);
+    Object.seal(B);
+  }
+  {
+    const B = (S.WAITS = {});
+    B.HH = new Float64Array(49);
+    B.XI = new Float64Array(49);
     Object.seal(B);
   }
   {
@@ -1290,6 +1333,30 @@ export const DUMP_ORDER = [
   ['CTYPE11G', 'GAIN_TYPE11', 91, false],
   ['GAIN_10', 'GAIN10', 2610, false],
   ['DESIGNFREQ', 'FREQDESIGN', 0, false],
+  ['PON', 'INDEX', 40, true],
+  ['PON', 'IPIVOT', 20, true],
+  ['PON', 'PIVOT', 20, false],
+  ['CUR', 'DIJ', 0, false],
+  ['CUR', 'EIL', 0, false],
+  ['CUR', 'HIJ', 0, false],
+  ['CUR', 'KODE', 0, true],
+  ['MUT', 'CFAC', 0, false],
+  ['MUT', 'CT', 0, false],
+  ['MUT', 'H2', 0, false],
+  ['MUT', 'PROD1', 0, false],
+  ['MUT', 'RHI2', 0, false],
+  ['MUT', 'R21', 0, false],
+  ['MUT', 'X21', 0, false],
+  ['MUT', 'Y0', 0, false],
+  ['MUT', 'Z0', 0, false],
+  ['WAITS', 'HH', 48, false],
+  ['WAITS', 'XI', 48, false],
+  ['HFMUFES_ONE', 'D1D', 20, false],
+  ['HFMUFES_ONE', 'ELL', 20, false],
+  ['HFMUFES_ONE', 'NMX', 0, true],
+  ['HFMUFES_ONE', 'NO', 0, true],
+  ['HFMUFES_ONE', 'ZS_RE', 20, false],
+  ['HFMUFES_ONE', 'ZS_IM', 20, false],
 ];
 
 // dims of every array member, for debugging/inspection
@@ -1381,6 +1448,9 @@ export const DIMS = {
   'GEOG.ARTIC': [5],
   'GEOG.SIGPAT': [5],
   'GEOG.EPSPAT': [5],
+  'HFMUFES_ONE.D1D': [20],
+  'HFMUFES_ONE.ELL': [20],
+  'HFMUFES_ONE.ZS': [20],
   'LOGP.FI': [35],
   'LOGP.RIM': [35],
   'LOGP.X': [35],
@@ -1455,6 +1525,9 @@ export const DIMS = {
   'OUTPRT.LINTP': [14],
   'PANTENNA.PWRKW': [20],
   'PANTENNA.PWRDBA': [20],
+  'PON.INDEX': [20, 2],
+  'PON.IPIVOT': [20],
+  'PON.PIVOT': [20],
   'PSCA.PSC': [4],
   'PSCA.PSCB': [4],
   'RAYS.ANG': [40],
@@ -1524,6 +1597,8 @@ export const DIMS = {
   'TWO.SYS': [9, 16, 6],
   'TWO.PERR': [9, 4, 6],
   'TWO_AB.AB': [318],
+  'WAITS.HH': [48],
+  'WAITS.XI': [48],
   'WARR.W3': [91],
   'WARR.W4': [91],
   'WARR.W5': [91],

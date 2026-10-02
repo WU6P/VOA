@@ -70,6 +70,11 @@ def main():
                 w('    B.%s = view(buf, %d, %d);' % (nm, off, n))
                 m['_off'] = off
                 off += n
+            elif m['type'].startswith('COMPLEX'):
+                if m['shape']:
+                    w('    B.%s_RE = new Float64Array(%d); B.%s_IM = new Float64Array(%d);' % (nm, n + 1, nm, n + 1))
+                else:
+                    w('    B.%s_RE = 0; B.%s_IM = 0;' % (nm, nm))
             elif m['shape']:
                 if k == 'char':
                     w("    B.%s = new Array(%d).fill('');" % (nm, n + 1))
@@ -99,8 +104,11 @@ def main():
     w('export const DUMP_ORDER = [')
     for b in DUMP_BLOCKS:
         for m in C[b]['members']:
-            if kind(m['type']) != 'char':
-                w("  ['%s', '%s', %d, %s]," % (b, m['name'], m['n'] if m['shape'] else 0,
+            if kind(m['type']) == 'char':
+                continue
+            parts = ['_RE', '_IM'] if m['type'].startswith('COMPLEX') else ['']
+            for part in parts:
+                w("  ['%s', '%s', %d, %s]," % (b, m['name'] + part, m['n'] if m['shape'] else 0,
                                               'true' if kind(m['type']) == 'int' else 'false'))
     w('];')
     w('')

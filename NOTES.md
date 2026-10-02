@@ -74,3 +74,15 @@
 - GCC folds sin(x)/cos(x) pairs into cexpi -> cexp(0+ix) on Darwin, which
   bypasses sin/cos overrides; cexp is overridden too.
 - Result: full COMMON state bit-identical (rtol=0) on random circuits.
+
+## Operator association trap: `**2` inside products
+- Fortran `A*B**2` is `A*(B*B)`; writing it as `A*B*B` in JS gives
+  `(A*B)*B`, which rounds differently.  Caught by the exact-state fuzz on
+  HFMUFES type 47 (0.001 dB flips after F7.3 rounding); then a regex audit
+  of every `X*Y*Y` chain against the Fortran found 10 such spots, all in
+  mufes.js.  Explicit `X*X*Y` in the Fortran is fine as written.
+- Continuation-line constant trap: ONEJ `... - 2.2` / `13203E-4)` is
+  2.23203E-4 (column 6 is the continuation marker).  I had transcribed
+  2.213203E-4; found via the exact-state fuzz + a standalone antenna driver
+  (tools/antdrv/), then tools/constcheck.py was written to check every real
+  literal of every ported routine against the JS (4 leftovers, all benign).

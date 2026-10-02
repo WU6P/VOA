@@ -8,6 +8,7 @@ import { fmt, readFmt, readList, nint, ftrunc } from './fortran.js';
 import { unit } from './input.js';
 import { antinit2, antcal } from './ccir.js';
 import { ioninit, iongain } from './ioncap.js';
+import { mufesint, mufesgan } from './mufes.js';
 
 // ------------------------------------------------------------- DAZEL0
 // Great-circle azimuth (deg) and distance (km); double precision in Fortran.
@@ -205,6 +206,22 @@ export function antcalc(C, deckLines) {
           for (let ielev = 0; ielev <= 90; ielev++) {
             const delev = ielev * .01745329;
             const [g, e] = iongain(C, indx, offazim, I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, delev, freq);
+            antgains[ifreq + 30 * ielev] = g;
+            efficiency[ifreq] = e;
+          }
+        }
+      } else if (jant >= 31 && jant <= 47) {           // HFMUFES antennas
+        const indx = jant - 30;
+        const I = mufesint(indx, P.PARM);
+        let offazim = ztaz[itr] - beam_main;
+        if (offazim < 0.) offazim = offazim + 360.;
+        for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) {
+          const freq = ifreq;
+          P.PARM[5] = freq;
+          const kas = 0;
+          for (let ielev = 0; ielev <= 90; ielev++) {
+            const delev = ielev * .01745329;
+            const [g, e] = mufesgan(C, indx, kas + ielev, offazim, I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, delev, freq);
             antgains[ifreq + 30 * ielev] = g;
             efficiency[ifreq] = e;
           }
