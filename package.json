@@ -1,0 +1,7 @@
+{
+  "name": "voa",
+  "private": true,
+  "type": "module",
+  "description": "VOACAP HF propagation prediction ported to JavaScript, parity-tested against the Fortran",
+  "scripts": { "test": "node --test tests/" }
+}
