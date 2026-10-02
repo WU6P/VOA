@@ -1,0 +1,226 @@
+#!/usr/bin/env python3
+"""Differential fuzzing: random VOACAP decks through the float64 Fortran
+oracle and the JS port; compare voacapx.out byte-for-byte.
+
+    python3 tools/fuzz.py -n 500 [--seed 1] [--jobs 8] [--methods 20,30]
+                          [--keep DIR] [--r4]
+
+On a mismatch the deck is saved under --keep (default ref/fuzz_fail/) and,
+with --diagnose, both engines are re-run with state dumps and the first
+diverging COMMON variable is printed (tools/statediff.py).
+"""
+import argparse
+import concurrent.futures as cf
+import json
+import math
+import os
+import random
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.join(HERE, '..')
+sys.path.insert(0, HERE)
+from oracle import run as oracle_run  # noqa: E402
+
+ANTS_T = ['default/const17.voa', 'default/isotrope', 'default/swwhip.voa', 'samples/sample.00', 'samples/sample.11']
+ANTS_R = ['default/swwhip.voa', 'default/isotrope', 'default/const17.voa', 'samples/sample.11']
+
+
+def f(v, w, d):
+    """Fortran-readable real field of width w that always contains a '.'
+    (an F-field without one is read with an implied decimal point)."""
+    s = ('%*.*f' % (w - 1, 0, v) + '.') if d == 0 else '%*.*f' % (w, d, v)
+    if len(s) > w:
+        raise ValueError((v, w, d))
+    return s
+
+
+def card(name, rest):
+    return name.ljust(10)[:10] + rest
+
+
+def rand_point(rng):
+    r = rng.random()
+    if r < 0.05:                                  # near a pole
+        lat = rng.choice([1, -1]) * rng.uniform(80, 90)
+    else:
+        lat = math.degrees(math.asin(rng.uniform(-1, 1)))
+    return lat, rng.uniform(-180, 180)
+
+
+def make_deck(rng, methods):
+    tlat, tlon = rand_point(rng)
+    r = rng.random()
+    if r < 0.08:                                  # short hop
+        rlat = max(-90, min(90, tlat + rng.uniform(-3, 3)))
+        rlon = tlon + rng.uniform(-3, 3)
+    elif r < 0.12:                                # near antipode
+        rlat, rlon = -tlat + rng.uniform(-2, 2), tlon + 180 + rng.uniform(-2, 2)
+    else:
+        rlat, rlon = rand_point(rng)
+    rlon = (rlon + 180) % 360 - 180
+    rlat = max(-90, min(90, rlat))
+    npsl = 1 if rng.random() < 0.1 else 0
+    month = rng.randint(1, 12)
+    ssn = rng.choice([0, 10, 50, 100, 150, 200, rng.randint(0, 200)])
+    noise = rng.choice([-1, -2, -3, -4, 145, 150, 155, 164, rng.randint(120, 170)])
+    amind = rng.choice([0.1, 0.5, 1.0, 3.0, round(rng.uniform(0.1, 9.9), 2)])
+    lufp = rng.choice([50, 90, 95, rng.randint(10, 99)])
+    rsn = rng.choice([10.0, 24.0, 38.0, 48.0, 73.0, round(rng.uniform(0, 99), 1)])
+    pmp = rng.choice([3.0, 0.0, 10.0])
+    dmp = rng.choice([0.1, 0.85, 0.0])
+    fprob = [rng.choice([1.0, 1.0, 0.9, 1.1]), rng.choice([1.0, 1.0, 0.0]), rng.choice([1.0, 1.0, 0.95, 1.05]),
+             rng.choice([0.0, 0.0, 0.7, 1.0])]
+    nfreq = rng.choice([11, 11, 11, 9, 5, 1])
+    freqs = sorted(round(rng.uniform(2, 30), 2) for _ in range(nfreq))
+    freqs += [0.0] * (11 - nfreq)
+    meth = rng.choice(methods)
+    coeffs = rng.choice(['CCIR', 'CCIR', 'URSI'])
+    ta = rng.choice(ANTS_T)
+    ra = rng.choice(ANTS_R)
+    tgain = rng.choice([0.0, 0.0, 6.0, 17.0, -3.0])
+    pwr = rng.choice([0.1, 0.5, 1.0, 1.5, 100.0, 500.0])
+    rg = rng.choice([0.0, 0.0, 3.0])
+    path = 'L' if npsl else 'S'
+    L = []
+    L.append('LINEMAX      55       number of lines-per-page')
+    L.append('COEFFS    ' + coeffs)
+    L.append('TIME          1   24    1    1')
+    L.append(card('MONTH', '%5d%s' % (rng.choice([1994, 2007, 2026]), f(month, 5, 2))))
+    L.append(card('SUNSPOT', f(ssn, 5, 0)))
+    L.append(card('LABEL', '%-20s%-20s' % ('FUZZ TX', 'FUZZ RX')))
+    L.append(card('CIRCUIT', '%s%s%s%s%s%s%s%s  %s %5d' % (
+        f(abs(tlat), 5, 2), 'N' if tlat >= 0 else 'S', f(abs(tlon), 9, 2), 'E' if tlon >= 0 else 'W',
+        f(abs(rlat), 9, 2), 'N' if rlat >= 0 else 'S', f(abs(rlon), 9, 2), 'E' if rlon >= 0 else 'W', path, npsl)))
+    L.append(card('SYSTEM', '%s%s%s%s%s%s%s' % (f(1.0, 5, 0), f(noise, 5, 0), f(amind, 5, 2), f(lufp, 5, 0),
+                                               f(rsn, 5, 1), f(pmp, 5, 2), f(dmp, 5, 2))))
+    L.append(card('FPROB', ''.join(f(x, 5, 2) for x in fprob)))
+    L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (1, 1, 2, 30, f(tgain, 10, 3), ta, f(0.0, 6, 1), f(pwr, 10, 4))))
+    L.append(card('ANTENNA', '%5d%5d%5d%5d%s[%-21s]%s%s' % (2, 2, 2, 30, f(0.0, 10, 3), ra, f(0.0, 6, 1), f(rg, 10, 4))))
+    L.append(card('FREQUENCY', ''.join(f(x, 5, 2) for x in freqs)))
+    L.append(card('METHOD', '%5d    0' % meth))
+    L.append('EXECUTE')
+    L.append('QUIT')
+    return '\n'.join(L) + '\n'
+
+
+class JS:
+    def __init__(self):
+        self.p = subprocess.Popen(['node', os.path.join(HERE, 'jsbatch.mjs')], stdin=subprocess.PIPE,
+                                  stdout=subprocess.PIPE, text=True, bufsize=1)
+
+    def run(self, deck, dump=False):
+        self.p.stdin.write(json.dumps({'id': 0, 'deck': deck, 'dump': dump}) + '\n')
+        self.p.stdin.flush()
+        return json.loads(self.p.stdout.readline())
+
+
+def classify(a, b):
+    if a == b:
+        return 'identical'
+    la, lb = a.split('\n'), b.split('\n')
+    if len(la) != len(lb):
+        return 'mismatch'
+    nd = 0
+    for x, y in zip(la, lb):
+        if x != y:
+            nd += 1
+    return 'lines:%d' % nd
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('-n', type=int, default=200)
+    ap.add_argument('--seed', type=int, default=1)
+    ap.add_argument('--jobs', type=int, default=os.cpu_count())
+    ap.add_argument('--methods', default='20,30')
+    ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
+    ap.add_argument('--r4', action='store_true', help='also measure float32 oracle noise')
+    ap.add_argument('--stop', type=int, default=0, help='stop after N failures')
+    ap.add_argument('--state', action='store_true',
+                    help='compare full COMMON-state dumps (dbg oracle) instead of printed output')
+    a = ap.parse_args()
+    methods = [int(x) for x in a.methods.split(',')]
+    rng = random.Random(a.seed)
+    decks = [make_deck(rng, methods) for _ in range(a.n)]
+    os.makedirs(a.keep, exist_ok=True)
+    if a.state:
+        return state_mode(a, decks)
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        refs = list(ex.map(lambda d: _safe(oracle_run, 'r8', d), decks))
+        r4s = list(ex.map(lambda d: _safe(oracle_run, 'r4', d), decks)) if a.r4 else None
+    js = JS()
+    stats = {}
+    fails = 0
+    for i, deck in enumerate(decks):
+        ref = refs[i]
+        got = js.run(deck)
+        if isinstance(ref, Exception):
+            k = 'oracle-error'
+            res = k if 'error' in got else 'oracle-error/js-ok'
+        elif 'error' in got:
+            res = 'js-error:' + got['error'].split('\n')[0][:80]
+        else:
+            res = classify(ref, got['out'])
+        key = res if not res.startswith('lines:') else 'differs'
+        stats[key] = stats.get(key, 0) + 1
+        if res != 'identical' and not res.startswith('oracle-error'):
+            fails += 1
+            p = os.path.join(a.keep, 'case_%d_%05d.dat' % (a.seed, i))
+            open(p, 'w').write(deck)
+            print('FAIL #%d %s -> %s' % (i, res, p), flush=True)
+            if a.stop and fails >= a.stop:
+                break
+        if r4s is not None and not isinstance(r4s[i], Exception) and not isinstance(ref, Exception):
+            r = classify(ref, r4s[i])
+            k = 'r4-vs-r8 ' + ('identical' if r == 'identical' else 'differs')
+            stats[k] = stats.get(k, 0) + 1
+    print(json.dumps(stats, indent=1, sort_keys=True))
+    sys.exit(1 if fails else 0)
+
+
+def state_mode(a, decks):
+    import tempfile
+    d = tempfile.mkdtemp(prefix='fuzzstate_')
+    paths = [os.path.join(d, 'ref%05d.dump' % i) for i in range(len(decks))]
+    with cf.ThreadPoolExecutor(a.jobs) as ex:
+        list(ex.map(lambda i: _safe(oracle_run, 'dbg', decks[i], paths[i]), range(len(decks))))
+    js = JS()
+    bad = 0
+    worst = 0.0
+    for i, deck in enumerate(decks):
+        r = js.run(deck, dump=True)
+        if 'error' in r:
+            print('JS error case', i, r['error'].split(chr(10))[0]); bad += 1; continue
+        jp = paths[i] + '.js'
+        open(jp, 'w').write(r['dump'])
+        p = subprocess.run([sys.executable, os.path.join(HERE, 'statediff.py'), paths[i], jp, '--max', '5'],
+                           capture_output=True, text=True)
+        last = p.stdout.strip().split(chr(10))[-1]
+        if p.returncode != 0:
+            bad += 1
+            kp = os.path.join(a.keep, 'state_%d_%05d.dat' % (a.seed, i))
+            open(kp, 'w').write(deck)
+            print('STATE DIFF case %d -> %s' % (i, kp)); print(p.stdout[:1500])
+            if a.stop and bad >= a.stop:
+                break
+        else:
+            try:
+                worst = max(worst, float(last.split()[-1]))
+            except ValueError:
+                pass
+        os.remove(jp)
+    print('state-compared %d cases: %d with differences; worst in-tolerance rel diff %.3g' % (len(decks), bad, worst))
+    sys.exit(1 if bad else 0)
+
+
+def _safe(fn, *args):
+    try:
+        return fn(*args)
+    except Exception as e:  # noqa: BLE001
+        return e
+
+
+if __name__ == '__main__':
+    main()

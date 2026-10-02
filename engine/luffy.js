@@ -223,9 +223,9 @@ export function luffy(C, IPFLAG) {
         if (S.OUTPRT.LINBOT[14] > 0) serprb(C, IFX);
         if (G.IPFG === 100) mpath(C, IFX);
         else {
-          const IS = S.ZON.NMODE[2];
+          const IS = AM.NMODE[2];               // /allMODE/, not /ZON/
           AL.MODER[IFX] = S.OUTLAB.LAYTYP[IS];
-          O.ANGLER[IFX] = S.ZON.B[2];
+          O.ANGLER[IFX] = AM.B[2];
         }
         if (S.ION.METHOD === 25) throw new Error('METHOD 25 (OUTALL) not ported yet');
       } else if (O.RELIAB[IFX] >= PLUF) { lufFound = IFX; break; }
