@@ -7,7 +7,7 @@
 // the radial-ground ETA/CAYA...) left over from the previous call.  All its
 // locals therefore live in a per-run object (C.mufes), i.e. the values
 // persist exactly as long as the Fortran stack frame happens to.
-import { ftrunc, powc, sign } from './fortran.js';
+import { ftrunc, powc, sign, FortranStop } from './fortran.js';
 import {
   cx, cadd, csub, cmul, cmulr, cdivr, cdiv, conjg, rsub, radd, rdiv, cabs, csqrt, csq,
 } from './cplx.js';
@@ -395,7 +395,7 @@ function cmpinv(C, A, B, Cm, D, N) {
       sqmult(C, D, B, Cm, M);
       for (let I1 = 1; I1 <= M; I1++) for (let J1 = 1; J1 <= M; J1++) Cm[m2(I1, J1)] = A[m2(I1, J1)] - Cm[m2(I1, J1)];
       matinv(C, Cm, M);
-      for (let K1 = 1; K1 <= M; K1++) if (P.IPIVOT[K1] !== 1) throw new Error('MATRIX C IN SUBROUTINE CMPINV DOES NOT EXIST.');
+      for (let K1 = 1; K1 <= M; K1++) if (P.IPIVOT[K1] !== 1) throw new FortranStop('MATRIX C IN SUBROUTINE CMPINV DOES NOT EXIST.');
       sqmult(C, Cm, D, D, M);
       if (L !== 2) return;
       for (let I3 = 1; I3 <= M; I3++) for (let J3 = 1; J3 <= M; J3++) {
@@ -413,7 +413,7 @@ function cmpinv(C, A, B, Cm, D, N) {
       A[m2(I2, J2)] = B[m2(I2, J2)];
       B[m2(I2, J2)] = TEMP;
     }
-    if (L === 2) throw new Error('MATRICES A AND B BOTH SINGULAR IN SUBR CMPINV.');
+    if (L === 2) throw new FortranStop('MATRICES A AND B BOTH SINGULAR IN SUBR CMPINV.');
     L = 2;
   }
 }
@@ -875,7 +875,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       const W1 = Math.cos(PSIH - HQWAVE), W2 = Math.sin(PSIH - HQWAVE);
       const W3 = Math.cos(PSIV - HQWAVE), W4 = Math.sin(PSIV - HQWAVE);
       const TIP = 0.5 * EL1 * SR;
-      if (TIP > X) throw new Error(' TIP > X in HUMUFES GAIN calculations.');
+      if (TIP > X) throw new FortranStop(' TIP > X in HUMUFES GAIN calculations.');
       const CSB = CR * SB;
       const CPHI = Q * SR + T * CSB;
       const SPHI2 = 1.0 - CPHI * CPHI;

@@ -1,0 +1,75 @@
+# VOA: VOACAP in JavaScript
+
+A dependency-free JavaScript port of **VOACAP**, the Voice of America /
+NTIA-ITS HF propagation predictor (IONCAP lineage). It runs in node and in
+the browser, and it is **bit-identical to the original Fortran**: the full
+COMMON-block state matches exactly (tolerance 0) at every checkpoint, not
+just the printed output.
+
+```bash
+./start        # serves the page at http://localhost:8700/web/  (./stop to stop)
+```
+
+The page has two tabs:
+- **Point to point**: a reliability-by-hour heatmap, the exact
+  `voacapx.out` VOACAP prints, and the input deck, so you can re-run it in
+  real VOACAP.
+- **Area map**: an azimuthal-equidistant coverage map of REL, SNR, field
+  strength, signal, MUF or SNRxx around the transmitter.
+
+All computation happens in a Web Worker in the page; the server only hands
+out files.
+
+## Use from node
+
+```js
+import { runDeck, runArea } from './engine/voacap.js';
+import { loadData } from './engine/data_node.js';
+const { out } = runDeck(deckText, { data: loadData() });          // voacapx.out text
+const { vg } = runArea(voaText, 'my.voa', { data: loadData() });  // .vg1 … grid files
+```
+
+## What is ported
+
+- **Point to point:**
+  - all 30 METHODs;
+  - OUTGRAPH extra plots;
+  - all antenna types (CCIR Rec.705 0–12, gain tables 13/14, IONCAP 21–30,
+    HFMUFES/ITS-78 31–47 with complex arithmetic, NOSC 48).
+- **Area coverage** (`voacapl … area calc`) and **inverse area** (`inv calc`).
+  This covers AREAMAP's `.voa` → deck conversion, the 360°×91 area antenna
+  tables, the grid geometry and the `.vgN` output.
+- **Not ported:** daily URSI maps (`MONTH` with a day), `FREQUENCY` with
+  FREL(1)<0, OUTGRAPH to the alternate file, METHOD 23 split output, S/I and
+  CIRAF-zone runs, REC533/ICEPAC area models, and Harris antennas (≥ 90).
+  Each raises `NotPorted` (or an explicit error) rather than computing
+  something different.
+
+## How parity is proven
+
+The reference is `jawatson/voacapl` @ `c12a98b` (in `ref/`, untracked;
+`tools/make_oracles.sh` builds everything).
+
+- **Oracles.** `r4` is the program as shipped. `r8` is the float64 build.
+  `r8v`/`dbgv` are the r8 build linked against V8's own fdlibm (`ref/v8math`),
+  so `sin`, `log`, `exp`… return the same bits as node.
+- **State dumps.** `tools/commons.py` inventories every COMMON block. From
+  that one inventory, a generated Fortran `DUMPST` and the JS
+  `engine/state.js` dump identical state at the same checkpoints.
+- **Differential fuzz** on random inputs:
+  - `tools/fuzz.py`: point to point; `--state` for exact full-state
+    comparison, `--rich` for varied hours, months, OUTGRAPH and second runs,
+    `--rand-ants` for perturbed antenna files.
+  - `tools/fuzz_area.py`: area and inverse area, the same options.
+- **Unit tools.** `tools/antdrv` runs one antenna model in both languages,
+  and `tools/constcheck.py` checks every numeric literal against the
+  Fortran.
+
+`NOTES.md` lists every trap found on the way: ~50 of them, including upstream
+bugs that are deliberately reproduced, such as uninitialised locals,
+continuation-line constants and integer-literal typos.
+
+## Licence
+
+VOACAP/IONCAP are US-Government works (not copyrighted); voacapl's
+modifications are CC0. Natural Earth land data is public domain.

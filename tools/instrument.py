@@ -19,6 +19,21 @@ HOOKS = [
     ('hfmufs.for', r'^\s+CALL CURMUF\s*$', "CURMUF', MONTH, JT, 0"),
     ('hfmufs.for', r'^\s+CALL LUFFY\(IPFG\)\s*$', "LUFFY', MONTH, JT, 0"),
     ('hfmufs.for', r'^\s+CALL SETLUF\s*$', "SETLUF', MONTH, JT, 0"),
+    # area coverage: h = grid column IX, f = grid row IY
+    ('hfarea.for', r'^\s+call REDMAP\(SSN,MONTH\)', "REDMAP', MONTH, 0, 0"),
+    ('hfarea.for', r'^\s+CALL GEOM\b', "GEOM', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL SANG\b', "SANG', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL SETOUT\b', "SETOUT', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL GEOTIM\(JT\)', "GEOTIM', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL VIRTIM\b', "VIRTIM', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL TIMVAR\b', "TIMVAR', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL F2VAR\b', "F2VAR', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL ESIND\b', "ESIND', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL IONSET\b', "IONSET', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL CURMUF\b', "CURMUF', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL LUFFY\(IPFG\)', "LUFFY', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+CALL SETLUF\b', "SETLUF', MONTH, IX, IY"),
+    ('hfarea.for', r'^\s+call outarea\(ix,iy\)', "OUTAREA', MONTH, IX, IY"),
 ]
 for fn in sorted({h[0] for h in HOOKS}):
     p = os.path.join(tree, 'voacapw', fn)

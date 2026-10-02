@@ -30,6 +30,8 @@ DUMP_BLOCKS = [
     'ANTDAT', 'FWAVE', 'CTYPE11G', 'GAIN_10', 'DESIGNFREQ',
     # HFMUFES antenna library (hfmufesw)
     'PON', 'CUR', 'MUT', 'WAITS', 'HFMUFES_ONE',
+    # area coverage (HFAREA/GRIDXY/DAZEL1/ANTSAVE)
+    'RGRID', 'AZEL', 'CAREAANT',
 ]
 
 

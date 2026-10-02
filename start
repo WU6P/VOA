@@ -1,0 +1,122 @@
+#!/bin/bash
+# start — serve VOACAP in JS (static page) in the background and open it in Chrome.
+#
+#   ./start              start it (just opens Chrome if it is already running)
+#   ./start <options>    same, passing the options on to the server
+#   ./start --help       how to run it by hand, where the log is, how to stop it
+#   ./stop               stop it
+#
+# The log and pid file live in .run/ (git-ignored).
+
+cd "$(dirname "$0")" || exit 1
+
+# ---- this project -----------------------------------------------------------
+NAME="VOACAP in JS"
+PORT=8700
+URL="http://localhost:$PORT/web/"
+PY=python3; [ -x .venv/bin/python ] && PY=.venv/bin/python
+CMD=("$PY" -m http.server "$PORT" --bind 127.0.0.1)
+QUIET=()       # added in the background only: the server must not open its own tab
+ENVS=(PYTHONUNBUFFERED=1 )
+FG="python3 -m http.server 8700 --bind 127.0.0.1   (then open /web/)"
+OPTIONS=""
+NOTE="Static page: the whole engine runs in the browser; the server only hands out files."
+WAIT=60           # seconds to wait for the page to answer
+PORT_FLAG=0  # http.server takes the port positionally
+# -----------------------------------------------------------------------------
+
+RUN=.run
+PIDFILE=$RUN/server.pid
+LOG=$RUN/server.log
+HERE=$(pwd -P)
+
+show_help() {    # $1 = pid when running
+    echo
+    echo "  $NAME  →  $URL"
+    [ -n "$1" ] && echo "  running in the background, PID $1"
+    echo
+    echo "  Stop it:             ./stop"
+    echo "  Watch the log:       tail -f $LOG"
+    echo "  Open it again:       open -a \"Google Chrome\" $URL"
+    echo "  Run in foreground:   $FG"
+    echo "                       (Ctrl-C stops it; ./stop first if it is running in the background)"
+    echo "  Stop by hand:        lsof -tiTCP:$PORT -sTCP:LISTEN | xargs kill"
+    if [ -n "$OPTIONS" ]; then
+        echo
+        echo "  Options (./start <option>, or add them to the foreground command):"
+        printf '%s\n' "$OPTIONS" | sed 's/^/    /'
+    fi
+    [ -n "$NOTE" ] && { echo; echo "  Note: $NOTE"; }
+    echo
+}
+
+open_browser() { open -a "Google Chrome" "$URL" 2>/dev/null || open "$URL"; }
+
+ours() {         # does pid $1 run from this folder?
+    local cwd
+    cwd=$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+    case "$cwd/" in "$HERE"/*) return 0 ;; esac
+    case "$(ps -o command= -p "$1" 2>/dev/null)" in *"$HERE"*) return 0 ;; esac
+    return 1
+}
+
+case "$1" in -h|--help|help) show_help ""; exit 0 ;; esac
+
+if [ "$PORT_FLAG" = 1 ]; then
+    prev=""
+    for a in "$@"; do
+        [ "$prev" = --port ] && PORT=$a
+        case "$a" in --port=*) PORT=${a#--port=} ;; esac
+        prev=$a
+    done
+    URL="http://localhost:$PORT/web/"
+fi
+
+# Already running?  Then there is nothing to start.
+pid=$(cat "$PIDFILE" 2>/dev/null)
+if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null && ours "$pid"; then
+    echo "$NAME is already running (PID $pid) — opening it."
+    open_browser; show_help "$pid"; exit 0
+fi
+pid=$(lsof -nP -tiTCP:"$PORT" -sTCP:LISTEN 2>/dev/null | head -1)
+if [ -n "$pid" ]; then
+    if ours "$pid"; then
+        echo "$NAME is already running (PID $pid, started outside ./start) — opening it."
+        open_browser; show_help "$pid"; exit 0
+    fi
+    echo "Port $PORT is already used by another program:" >&2
+    ps -o pid=,command= -p "$pid" >&2
+    echo "Stop that program first (./start --help shows how to run this one by hand)." >&2
+    exit 1
+fi
+
+mkdir -p "$RUN"
+echo "=== $(date '+%Y-%m-%d %H:%M:%S')  ${CMD[*]} $*" >> "$LOG"
+set -m           # own process group, so ./stop can clean up its children
+env "${ENVS[@]}" nohup "${CMD[@]}" "${QUIET[@]}" "$@" >> "$LOG" 2>&1 < /dev/null &
+pid=$!
+set +m
+echo "$pid" > "$PIDFILE"
+
+printf 'Starting %s ' "$NAME"
+tries=0
+until curl -sk -o /dev/null --max-time 2 "$URL"; do
+    if ! kill -0 "$pid" 2>/dev/null; then
+        echo
+        echo "$NAME stopped during startup. Last lines of $LOG:" >&2
+        tail -n 20 "$LOG" >&2
+        rm -f "$PIDFILE"
+        exit 1
+    fi
+    tries=$((tries + 1))
+    if [ "$tries" -ge $((WAIT * 2)) ]; then
+        echo
+        echo "No answer from $URL after ${WAIT}s — it may still be loading (tail -f $LOG)."
+        break
+    fi
+    printf '.'
+    sleep 0.5
+done
+echo
+open_browser
+show_help "$pid"

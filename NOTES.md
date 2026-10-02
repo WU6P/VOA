@@ -111,3 +111,25 @@
   file) are not ported (NotPorted).
 - fuzz.py --rich varies TIME (incl. wrap and step 0), several months,
   LINEMAX, OUTGRAPH cards and second EXECUTE blocks.
+
+## Area coverage (2026-10-02)
+- Each month's deck (voaareax.daN) runs in the SAME process: COMMONs and
+  SAVEd locals carry over between plots (engine: newSession + runFile).
+- HFAREA uses its own `DATA D2R/.01745329/` (not /CON/ D2R) and
+  `GCDKM.GT.GCDLNG` (point to point uses .GE.).
+- DECRED's AREA card reads its 9th field into `itype`, which is COMMON
+  /CONTRL/ ITYPE (the FREEFORM flag), not a local.
+- ANTINIT2 passes an uninitialised IPERF to GAINORM for the isotrope.  In
+  point to point the stack slot holds 0; in the area branch a formatted WRITE
+  (libgfortran frames) runs just before, leaving it nonzero, which changes
+  UMAX/Z6.  Modelled as antinit2(C, iperfJunk); both pinned by the fuzz.
+- Area gains are stored as INTEGER*2 hundredths of a dB (/Careaant/) and
+  interpolated by off-azimuth in GAIN; only antenna slots 1 and 2 exist.
+- MUFESGAN `STOP` (TIP > X, singular CMPINV) ends the whole process: that
+  .vgN is never opened and later months never run (FortranStop).
+- Fortran `Iw.m` (minimum digits) was missing from the format interpreter;
+  OUTAREA labels (`i3.2` hours) and antenna type names (`#09`) need it.
+- /DOS_col/ is never loaded in voacapl (DOScolr commented out), so AREAMAP's
+  colour fields are all 'Ignore' except the cities/shading codes.
+- libgfortran treats CR before LF as end-of-record on every platform, so the
+  CRLF .voa files read like LF ones.

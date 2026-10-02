@@ -5,7 +5,7 @@ variants: r4 (original float32), r8 (float64), dbg (float64 + state dump)."""
 import os, shutil, subprocess, sys, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REF = os.path.join(ROOT, 'ref')
-HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8', 'dbgv': 'home_r8', 'r8v': 'home_r8'}
+HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8', 'dbgv': 'home_r8', 'r8v': 'home_r8', 'dbgv2': 'home_r8'}
 
 
 def run(variant, deck_text, dump=None):
@@ -24,6 +24,36 @@ def run(variant, deck_text, dump=None):
         if not os.path.exists(outp):
             raise RuntimeError('oracle produced no output: %s %s' % (p.stdout, p.stderr))
         return open(outp, encoding='latin-1').read()
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
+def run_area(variant, voa_text, name='fz.voa', dump=None, inverse=False):
+    """`voacapl -s --run-dir=D HOME area calc NAME`; returns
+    {'decks': [daN text], 'vg': [(name.vgN, text)]}."""
+    exe = os.path.join(REF, 'out_' + variant, 'voacapl')
+    home = os.path.join(REF, HOMES[variant], 'itshfbc')
+    d = tempfile.mkdtemp(prefix='voaa_')
+    try:
+        open(os.path.join(d, name), 'w', encoding='latin-1').write(voa_text)
+        env = dict(os.environ)
+        env.pop('VOA_DUMP', None)
+        if dump:
+            env['VOA_DUMP'] = os.path.abspath(dump)
+        p = subprocess.run([exe, '-s', '--run-dir=' + d, home, 'inv' if inverse else 'area', 'calc', name],
+                           env=env, capture_output=True, text=True, timeout=1800)
+        decks, vg = [], []
+        for k in range(1, 26):
+            da = os.path.join(d, 'voaareax.da%d' % k)
+            if not os.path.exists(da):
+                break
+            decks.append(open(da, encoding='latin-1').read())
+            vname = name[:-2] + 'g%d' % k
+            vp = os.path.join(d, vname)
+            vg.append((vname, open(vp, encoding='latin-1').read() if os.path.exists(vp) else None))
+        if not decks:
+            raise RuntimeError('area oracle produced no decks: %s %s' % (p.stdout[-500:], p.stderr[-500:]))
+        return {'decks': decks, 'vg': vg, 'rc': p.returncode, 'stderr': p.stderr[-2000:]}
     finally:
         shutil.rmtree(d, ignore_errors=True)
 

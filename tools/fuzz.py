@@ -186,6 +186,9 @@ def enrich(rng, L, methods):
 
 
 
+JS_TIMEOUT = 600
+
+
 class JS:
     def __init__(self):
         self.p = subprocess.Popen(['node', os.path.join(HERE, 'jsbatch.mjs')], stdin=subprocess.PIPE,
@@ -197,6 +200,12 @@ class JS:
             req['antennas'] = antennas
         self.p.stdin.write(json.dumps(req) + '\n')
         self.p.stdin.flush()
+        import select
+        r, _, _ = select.select([self.p.stdout], [], [], JS_TIMEOUT)
+        if not r:                      # hung (e.g. a series that never converges on NaN)
+            self.p.kill()
+            self.__init__()
+            return {'error': 'js-timeout after %ds' % JS_TIMEOUT}
         return json.loads(self.p.stdout.readline())
 
 

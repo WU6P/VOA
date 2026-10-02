@@ -41,5 +41,5 @@ port is only required to be closer to r8 than r4 is.
 - [x] P4 system performance (LUFFY and its 40 callees) + noise
 - [x] P5 antennas: all types 0-14, 21-48 (CCIR 705, IONCAP, HFMUFES/ITS-78, NOSC)
 - [x] P6 output: all 30 METHODs byte-identical (incl. OUTGRAPH extra plots)
-- [ ] P7 fuzz parity campaign + report
-- [ ] P8 browser UI (offline page), then area coverage
+- [x] P7 fuzz parity campaign (exact state): 5000 p2p + 300 rich + area 600 (see README)
+- [x] P8 browser UI (web/, ./start) + area & inverse area coverage

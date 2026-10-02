@@ -93,6 +93,24 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.AZEL = {});
+    B.ZTLAT = 0;
+    B.ZTLON = 0;
+    B.ZTHT = 0;
+    B.ZRLAT = 0;
+    B.ZRLON = 0;
+    B.ZRHT = 0;
+    B.ZTAZ = 0;
+    B.ZRAZ = 0;
+    B.ZTELV = 0;
+    B.ZRELV = 0;
+    B.ZD = 0;
+    B.ZDGC = 0;
+    B.ZTAKOF = 0;
+    B.ZRAKOF = 0;
+    Object.seal(B);
+  }
+  {
     const B = (S.CANTENNA = {});
     B.NUMANTS = 0;
     B.IATS = new Int32Array(21);
@@ -113,6 +131,16 @@ export function newState() {
   {
     const B = (S.CAREA = {});
     B.IAREA = 0;
+    Object.seal(B);
+  }
+  {
+    const B = (S.CAREAANT = {});
+    B.IARRAY360 = new Int32Array(65521);
+    Object.seal(B);
+  }
+  {
+    const B = (S.CAREACH = {});
+    B.AREACH = '';
     Object.seal(B);
   }
   {
@@ -232,6 +260,12 @@ export function newState() {
     B.MAXMET = 0;
     B.MSPEC = 0;
     B.M100 = 0;
+    Object.seal(B);
+  }
+  {
+    const B = (S.CPROGRESS = {});
+    B.IAREA_BATCH = 0;
+    B.ALF_LABEL = '';
     Object.seal(B);
   }
   {
@@ -695,6 +729,19 @@ export function newState() {
     B.DELPEN = new Float64Array(16);
     B.GML = new Float64Array(136);
     B.FHP = new Float64Array(136);
+    Object.seal(B);
+  }
+  {
+    const B = (S.RGRID = {});
+    B.IPROJ = 0;
+    B.PLAT = 0;
+    B.PLON = 0;
+    B.XMIN = 0;
+    B.XMAX = 0;
+    B.YYMIN = 0;
+    B.YMAX = 0;
+    B.NX = 0;
+    B.NY = 0;
     Object.seal(B);
   }
   {
@@ -1357,6 +1404,30 @@ export const DUMP_ORDER = [
   ['HFMUFES_ONE', 'NO', 0, true],
   ['HFMUFES_ONE', 'ZS_RE', 20, false],
   ['HFMUFES_ONE', 'ZS_IM', 20, false],
+  ['RGRID', 'IPROJ', 0, true],
+  ['RGRID', 'PLAT', 0, false],
+  ['RGRID', 'PLON', 0, false],
+  ['RGRID', 'XMIN', 0, false],
+  ['RGRID', 'XMAX', 0, false],
+  ['RGRID', 'YYMIN', 0, false],
+  ['RGRID', 'YMAX', 0, false],
+  ['RGRID', 'NX', 0, true],
+  ['RGRID', 'NY', 0, true],
+  ['AZEL', 'ZTLAT', 0, false],
+  ['AZEL', 'ZTLON', 0, false],
+  ['AZEL', 'ZTHT', 0, false],
+  ['AZEL', 'ZRLAT', 0, false],
+  ['AZEL', 'ZRLON', 0, false],
+  ['AZEL', 'ZRHT', 0, false],
+  ['AZEL', 'ZTAZ', 0, false],
+  ['AZEL', 'ZRAZ', 0, false],
+  ['AZEL', 'ZTELV', 0, false],
+  ['AZEL', 'ZRELV', 0, false],
+  ['AZEL', 'ZD', 0, false],
+  ['AZEL', 'ZDGC', 0, false],
+  ['AZEL', 'ZTAKOF', 0, false],
+  ['AZEL', 'ZRAKOF', 0, false],
+  ['CAREAANT', 'IARRAY360', 65520, true],
 ];
 
 // dims of every array member, for debugging/inspection
@@ -1406,6 +1477,7 @@ export const DIMS = {
   'CANTENNA.DIEL': [20],
   'CANTENNA.ARRAY': [30, 91, 20],
   'CANTENNA.AEFF': [30, 20],
+  'CAREAANT.IARRAY360': [360, 91, 2],
   'CBOTLINES.LINESBOT': [14],
   'CCIRPARM.PARM': [20],
   'CCIRPARM.GAINMAX': [3, 2],

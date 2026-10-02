@@ -6,7 +6,7 @@
 // `data` = { coeffs, antennas } (data/coeffs.json, data/antennas.json).
 import { newState, DUMP_ORDER } from './state.js';
 import { blockData, mainInit, setvars } from './blkdat.js';
-import { fmt } from './fortran.js';
+import { fmt, FortranStop } from './fortran.js';
 import { unit, listin, decred } from './input.js';
 import { antcalc } from './antenna.js';
 import * as I from './ionos.js';
@@ -14,18 +14,20 @@ import * as MU from './muf.js';
 import * as LF from './luffy.js';
 import * as OUT from './output.js';
 import * as OUT2 from './output2.js';
+import * as A from './area.js';
+import { areamap } from './area.js';
 
 export class NotPorted extends Error {}
 class StopRun extends Error {}
 
 export const VERSN = '16.1207W';
 
-export function runDeck(deckText, opts) {
+// One Fortran process: BLOCK DATA + PROGRAM preamble once; COMMON blocks and
+// SAVEd locals then persist across every input file the process runs.
+export function newSession(opts) {
   const S = newState();
   blockData(S);
   mainInit(S);
-  const deckLines = deckText.replace(/\r/g, '').split('\n');
-  if (deckLines.length && deckLines[deckLines.length - 1] === '') deckLines.pop();
   const C = {
     S,
     data: opts.data,
@@ -38,7 +40,7 @@ export function runDeck(deckText, opts) {
     dumpLines: opts.dump ? [] : null,
     dumpPrev: opts.dump ? new Float64Array(DUMP_ORDER.reduce((a, r) => a + Math.max(1, r[2]), 0)) : null,
     stopAfter: opts.stopAfter || null,
-    // Fortran SAVE / static storage, per run (zero-initialised like .bss)
+    // Fortran SAVE / static storage, per process (zero-initialised like .bss)
     ionX: 0,                                   // IONGAIN2 X
     alosfvA: new Float64Array([0, 0.2, 0.1, 0.1]),   // ALOSFV DATA A/0.2,0.1,0.1/
     alosfvCF: 0,                               // ALOSFV CF (may be read unset)
@@ -47,29 +49,73 @@ export function runDeck(deckText, opts) {
   };
   C.lui = () => C.units[S.FILES.LUI];
   C.write = (spec, ...items) => { C.units[S.FILES.LUO].lines.push(...fmt(spec, ...items)); };
+  C.dumpck = (name, m, h, f) => dumpck(C, name, m, h, f);
+  C.onHour = opts.onHour || null;
+  C.poleLat = opts.poleLat ?? 78.5;
+  C.poleLon = opts.poleLon ?? -69.0;
   S.CQUIET.IQUIET = 1;
   S.CMODEL.MODEL = C.model;
-  // geomagnetic north pole: voacapl's lookup of database/north_pole.txt is
-  // broken (missing path separator) so it always uses the built-in default.
-  S.CNORTH_POLE.G_MAGNETIC_LAT = opts.poleLat ?? 78.5;
-  S.CNORTH_POLE.G_MAGNETIC_LON = opts.poleLon ?? -69.0;
+  return C;
+}
+
+// voacapw.for label 50 onwards for one input file; returns the LU6 text
+function runFile(C, deckText) {
+  const S = C.S;
+  const deckLines = deckText.replace(/\r/g, '').split('\n');
+  if (deckLines.length && deckLines[deckLines.length - 1] === '') deckLines.pop();
   antcalc(C, deckLines);
   // units: LU5 deck, LU6 output, LU15 aux in, LU16 aux out, LU35 procedures
   C.units[S.FILES.LU5] = unit(deckLines);
   C.units[S.FILES.LU6] = unit([]);
   C.units[S.FILES.LU15] = unit([]);
-  C.units[S.FILES.LU16] = unit([]);
+  if (!C.units[S.FILES.LU16]) C.units[S.FILES.LU16] = unit([]);
   C.units[S.FILES.LU35] = unit([]);
+  // geomagnetic north pole: voacapl's lookup of database/north_pole.txt is
+  // broken (missing path separator) so it always uses the built-in default.
+  S.CNORTH_POLE.G_MAGNETIC_LAT = C.poleLat;
+  S.CNORTH_POLE.G_MAGNETIC_LON = C.poleLon;
   try {
     hfmufs(C);
   } catch (e) {
     if (!(e instanceof StopRun)) throw e;
   }
-  return {
-    out: C.units[S.FILES.LU6].lines.join('\n') + '\n',
-    dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null,
-    state: S,
-  };
+  return C.units[S.FILES.LU6].lines.join('\n') + '\n';
+}
+
+export function runDeck(deckText, opts) {
+  const C = newSession(opts);
+  const out = runFile(C, deckText);
+  return { out, dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
+}
+
+/**
+ * Area coverage, as `voacapl ... area calc <filename>`: AREAMAP writes one
+ * deck per plot (voaareax.daN); each runs in the same process and writes
+ * <name>.vgN.  opts.inverse = `inv calc` (transmitter swept over the grid).
+ * Returns { decks, vg: [{ name, text }], dump }.
+ */
+export function runArea(voaText, filename, opts) {
+  const decks = areamap(voaText, filename, { voacapDef: opts.voacapDef });
+  const C = newSession(opts);
+  const areach = opts.inverse ? 'I' : 'A';       // 'inv' = inverse area coverage
+  C.listing = areach;
+  C.S.CAREACH.AREACH = areach;
+  const vg = [];
+  let stopped = null;
+  decks.forEach((deck, k) => {
+    const base = filename.replace(/\s+$/, '');
+    const name = base.slice(0, base.length - 2) + 'g' + String(k + 1);   // name.voa -> name.vg1
+    if (stopped) { vg.push({ name, text: null }); return; }
+    try {
+      vg.push({ name, text: runFile(C, deck) });
+    } catch (e) {
+      if (!(e instanceof FortranStop)) throw e;
+      // STOP inside ANTCALC: this .vgN is never opened, later files never run
+      stopped = e.message;
+      vg.push({ name, text: null });
+    }
+  });
+  return { decks, vg, stopped, dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
 }
 
 // ------------------------------------------------------------------ dump
@@ -132,7 +178,7 @@ function hfmufs(C) {
     // label 100
     decred(C);
     if (M.ITRUN <= 0) return end(C);
-    if (S.CAREA.IAREA !== 0) throw new NotPorted('area coverage');
+    if (S.CAREA.IAREA !== 0) { A.hfarea(C); return; }
     if (S.C_S_TO_I.I_S_TO_I !== 0) throw new NotPorted('S/I calculation');
     const igraph = F.FREL[1] < 0 ? 1 : 0;
     let more = true;
@@ -219,7 +265,8 @@ function hfmufs(C) {
               }
             }
           }
-          // label 300
+          // label 300  (read-only observer hook for the web UI; not in Fortran)
+          if (C.onHour) C.onHour(S, JT);
           if (K.MSPEC === 125) continue;
           if (M.ITOUT === 7) R.outlin(C);
           else if (M.ITOUT === 8) R.outtab(C);

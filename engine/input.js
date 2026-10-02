@@ -282,8 +282,8 @@ export function decred(C) {
         A.ANTTYPE[iantr] = atype; A.ANTNAME[iantr] = aname;
         const h = readFmt(u, '(2f5.0,2f7.2,2f10.5)', 6);
         [A.XFQS[iantr], A.XFQE[iantr], A.BEAMMAIN[iantr], A.OFFAZIM[iantr], A.COND[iantr], A.DIEL[iantr]] = h;
-        if (A.OFFAZIM[iantr] === -999) throw new Error('area-coverage gain files not supported here');
-        for (let ifreq = 1; ifreq <= 30; ifreq++) {
+        // area coverage: gains are already in /Careaant/ (ANTSAVE)
+        if (A.OFFAZIM[iantr] !== -999) for (let ifreq = 1; ifreq <= 30; ifreq++) {
           const r = readFmt(u, '(2x,f6.2,(t10,10f7.3))', 92);
           A.AEFF[ifreq + 30 * (iantr - 1)] = r[0];
           for (let j = 1; j <= 91; j++) A.ARRAY[ifreq + 30 * (j - 1) + 2730 * (iantr - 1)] = r[j];
@@ -450,7 +450,19 @@ export function decred(C) {
         In.IHLNG = (info & 2) + (info & 8) + (info & 32) + (info & 128);
         break;
       }
-      case 31: throw new Error('AREA card: area coverage not supported yet');
+      case 31: { // AREA
+        const G = S.RGRID;
+        G.NX = 0; G.NY = 0;
+        const v = readFmt(INPUT, '(10x,6F10.0,3i5)', 9);
+        [G.PLAT, G.PLON, G.XMIN, G.XMAX, G.YYMIN, G.YMAX, G.NX, G.NY] = v;
+        if (G.NX === 0) G.NX = 5;
+        if (G.NY === 0) G.NY = 5;
+        K.ITYPE = v[8];                  // ITYPE here is COMMON /CONTRL/ (FREEFORM flag)
+        G.IPROJ = 7;
+        if (K.ITYPE !== 0) G.IPROJ = 8;
+        S.CAREA.IAREA = 1;
+        break;
+      }
       case 32: { // LINEMAX
         S.OUTPRT.LINMAX = readFmt(INPUT, '(10x,i5)', 1)[0];
         if (S.OUTPRT.LINMAX < 30) S.OUTPRT.LINMAX = 55;

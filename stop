@@ -1,0 +1,69 @@
+#!/bin/bash
+# stop — stop the VOACAP in JS page server.
+#
+# Stops the copy ./start put in the background, and any other copy still
+# serving from this folder (started by hand or from web_dashboard).
+# Programs from other folders are never touched.
+
+cd "$(dirname "$0")" || exit 1
+
+NAME="VOACAP in JS"
+PIDFILE=.run/server.pid
+HERE=$(pwd -P)
+
+ours() {         # does pid $1 run from this folder?
+    local cwd
+    cwd=$(lsof -a -p "$1" -d cwd -Fn 2>/dev/null | sed -n 's/^n//p')
+    case "$cwd/" in "$HERE"/*) return 0 ;; esac
+    case "$(ps -o command= -p "$1" 2>/dev/null)" in *"$HERE"*) return 0 ;; esac
+    return 1
+}
+
+descendants() {  # children of $1, recursively
+    local c
+    for c in $(pgrep -P "$1"); do echo "$c"; descendants "$c"; done
+}
+
+targets=""
+p=$(cat "$PIDFILE" 2>/dev/null)
+[ -n "$p" ] && kill -0 "$p" 2>/dev/null && ours "$p" && targets=$p
+for p in $(lsof -nP -tiTCP -sTCP:LISTEN 2>/dev/null | sort -u); do
+    ours "$p" && targets="$targets $p"
+done
+targets=$(echo $targets | tr ' ' '\n' | sort -un | paste -sd ' ' -)
+
+if [ -z "$targets" ]; then
+    echo "$NAME is not running."
+    rm -f "$PIDFILE"
+    exit 0
+fi
+
+# Children in the server's own process group (sidecars, sub-servers) go with it;
+# children it deliberately put in their own session are left alone.
+kids=""
+for p in $targets; do
+    g=$(ps -o pgid= -p "$p" | tr -d ' ')
+    for c in $(descendants "$p"); do
+        [ "$(ps -o pgid= -p "$c" | tr -d ' ')" = "$g" ] && kids="$kids $c"
+    done
+done
+
+echo "Stopping $NAME (PID $targets) ..."
+kill -TERM $targets 2>/dev/null
+alive() { local p out=""; for p in "$@"; do kill -0 "$p" 2>/dev/null && out="$out $p"; done; echo $out; }
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do   # up to 5 s to exit cleanly
+    [ -z "$(alive $targets)" ] && break
+    sleep 0.25
+done
+left=$(alive $targets $kids)
+if [ -n "$left" ]; then
+    kill -TERM $left 2>/dev/null; sleep 1
+    left=$(alive $left)
+    [ -n "$left" ] && kill -KILL $left 2>/dev/null
+fi
+rm -f "$PIDFILE"
+if [ -n "$(alive $targets $kids)" ]; then
+    echo "Could not stop: $(alive $targets $kids)" >&2
+    exit 1
+fi
+echo "$NAME stopped."

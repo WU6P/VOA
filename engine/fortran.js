@@ -215,8 +215,13 @@ function scaledRoundPow10(x, k) {
   return q;
 }
 
-export function fmtI(v, w) {
-  const s = String(Math.trunc(v));
+// Iw and Iw.m (m = minimum digits, zero-filled; I w.0 of zero is blank)
+export function fmtI(v, w, m) {
+  const n = Math.trunc(v);
+  let s;
+  if (m == null) s = String(n);
+  else if (m === 0 && n === 0) s = '';
+  else s = (n < 0 ? '-' : '') + String(Math.abs(n)).padStart(m, '0');
   if (w === 0) return s;
   return s.length > w ? stars(w) : s.padStart(w);
 }
@@ -251,7 +256,7 @@ export function fmt(spec, ...items) {
       if (k >= items.length) break;
       const v = items[k++];
       const { code, w, d, e } = ed;
-      if (code === 'I') put(fmtI(v, w));
+      if (code === 'I') put(fmtI(v, w, d));
       else if (code === 'F') put(fmtF(v, w, d));
       else if (code === 'E') put(fmtE(v, w, d, e, false));
       else if (code === 'ES') put(fmtE(v, w, d, e, true));
@@ -416,3 +421,6 @@ export function powc(x, n) {
   };
   return rec(n);
 }
+
+// Fortran STOP: ends the whole process (later input files are never run).
+export class FortranStop extends Error {}

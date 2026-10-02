@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VOACAP in JS</title>
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d232a; --muted: #5d6670; --line: #d9d6cc;
+  --accent: #1f6f8b; --accent-ink: #ffffff; --warn: #a3401c; --code: #f0eee8;
+  --ocean: #e9f0f3; --land: #c9c4b4; --coast: #6d6a60;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #14181c; --panel: #1c2228; --ink: #e4e7ea; --muted: #97a1ab; --line: #2f3740;
+    --accent: #5fb3cf; --accent-ink: #0d1114; --warn: #f08a62; --code: #161b20;
+    --ocean: #18232b; --land: #3a3f44; --coast: #8a8f94;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #14181c; --panel: #1c2228; --ink: #e4e7ea; --muted: #97a1ab; --line: #2f3740;
+  --accent: #5fb3cf; --accent-ink: #0d1114; --warn: #f08a62; --code: #161b20;
+  --ocean: #18232b; --land: #3a3f44; --coast: #8a8f94;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+header { padding: 18px 16px 6px; max-width: 1280px; margin: 0 auto; display: flex; gap: 12px; align-items: baseline; flex-wrap: wrap; }
+header h1 { font-size: 21px; margin: 0; letter-spacing: .2px; }
+header p { margin: 0; color: var(--muted); font-size: 13.5px; }
+nav { max-width: 1280px; margin: 8px auto 0; padding: 0 16px; display: flex; gap: 4px; }
+nav button { border: 1px solid var(--line); border-bottom: none; background: transparent; color: var(--muted);
+  padding: 8px 16px; border-radius: 8px 8px 0 0; font: inherit; cursor: pointer; }
+nav button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 600; }
+main { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; }
+.tab { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 0 10px 10px 10px; padding: 16px; }
+.tab.on { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 20px; }
+@media (max-width: 860px) { .tab.on { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 480px) { .tab { padding: 12px; } }
+form { display: grid; gap: 10px; align-content: start; }
+fieldset { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px 10px; margin: 0; display: grid; gap: 8px; }
+legend { color: var(--muted); font-size: 12.5px; padding: 0 4px; }
+label { display: grid; gap: 3px; font-size: 13px; color: var(--muted); }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+input, select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px;
+  background: var(--bg); color: var(--ink); font: inherit; font-size: 14px; min-width: 0; }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.go { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 8px; padding: 10px; font: inherit; font-weight: 600; cursor: pointer; }
+.go:disabled { opacity: .6; cursor: progress; }
+.status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
+.status.err { color: var(--warn); }
+.results { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.results > * { min-width: 0; }
+.results h2 { font-size: 15px; margin: 0; }
+.scroll { overflow-x: auto; }
+table.heat { border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+table.heat th, table.heat td { padding: 3px 6px; text-align: center; border: 1px solid var(--line); }
+table.heat th { color: var(--muted); font-weight: 500; background: var(--bg); position: sticky; top: 0; }
+table.heat td.h { color: var(--muted); }
+pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 10px; margin: 0;
+  font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace; overflow: auto; max-height: 460px; white-space: pre; }
+.bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.bar button:disabled { opacity: .45; cursor: default; }
+.bar button, .bar a { border: 1px solid var(--line); background: transparent; color: var(--ink); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; text-decoration: none; }
+.mapwrap { position: relative; width: 100%; max-width: 760px; }
+canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); background: var(--ocean); touch-action: none; }
+.legend { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); flex-wrap: wrap; }
+.legend canvas { width: 220px; height: 12px; border-radius: 3px; }
+.readout { font-size: 13px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
+.note { font-size: 12.5px; color: var(--muted); }
+.key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 3px 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>VOACAP in JS</h1>
+  <p>HF propagation prediction. The original IONCAP/VOACAP Fortran, ported and checked bit for bit against it. Runs offline in this page.</p>
+</header>
+<nav role="tablist">
+  <button role="tab" id="t-p2p" aria-selected="true" aria-controls="p2p">Point to point</button>
+  <button role="tab" id="t-area" aria-selected="false" aria-controls="area">Area map</button>
+</nav>
+<main>
+<section class="tab on" id="p2p" role="tabpanel" aria-labelledby="t-p2p">
+  <form id="f-p2p" autocomplete="off">
+    <fieldset><legend>Transmitter</legend>
+      <label>Name<input name="tname" value="SAN JOSE CA"></label>
+      <div class="row"><label>Latitude °<input name="tlat" type="number" step="any" value="37.34"></label>
+      <label>Longitude ° (E+)<input name="tlon" type="number" step="any" value="-121.89"></label></div>
+    </fieldset>
+    <fieldset><legend>Receiver</legend>
+      <label>Name<input name="rname" value="TOKYO"></label>
+      <div class="row"><label>Latitude °<input name="rlat" type="number" step="any" value="35.68"></label>
+      <label>Longitude ° (E+)<input name="rlon" type="number" step="any" value="139.69"></label></div>
+    </fieldset>
+    <fieldset><legend>When</legend>
+      <div class="row3"><label>Month<input name="month" type="number" min="1" max="12" value="10"></label>
+      <label>Year<input name="year" type="number" value="2026"></label>
+      <label>SSN<input name="ssn" type="number" min="0" max="300" value="100"></label></div>
+    </fieldset>
+    <fieldset><legend>Station</legend>
+      <label>Frequencies, MHz (up to 11)<input name="freqs" value="3.6 7.1 10.1 14.1 18.1 21.1 24.9 28.4"></label>
+      <div class="row"><label>TX power, kW<input name="power" type="number" step="any" value="0.1"></label>
+      <label>TX bearing °<input name="tbeam" type="number" step="any" value="0"></label></div>
+      <label>TX antenna<select name="tant" data-ant="default/isotrope"></select></label>
+      <label>RX antenna<select name="rant" data-ant="default/swwhip.voa"></select></label>
+    </fieldset>
+    <details><summary>System and method</summary>
+      <fieldset style="margin-top:8px">
+        <label>Man-made noise at 3 MHz (−dBW)<select name="noise" data-list="noise"></select></label>
+        <div class="row3"><label>Min angle °<input name="minAngle" type="number" step="any" value="3"></label>
+        <label>Req. REL %<input name="reqRel" type="number" value="90"></label>
+        <label>Req. SNR<input name="reqSnr" type="number" step="any" value="48"></label></div>
+        <p class="note" style="margin:0">Required SNR is in dB-Hz (signal to noise in 1 Hz). Lower it for narrow modes such as CW or digital.</p>
+        <label>Method<select name="method" data-list="methods"></select></label>
+        <div class="row"><label>Coefficients<select name="coeffs"><option>CCIR</option><option>URSI</option></select></label>
+        <label>Path<select name="path"><option value="S">Short</option><option value="L">Long</option></select></label></div>
+      </fieldset>
+    </details>
+    <button class="go" type="submit">Run prediction</button>
+    <div class="status" id="s-p2p" role="status"></div>
+  </form>
+  <div class="results">
+    <div id="heatbox" hidden>
+      <h2>Circuit reliability by hour (UT)</h2>
+      <p class="note">Each cell is REL, the fraction of days in the month the SNR meets the requirement. Hover for SNR, signal and mode.</p>
+      <div class="scroll"><table class="heat" id="heat"></table></div>
+    </div>
+    <div>
+      <div class="bar"><h2>voacapx.out</h2><button type="button" id="dl-out" disabled>Download</button><button type="button" id="cp-deck" disabled>Copy input deck</button></div>
+      <pre id="out">Run a prediction to see VOACAP's printed output here.</pre>
+    </div>
+  </div>
+</section>
+
+<section class="tab" id="area" role="tabpanel" aria-labelledby="t-area">
+  <form id="f-area" autocomplete="off">
+    <fieldset><legend>Transmitter (map centre)</legend>
+      <label>Name<input name="tname" value="SAN JOSE CA"></label>
+      <div class="row"><label>Latitude °<input name="tlat" type="number" step="any" value="37.34"></label>
+      <label>Longitude ° (E+)<input name="tlon" type="number" step="any" value="-121.89"></label></div>
+      <div class="row"><label>TX power, kW<input name="power" type="number" step="any" value="0.1"></label>
+      <label>TX bearing °<input name="tbeam" type="number" step="any" value="0"></label></div>
+      <label>TX antenna<select name="tant" data-ant="default/isotrope"></select></label>
+      <label>RX antenna<select name="rant" data-ant="default/swwhip.voa"></select></label>
+    </fieldset>
+    <fieldset><legend>When and what</legend>
+      <div class="row3"><label>Month<input name="month" type="number" min="1" max="12" value="10"></label>
+      <label>SSN<input name="ssn" type="number" min="0" max="300" value="100"></label>
+      <label>Hour UT<input name="hour" type="number" min="1" max="24" value="22"></label></div>
+      <div class="row"><label>Frequency, MHz<input name="freq" type="number" step="any" value="14.1"></label>
+      <label>Range, km<select name="range"><option value="4000">4 000</option><option value="8000">8 000</option><option value="12000">12 000</option><option value="19000" selected>whole Earth</option></select></label></div>
+      <label>Grid<select name="grid"><option value="21">21 × 21 (fast)</option><option value="41" selected>41 × 41</option><option value="61">61 × 61</option><option value="91">91 × 91 (slow)</option></select></label>
+    </fieldset>
+    <details><summary>System</summary>
+      <fieldset style="margin-top:8px">
+        <label>Man-made noise at 3 MHz (−dBW)<select name="noise" data-list="noise"></select></label>
+        <div class="row3"><label>Min angle °<input name="minAngle" type="number" step="any" value="3"></label>
+        <label>Req. REL %<input name="reqRel" type="number" value="90"></label>
+        <label>Req. SNR<input name="reqSnr" type="number" step="any" value="48"></label></div>
+        <p class="note" style="margin:0">Required SNR is in dB-Hz (signal to noise in 1 Hz). Lower it for narrow modes such as CW or digital.</p>
+        <label>Coefficients<select name="coeffs"><option>CCIR</option><option>URSI</option></select></label>
+      </fieldset>
+    </details>
+    <button class="go" type="submit">Draw map</button>
+    <div class="status" id="s-area" role="status"></div>
+  </form>
+  <div class="results">
+    <div class="bar">Show
+      <select id="param" style="width:auto">
+        <option value="REL">REL: reliability</option><option value="SNR">SNR, dB-Hz</option>
+        <option value="DBU">Field strength, dBµV/m</option><option value="SDBW">Signal, dBW</option>
+        <option value="MUF">MUF, MHz</option><option value="SNRxx">SNR at 90% of days</option>
+      </select>
+      <button type="button" id="dl-vg" disabled>Download .vg</button><button type="button" id="dl-voa" disabled>Download .voa</button>
+    </div>
+    <div class="mapwrap"><canvas id="map" width="760" height="760" aria-label="Area coverage map"></canvas></div>
+    <div class="legend" id="legend"></div>
+    <div class="readout" id="readout"></div>
+    <p class="note">Azimuthal equidistant projection centred on the transmitter: straight lines from the centre are great circles, and distance from the centre is true distance. Land: Natural Earth 1:110m.</p>
+  </div>
+</section>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>

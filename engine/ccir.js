@@ -593,7 +593,13 @@ function gainorm(S, iperf, iant, ifs) {
 }
 
 // ------------------------------------------------------------------ ANTINIT2
-export function antinit2(C) {
+// iperfJunk: ANTINIT2's local IPERF is never set for the isotrope and is
+// passed (by reference) to GAINORM uninitialised.  Its stack slot holds
+// whatever the previous call at that depth left: zero in point-to-point
+// ANTCALC, nonzero in the area branch, where a formatted WRITE (libgfortran
+// frames) immediately precedes the call.  Both behaviours are pinned by
+// the exact-state fuzz.
+export function antinit2(C, iperfJunk = 0) {
   const S = C.S, P = S.CCIRPARM, G = S.GENERAL, X = S.CROS, CC = S.CCPARM, U = S.SURF;
   const parm = P.PARM;
   const iant = nint(parm[2]);
@@ -609,9 +615,7 @@ export function antinit2(C) {
   let ifs = 0, iperf = 0;
   if (iant === 0) {
     P.UMAX = 0; P.VMAX = 0; P.Z6 = 1.; ifs = 0;
-    // GAINORM is called with an uninitialised iperf here; the oracle's
-    // observed behaviour (UMAX=90, Z6=0) is that of iperf = 0.
-    gainorm(S, 0, iant, ifs);
+    gainorm(S, iperfJunk, iant, ifs);
     return;
   }
   if (iant === 11 || iant === 12) return;

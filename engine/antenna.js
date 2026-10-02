@@ -157,10 +157,11 @@ export function antcalc(C, deckLines) {
   let tlat = 0., tlon = 0., rlat = 0., rlon = 0., path = 'S';
   let iexecute = 0;
   const freqarea = new Float64Array(12);
-  // first pass: frequencies (only used to detect area mode)
+  let methodX = C.listing === 'I' ? 'A' : C.listing;
+  // first pass: frequencies, and whether this is an AREA deck
   for (const alf0 of deckLines) {
     const alf = alf0.padEnd(80);
-    if (alf.startsWith('AREA      ')) throw new Error('area mode not supported');
+    if (alf.startsWith('AREA      ')) methodX = 'A';
     if (alf.startsWith('FREQUENCY $')) readFmt(alf, '(11x,11f6.3)', 11).forEach((v, k) => { freqarea[k + 1] = v; });
     else if (alf.startsWith('FREQUENCY')) readFmt(alf, '(10x,11f5.2)', 11).forEach((v, k) => { freqarea[k + 1] = v; });
   }
@@ -190,7 +191,10 @@ export function antcalc(C, deckLines) {
       if (itr === 2 && rgain !== 0.) design_freq = rgain;
       const fileant = 'gain' + String(idx).padStart(2, '0') + '.dat';
       const fs = minfreq, fe = maxfreq;
-      if (freqarea[2] === 0. && false) { /* area branch unsupported */ }
+      if (freqarea[2] === 0. && methodX === 'A') {
+        areaAntenna(C, idx, antfile, design_freq, beam_main, fs, fe, freqarea[1], fileant);
+        continue;
+      }
       const efficiency = new Float64Array(31);
       const antgains = new Float64Array(31 * 92);     // (30,91) -> [f + 30*(e-1)]
       const description = readant(C, antfile + ' '.repeat(19));
@@ -282,6 +286,102 @@ export function antcalc(C, deckLines) {
       }
       C.runFiles[fileant] = out.join('\n') + '\n';
     }
+  }
+}
+
+// ------------------------------------------------------------- area antennas
+// ANTCALC area branch: one frequency, 360 azimuths x 91 elevations, stored
+// by ANTSAVE as INTEGER*2 hundredths of a dB in COMMON /Careaant/.
+function areaAntenna(C, idx, antfile, design_freq, beam_main, fs, fe, freq, fileant) {
+  const S = C.S, P = S.CCIRPARM;
+  const description = readant(C, antfile + ' '.repeat(19));
+  const jant = nint(P.PARM[2]);
+  S.DESIGNFREQ.FREQDESIGN = design_freq;
+  if (jant === 0) P.PARM[1] = S.DESIGNFREQ.FREQDESIGN;
+  const anttype = antmodel(jant, S.DESIGNFREQ.FREQDESIGN);
+  C.runFiles[fileant] = [anttype + description,
+    ...fmt('(2f5.0,2f7.2,2f10.5)', fs, fe, beam_main, -999., P.PARM[4], P.PARM[3])].join('\n') + '\n';
+  P.PARM[5] = freq;
+  const areagain = new Float64Array(92);
+  const save = (iazim, eff) => antsave(C, idx, iazim, eff, areagain);
+  if (jant <= 12) {
+    antinit2(C, 1);
+    let eff = 0.;
+    if (jant === 11) eff = P.PARM[3];
+    const nonTerm = jant === 7 && beam_main < -1.;      // NON-terminated rhombic
+    for (let iazim = 0; iazim <= 359; iazim++) {
+      let azimuth = iazim;
+      if (nonTerm) {
+        if (iazim >= 91 && iazim <= 180) azimuth = 180 - iazim;
+        else if (iazim >= 181 && iazim <= 269) azimuth = 180 - iazim + 360;
+      }
+      for (let ielev = 0; ielev <= 90; ielev++) areagain[ielev + 1] = antcal(C, 0., azimuth, ielev);
+      save(iazim, eff);
+    }
+  } else if (jant === 13) {
+    const eff = P.PARM[3];
+    for (let iazim = 0; iazim <= 359; iazim++) {
+      const row = C.type13[iazim + 1];
+      for (let ielev = 1; ielev <= 91; ielev++) areagain[ielev] = row[ielev] + P.PARM[1];
+      save(iazim, eff);
+    }
+  } else if (jant === 14) {
+    const ifreq = ftrunc(freq);
+    let ifreq2 = ifreq + 1;
+    if (ifreq2 > 30) ifreq2 = 30;
+    const r1 = C.type14[ifreq], r2 = C.type14[ifreq2];
+    if (!r1 || !r2) throw new Error('type 14 area antenna: frequency record out of range');
+    const fract = freq - ifreq;
+    const eff = r1.eff + (r2.eff - r1.eff) * fract;
+    for (let iazim = 0; iazim <= 359; iazim++) {
+      for (let ielev = 1; ielev <= 91; ielev++) {
+        areagain[ielev] = P.PARM[1] + r1.gains[ielev] + (r2.gains[ielev] - r1.gains[ielev]) * fract;
+      }
+      save(iazim, eff);
+    }
+  } else if (jant >= 21 && jant <= 30) {
+    const indx = jant - 20;
+    const I = ioninit(indx, P.PARM);
+    let [, eff] = iongain(C, indx, 0., I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, 6. * .0174533, freq);
+    for (let iazim = 0; iazim <= 359; iazim++) {
+      for (let ielev = 0; ielev <= 90; ielev++) {
+        const [g, e] = iongain(C, indx, iazim, I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, ielev * .0174533, freq);
+        areagain[ielev + 1] = g;
+        eff = e;
+      }
+      save(iazim, eff);
+    }
+  } else if (jant >= 31 && jant <= 47) {
+    const indx = jant - 30;
+    const I = mufesint(indx, P.PARM);
+    let [g0, eff] = mufesgan(C, indx, 1, 0., I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, 6. * .0174533, freq);
+    areagain[1] = g0;
+    for (let iazim = 0; iazim <= 359; iazim++) {
+      for (let ielev = 0; ielev <= 90; ielev++) {
+        const [g, e] = mufesgan(C, indx, 2, iazim, I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, ielev * .0174533, freq);
+        areagain[ielev + 1] = g;
+        eff = e;
+      }
+      save(iazim, eff);
+    }
+  } else if (jant === 48) {
+    for (let iazim = 0; iazim <= 359; iazim++) {
+      for (let ielev = 0; ielev <= 90; ielev++) areagain[ielev + 1] = invcon(C, 30, freq, ielev);
+      save(iazim, 0.);
+    }
+  } else {
+    throw new Error('area antenna type ' + jant + ' not ported');
+  }
+}
+function antsave(C, iantr, iazim, eff, areagain) {
+  const S = C.S;
+  S.CANTENNA.AEFF[1 + 30 * (iantr - 1)] = eff;
+  const A = S.CAREAANT.IARRAY360;
+  for (let ielev = 1; ielev <= 91; ielev++) {
+    let gain = areagain[ielev];
+    if (gain > 300.) gain = 300.;
+    if (gain < -300.) gain = -300.;
+    A[iazim + 1 + 360 * (ielev - 1) + 32760 * (iantr - 1)] = nint(gain * 100.);
   }
 }
 

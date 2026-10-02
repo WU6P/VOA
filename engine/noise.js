@@ -314,7 +314,33 @@ export function gain(C, ITR, DELTA, FMC) {
     if (A.XFQS[iat] <= FMC && FMC <= A.XFQE[iat]) break;
   }
   if (iat > A.NUMANTS) return [RAIN, EFF];
-  if (A.OFFAZIM[iat] === -999.) throw new Error('area-coverage antenna in GAIN not supported');
+  if (A.OFFAZIM[iat] === -999.) {                 // area coverage antenna
+    EFF = A.AEFF[1 + 30 * (iat - 1)];
+    const D = S.DON;
+    let ofaz = C.gainOfaz ?? 0;                     // stale if iat > 2 (never)
+    if (iat === 1) ofaz = D.BTRD - Math.abs(A.BEAMMAIN[iat]);
+    if (iat === 2) ofaz = D.BRTD - A.BEAMMAIN[iat];
+    C.gainOfaz = ofaz;
+    if (ofaz < 0.) ofaz = ofaz + 360.;
+    let i = ftrunc(ofaz + 1.);
+    if (i > 360) i = 1;
+    let ip1 = i + 1;
+    if (ip1 > 360) ip1 = 1;
+    const xazim = ofaz - (i - 1);
+    const DELTD = DELTA * S.CON.R2D;
+    let J = ftrunc(DELTD + 1.);
+    J = Math.min(J, 91);
+    const JP1 = Math.min(91, J + 1);
+    const XDELTA = DELTD - (J - 1);
+    const T = S.CAREAANT.IARRAY360;
+    const at = (a, e) => T[a + 360 * (e - 1) + 32760 * (iat - 1)];
+    const XX = at(i, J), YX = at(ip1, J), XY = at(i, JP1), YY = at(ip1, JP1);
+    const RX = XX + xazim * (YX - XX);
+    const RY = XY + xazim * (YY - XY);
+    RAIN = RX + XDELTA * (RY - RX);
+    RAIN = RAIN / 100.;
+    return [RAIN, EFF];
+  }
   const I = ftrunc(FMC);
   let IP1 = I + 1;
   IP1 = Math.min(30, IP1);
