@@ -150,6 +150,20 @@ export function newState() {
     Object.seal(B);
   }
   {
+    const B = (S.CCIRAF = {});
+    B.NCIRAF_TP = 0;
+    B.CIRAF = new Array(912).fill('\0\0\0\0');
+    B.CIRAF_LAT = new Float64Array(912);
+    B.CIRAF_LON = new Float64Array(912);
+    Object.seal(B);
+  }
+  {
+    const B = (S.CCIRAF_TP = {});
+    B.NTP = 0;
+    B.IDX_TP = new Int32Array(912);
+    Object.seal(B);
+  }
+  {
     const B = (S.CCIRPARM = {});
     B.PARM = new Float64Array(21);
     B.Z6 = 0;
@@ -1479,6 +1493,10 @@ export const DIMS = {
   'CANTENNA.AEFF': [30, 20],
   'CAREAANT.IARRAY360': [360, 91, 2],
   'CBOTLINES.LINESBOT': [14],
+  'CCIRAF.CIRAF': [911],
+  'CCIRAF.CIRAF_LAT': [911],
+  'CCIRAF.CIRAF_LON': [911],
+  'CCIRAF_TP.IDX_TP': [911],
   'CCIRPARM.PARM': [20],
   'CCIRPARM.GAINMAX': [3, 2],
   'CCIRPARM.GAINMAXB': [30],

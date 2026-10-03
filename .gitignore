@@ -8,3 +8,4 @@ validate/data/
 validate/__pycache__/
 tools/_plotjs.mjs
 tools/_batchjs.mjs
+tools/_cirafjs.mjs

@@ -142,7 +142,21 @@ export function outbod(C) {
     for (let lin = 1; lin <= 22; lin++) if (O.LINBOT[lin] > 0) outbod2(C, lin, buf);
   }
   O.LINES = O.LINES + O.LINBOT[26] + 2;
-  if (S.C_S_TO_I.I_S_TO_I !== 0) throw new Error('S/I output not ported');
+  if (S.C_S_TO_I.I_S_TO_I !== 0) outSi(C);
+}
+
+// OUT_SI: the hour's S/I block on unit 18
+function outSi(C) {
+  const S = C.S, SO = S.SON, u = C.units[18].lines;
+  const row = (name, f) => u.push(...fmt('(a6,12f10.4)', name, ...Array.from({ length: 12 }, (_, k) => f(k + 1))));
+  u.push(...fmt("('Time =',i5)", S.TIME.IT));
+  row('S DBW ', (i) => SO.DBW[i]);
+  row('N DBW ', (i) => SO.XNYNOIS[i] + SO.RNEFF[i]);
+  row('SNRxx ', (i) => S.SNCOM.SNXX[i]);
+  row('N dl  ', (i) => S.DUDL_NOIS.DL_NOIS[i]);
+  row('N du  ', (i) => S.DUDL_NOIS.DU_NOIS[i]);
+  row('SIGLW ', (i) => SO.DBLOSL[i]);
+  row('SIGUP ', (i) => SO.DBLOSU[i]);
 }
 
 const patch = (buf, s8) => { buf.s = buf.s.slice(0, 7) + s8 + buf.s.slice(15); };

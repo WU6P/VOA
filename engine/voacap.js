@@ -6,7 +6,7 @@
 // `data` = { coeffs, antennas } (data/coeffs.json, data/antennas.json).
 import { newState, DUMP_ORDER } from './state.js';
 import { blockData, mainInit, setvars } from './blkdat.js';
-import { fmt, FortranStop, FortranRuntimeError, fmax, fmin } from './fortran.js';
+import { fmt, nint, FortranStop, FortranRuntimeError, fmax, fmin } from './fortran.js';
 import { unit, listin, decred } from './input.js';
 import { antcalc } from './antenna.js';
 import * as I from './ionos.js';
@@ -15,7 +15,7 @@ import * as LF from './luffy.js';
 import * as OUT from './output.js';
 import * as OUT2 from './output2.js';
 import * as A from './area.js';
-import { areamap } from './area.js';
+import { areamap, MAX_AREA_MONTHS } from './area.js';
 import { hfmufs2, dstBytes } from './plots.js';
 import { batchDecks, specialBatchDecks } from './batch.js';
 
@@ -74,6 +74,8 @@ export function newSession(opts) {
   // reasons this run read memory the Fortran never initialised (undefined
   // behaviour: the Fortran result is stack/register garbage, not modelled)
   C.ub = new Set();
+  // ZONES card: carry on past the PAUSE for the missing database/cirafp.max
+  C.cirafGo = !!opts.cirafGo;
   C.poleLat = opts.poleLat ?? 78.5;
   C.poleLon = opts.poleLon ?? -69.0;
   S.CQUIET.IQUIET = 1;
@@ -105,7 +107,8 @@ function runFile(C, deckText) {
     else if (e instanceof FortranStop) C.stopped = e.message;      // STOP: output so far is kept
     else if (!(e instanceof StopRun)) throw e;
   }
-  return C.units[S.FILES.LU6].lines.join('\n') + '\n';
+  const L6 = C.units[S.FILES.LU6].lines;
+  return L6.length ? L6.join('\n') + '\n' : '';     // no records: an empty file
 }
 
 const fort99 = (C) => (C.units[99] ? C.units[99].lines.join('\n') + '\n' : '');
@@ -114,6 +117,9 @@ const fort16 = (C) => {
   const u = C.units[C.S.FILES.LU16];
   return u && u.lines.length ? u.lines.join('\n') + '\n' : '';
 };
+
+// unit 18: the S/I file (METHOD > 200), null when never opened
+const si = (C) => (C.units[18] ? C.units[18].lines.join('\n') + (C.units[18].lines.length ? '\n' : '') : null);
 
 export function runDeck(deckText, opts) {
   const C = newSession(opts);
@@ -129,7 +135,7 @@ export function runDeck(deckText, opts) {
     stopped = e.message;                  // STOP inside ANTCALC: voacapx.out never opened
   }
   const plot = C.plot ? { idx: C.plot.idx.join('\n') + '\n', dst: dstBytes(C.plot, C.plot.ndistance !== 1 ? 212 : 188) } : null;
-  return { out, plot, stopped, crashed: C.crashed || null, fort99: fort99(C), fort16: fort16(C), ub: [...C.ub],
+  return { out, plot, stopped, crashed: C.crashed || null, fort99: fort99(C), fort16: fort16(C), si: si(C), ub: [...C.ub],
     dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
 }
 
@@ -137,31 +143,76 @@ export function runDeck(deckText, opts) {
  * Area coverage, as `voacapl ... area calc <filename>`: AREAMAP writes one
  * deck per plot (voaareax.daN); each runs in the same process and writes
  * <name>.vgN.  opts.inverse = `inv calc` (transmitter swept over the grid).
+ * opts.meth: first letter of the method argument ('calc' -> 'c', 'map' -> 'm').
+ * opts.areafreq: text of the run directory's areafreq.dat (frequency <= 0.5).
  * Returns { decks, vg: [{ name, text }], dump }.
  */
 export function runArea(voaText, filename, opts) {
-  const decks = areamap(voaText, filename, { voacapDef: opts.voacapDef });
+  const C = areaSession(opts);
+  const r = areaFile(C, voaText, filename, { ctr: 1 }, opts);
+  return { decks: r.decks, vg: r.vg, stopped: C.stopped || null, crashed: C.crashed || null, fort99: fort99(C),
+    ub: [...C.ub], dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
+}
+
+/**
+ * Batch area coverage (`voacapl ... area calc voaareaw.cir`): every .voa
+ * named in voaareaw.cir runs in one process, given here as
+ * files = { name: text }.  voacapl never resets its .daN counter between
+ * files, so after the first file each one runs only its .da1 (and from
+ * then on whichever later .daN the counter happens to name).
+ */
+export function runAreaBatch(cirText, files, opts) {
+  const C = areaSession(opts);
+  const names = cirText.replace(/\r/g, '').split('\n');
+  if (names.length && names[names.length - 1] === '') names.pop();
+  const st = { ctr: 1 }, runs = [];
+  names.forEach((line, k) => {
+    if (C.stopped || C.crashed) return;
+    C.S.CPROGRESS.IAREA_BATCH = k + 1;
+    const name = line.padEnd(64).slice(0, 64).replace(/ +$/, '');
+    if (!(name in files)) throw new Error('voaareaw.cir names ' + JSON.stringify(name) + ', not given in files');
+    runs.push({ name, ...areaFile(C, files[name], name, st, opts) });
+  });
+  return { runs, stopped: C.stopped || null, crashed: C.crashed || null, fort99: fort99(C), ub: [...C.ub] };
+}
+
+function areaSession(opts) {
   const C = newSession(opts);
   const areach = opts.inverse ? 'I' : 'A';       // 'inv' = inverse area coverage
   C.listing = areach;
   C.S.CAREACH.AREACH = areach;
+  return C;
+}
+
+// one area file: AREAMAP, then voaareax.da1 and the .daN that the
+// process-wide counter st.ctr names next, until that file does not exist
+function areaFile(C, voaText, filename, st, opts) {
+  let decks;
+  try {
+    decks = areamap(voaText, filename, { voacapDef: opts.voacapDef, meth: opts.meth, areafreq: opts.areafreq });
+  } catch (e) {
+    if (!(e instanceof FortranRuntimeError)) throw e;
+    C.crashed = e.message;                     // the whole process ends here
+    return { decks: e.decks || [], vg: [] };
+  }
+  const base = filename.replace(/\s+$/, '');
   const vg = [];
-  let stopped = null;
-  decks.forEach((deck, k) => {
-    const base = filename.replace(/\s+$/, '');
-    const name = base.slice(0, base.length - 2) + 'g' + String(k + 1);   // name.voa -> name.vg1
-    if (stopped) { vg.push({ name, text: null }); return; }
+  let n = 1;
+  while (n <= decks.length) {
+    const name = base.slice(0, base.length - 2) + 'g' + String(n);   // name.voa -> name.vg1
     try {
-      vg.push({ name, text: runFile(C, deck) });
-      if (C.crashed || C.stopped) stopped = C.crashed || C.stopped;
+      vg.push({ name, text: runFile(C, decks[n - 1]) });
     } catch (e) {
       if (!(e instanceof FortranStop)) throw e;
-      // STOP inside ANTCALC: this .vgN is never opened, later files never run
-      stopped = e.message;
+      C.stopped = e.message;                   // STOP inside ANTCALC: this .vgN is never opened
       vg.push({ name, text: null });
     }
-  });
-  return { decks, vg, stopped, crashed: C.crashed || null, fort99: fort99(C), ub: [...C.ub], dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
+    if (C.crashed || C.stopped) break;
+    st.ctr += 1;
+    if (st.ctr === MAX_AREA_MONTHS + 1) break;
+    n = st.ctr;
+  }
+  return { decks, vg };
 }
 
 // ------------------------------------------------------------------ dump
@@ -225,13 +276,19 @@ function hfmufs(C) {
   setvars(S);
   listin(C);
   if (M.ITRUN <= 0) return end(C);
+  let ionce = false;
   for (let i = 1; i <= 12; i++) S.CDAILY.IDAILY[i] = 0;
   deck: for (;;) {
     // label 100
     decred(C);
     if (M.ITRUN <= 0) return end(C);
-    if (S.CAREA.IAREA !== 0) { A.hfarea(C); return; }
-    if (S.C_S_TO_I.I_S_TO_I !== 0) throw new NotPorted('S/I calculation');
+    if (S.CAREA.IAREA !== 0) {
+      if (S.CCIRAF_TP.NTP === 0) A.hfarea(C);
+      else A.hfciraf(C);                       // CIRAF test points (ZONES card)
+      return;
+    }
+    // S/I: unit 18 = the output file name with '.si' for its last 4 characters
+    if (S.C_S_TO_I.I_S_TO_I !== 0 && !ionce) { C.units[18] = unit([]); ionce = true; }
     const igraph = F.FREL[1] < 0 ? 1 : 0;
     let more = true;
     for (let imonth = 1; imonth <= 12 && more; imonth++) {
@@ -254,6 +311,10 @@ function hfmufs(C) {
         S.TON.NF = nf - 1;
         let meth = ION.METHOD;
         if (K.MSPEC === 121) meth = 30;
+        if (S.C_S_TO_I.I_S_TO_I !== 0) {
+          C.units[18].lines.push(...fmt("('Method    ',4i5,11f7.3)", meth, S.SSP.MONTH, nint(D.SSN), S.TON.NF,
+            ...Array.from({ length: S.TON.NF }, (_, k) => F.FREL[k + 1])));
+        }
         I.sang(C);
         dumpck(C, 'SANG', S.SSP.MONTH, 0, 0);
         if (M.ITRUN === 6) { R.outant(C); continue deck; }   // GO TO 100

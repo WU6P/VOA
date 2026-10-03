@@ -128,6 +128,9 @@ def main():
              'fof2': {'CCIR': fof2(os.path.join(SRC, 'coeffs', 'fof2CCIR.asc')),
                       'URSI': fof2(os.path.join(SRC, 'coeffs', 'fof2URSI.asc'))},
              'daily': daily(os.path.join(SRC, 'coeffs', 'fof2daly.asc')),
+             # database/cirafp.911: the CIRAF test points (rdCIRAF reads them '(a4,i2,a1,i3,a1)')
+             'ciraf': open(os.path.join(SRC, 'database', 'cirafp.911'), encoding='latin-1').read()
+                      .replace('\r', '').split('\n')[:911],
              'source': 'voacapl c12a98b itshfbc/coeffs (ITS HFWIN32 16.1207)'}
     with open(os.path.join(ROOT, 'data', 'coeffs.json'), 'w') as fh:
         json.dump(coeff, fh, separators=(',', ':'))

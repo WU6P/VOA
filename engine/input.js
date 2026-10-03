@@ -2,6 +2,7 @@
 // monitr.for, decred.for).  Card images are 80-85 column records; the
 // first 10 columns name the card.
 import { readFmt, fmt, nint, ftrunc, FortranStop } from './fortran.js';
+import { rdciraf, parseZones, zonesToTP } from './ciraf.js';
 
 // --- virtual sequential files ------------------------------------------------
 // A unit is {lines: [...], i: next record}.  Writes append to lines.
@@ -39,7 +40,8 @@ export function listin(C) {
     C.write("(' ',7(9X,I1),/,' ',7('1234567890'),'12345',/)", 1, 2, 3, 4, 5, 6, 7);
   }
   M.ITRUN = 1;
-  let ncard = 0;
+  // DATA NCARD/0/: static, so the count runs on across every file of the process
+  C.listinNcard = C.listinNcard || 0;
   // procedure pass
   let u = C.lui();
   for (;;) {
@@ -103,7 +105,7 @@ export function listin(C) {
       }
       if (K.ICARD > K.MAXNAM) {
         C.write("(' ',A80,'****NAME IDENTIFIER ERROR****')", N.INPUT.slice(0, 80));
-        ncard += 1;
+        C.listinNcard += 1;
         continue;
       }
       if (u === C.units[C.S.FILES.LU15]) C.write("(' ',A80,'AUXIN')", N.INPUT.slice(0, 80));
@@ -120,8 +122,8 @@ export function listin(C) {
   }
   C.lui().i = 0;
   C.units[C.S.FILES.LU15].i = 0;
-  if (ncard > 0) {
-    C.write("(///,' ',I5,' NAME IDENTIFIER ERRORS',//,' CAUSED BY ','(1) A SPELLING ERROR IN THE IDENTIFIER NAME',/,8X,'OR (2) A REFERENCE TO AN UNDEFINED PROCEDURE')", ncard);
+  if (C.listinNcard > 0) {
+    C.write("(///,' ',I5,' NAME IDENTIFIER ERRORS',//,' CAUSED BY ','(1) A SPELLING ERROR IN THE IDENTIFIER NAME',/,8X,'OR (2) A REFERENCE TO AN UNDEFINED PROCEDURE')", C.listinNcard);
     M.ITRUN = 0;
   }
 }
@@ -474,7 +476,11 @@ export function decred(C) {
         if (S.CCOEFF.COEFF !== 'URSI') S.CCOEFF.COEFF = 'CCIR';
         break;
       }
-      case 34: throw new Error('ZONES card (CIRAF) not supported');
+      case 34: { // ZONES: CIRAF zones -> test points
+        rdciraf(C);
+        zonesToTP(C, parseZones(C, INPUT.slice(10, 40)));
+        break;
+      }
       case 35: break; // (BLANK)
       default: throw new Error('bad card index ' + ICARD);
     }

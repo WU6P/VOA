@@ -37,13 +37,21 @@ const { vg } = runArea(voaText, 'my.voa', { data: loadData() });  // .vg1 … gr
   - all antenna types (CCIR Rec.705 0–12, gain tables 13/14, IONCAP 21–30,
     HFMUFES/ITS-78 31–47 with complex arithmetic, NOSC 48).
 - **Area coverage** (`voacapl … area calc`) and **inverse area** (`inv calc`).
-  This covers AREAMAP's `.voa` → deck conversion, the 360°×91 area antenna
-  tables, the grid geometry and the `.vgN` output.
-- **Not ported:** daily URSI maps (`MONTH` with a day), `FREQUENCY` with
-  FREL(1)<0, OUTGRAPH to the alternate file, METHOD 23 split output, S/I and
-  CIRAF-zone runs, REC533/ICEPAC area models, and Harris antennas (≥ 90).
-  Each raises `NotPorted` (or an explicit error) rather than computing
-  something different.
+  This covers AREAMAP's `.voa` → deck conversion (including the ICEPAC,
+  REC533 and map-only deck formats and `areafreq.dat`), the 360°×91 area
+  antenna tables, the grid geometry, the `.vgN` output and batch area runs
+  (`voaareaw.cir`, `runAreaBatch`).
+- **Also:**
+  - daily URSI maps (`MONTH` with a day);
+  - the 2–30 MHz sweep;
+  - distance and time plots (`.out`/`.idx`/`.dst`);
+  - batch point to point (`runBatch`, B and S);
+  - absorption modes;
+  - S/I output (METHOD > 200, the `.si` file);
+  - CIRAF-zone test points (`ZONES`).
+- **Not ported:** Harris antennas (≥ 90), which run an external program
+  voacapl doesn't ship. ICEPAC and REC533 themselves aren't in voacapl
+  either: there, those area models only change the deck format.
 
 ## How parity is proven
 
@@ -61,6 +69,9 @@ The reference is `jawatson/voacapl` @ `c12a98b` (in `ref/`, untracked;
     comparison, `--rich` for varied hours, months, OUTGRAPH and second runs,
     `--rand-ants` for perturbed antenna files.
   - `tools/fuzz_area.py`: area and inverse area, the same options.
+  - `tools/fuzz_plot.py`, `tools/fuzz_batch.py`, `tools/fuzz_ciraf.py`:
+    distance/time plots, batch runs, and S/I + CIRAF + area models + area
+    batch.
 - **Unit tools.** `tools/antdrv` runs one antenna model in both languages,
   and `tools/constcheck.py` checks every numeric literal against the
   Fortran.

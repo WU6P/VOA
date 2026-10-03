@@ -1,7 +1,7 @@
 // Area coverage: AREAMAP (.voa area file -> one input deck per plot),
 // HFAREA (grid loop), OUTAREA (.vgN grid file), GRIDXY/DAZEL1 (grid point
 // position), PWRCUT, TXPWR, SQUEEZ, XLIMIT6, CHARDEG.
-import { fmt, readFmt, nint, ftrunc, sign, fmax, fmin } from './fortran.js';
+import { fmt, readFmt, nint, ftrunc, sign, fmax, fmin, FortranRuntimeError } from './fortran.js';
 import * as I from './ionos.js';
 import * as MU from './muf.js';
 import * as LF from './luffy.js';
@@ -139,6 +139,7 @@ export function areamap(voaText, filename, opts = {}) {
     platdeg: '\0'.repeat(10), plondeg: '\0'.repeat(10), pname: '\0'.repeat(20),
     xmin: 0, xmax: 0, ymin: 0, ymax: 0, ngrid: 0, gridtype: 0, method: 0,
     montha: new Array(MAX_AREA_MONTHS + 1).fill(0), ssna: new Array(MAX_AREA_MONTHS + 1).fill(0),
+    qindexa: new Array(MAX_AREA_MONTHS + 1).fill(0),
     ihour: new Array(MAX_AREA_MONTHS + 1).fill(0), Freq: new Array(MAX_AREA_MONTHS + 1).fill(0),
     noise: 0, amind: 0, xlufp: 0, rsn: 0, pmp: 0, dmpx: 0, fprob: [0, 0, 0, 0],
     design_freq: 0, beam_main: 0, TxPower: 0, rec_gain: 0, rec_bear: 0,
@@ -146,6 +147,7 @@ export function areamap(voaText, filename, opts = {}) {
   for (let i = 0; i <= 10; i++) { z.conlevels[i] = new Array(6).fill(0); z.ishades[i] = new Array(6).fill(0); }
   let model = '\0'.repeat(6), path = '\0'.repeat(5), npsl = 0, coeffs = '\0'.repeat(4);
   let cirafz = '      '.padEnd(30);
+  let bandw = 0;                                // areamap local (static: zero)
   let recfile = '\0'.repeat(21), xmtrfile = '\0'.repeat(21);
   let li = 0;
   const next = () => (li < lines.length ? lines[li++] : null);
@@ -199,7 +201,8 @@ export function areamap(voaText, filename, opts = {}) {
     } else if (key === 'Ssns     :') {
       readFmt(card, `(10x,${MAX_AREA_MONTHS}I7)`, MAX_AREA_MONTHS).forEach((v, k) => { z.ssna[k + 1] = v; });
     } else if (key === 'Qindexs  :') {
-      throw new Error('Qindexs card (ICEPAC) not supported');
+      // qindexa is REAL (ficearea.hdr) but read with I7: libgfortran aborts the run
+      throw new FortranRuntimeError('Expected INTEGER for item 1 in formatted transfer, got REAL');
     } else if (key === 'Hours    :') {
       readFmt(card, `(10x,${MAX_AREA_MONTHS}I7)`, MAX_AREA_MONTHS).forEach((v, k) => { z.ihour[k + 1] = v; });
     } else if (key === 'Freqs    :') {
@@ -207,7 +210,9 @@ export function areamap(voaText, filename, opts = {}) {
     } else if (key === 'System   :') {
       if (model === 'ICEPAC' || model === 'VOACAP') {
         [z.noise, z.amind, z.xlufp, z.rsn, z.pmp, z.dmpx] = readFmt(card, '(10x,i5,f10.3,2i5,2f10.3)', 6);
-      } else throw new Error('area model ' + model + ' not supported');
+      } else if (model === 'REC533') {
+        [z.noise, z.amind, z.xlufp, z.rsn, bandw] = readFmt(card, '(10x,i5,f10.3,2i5,i10)', 5);
+      }
     } else if (key === 'Fprob    :') {
       z.fprob = readFmt(card, '(10x,4f5.2)', 4);
     } else if (key === 'Rec Ants :') {
@@ -215,10 +220,10 @@ export function areamap(voaText, filename, opts = {}) {
     } else if (key === 'Tx Ants  :') {
       [xmtrfile, z.design_freq, z.beam_main, z.TxPower] = readFmt(card, '(10x,1x,a21,1x,f7.3,f6.1,1x,f10.4)', 4);
     } else if (key === 'Zones    :') {
-      throw new Error('CIRAF Zones area not supported');
+      cirafz = card.slice(10, 40);              // CIRAF zones: the receiver becomes the transmitter
+      z.platdeg = z.tlatdeg; z.plondeg = z.tlondeg; z.pname = z.tname;
     }
   }
-  if (model !== 'VOACAP') throw new Error('area model ' + JSON.stringify(model) + ' not supported (VOACAP only)');
   const layers = [];
   for (let i = 0; i < 6; i++) {
     const ich = z.color[i][0];
@@ -229,34 +234,61 @@ export function areamap(voaText, filename, opts = {}) {
   let nmonths;
   for (nmonths = 1; nmonths <= MAX_AREA_MONTHS; nmonths++) if (z.montha[nmonths] === 0) break;
   nmonths = nmonths - 1;
-  if (meth === 'm') throw new Error("area meth 'm' (map only) not supported");
+  if (meth === 'm') {
+    nmonths = 1;                                // only 1 plot for map only
+    model = '      ';                           // map only, no calculation model
+  }
+  const VI = model === 'VOACAP' || model === 'ICEPAC';
   const fname64 = filename.padEnd(64);
   const defLines = voacapDef.replace(/\r/g, '').split('\n');
   if (defLines.length && defLines[defLines.length - 1] === '') defLines.pop();
   const decks = [];
-  for (let ii = 1; ii <= nmonths; ii++) {
-    const L = [];
+  let L = [];
+  try {
+    for (let ii = 1; ii <= nmonths; ii++) {
+      L = [];
+      areamapDeck(ii);
+    }
+  } catch (e) {
+    // a run-time error aborts voacapl here; the .daN files written so far stay
+    if (e instanceof FortranRuntimeError) e.decks = [...decks, ...(L.length ? [L.join('\n') + '\n'] : [])];
+    throw e;
+  }
+  return decks;
+
+  function areamapDeck(ii) {
     const W = (spec, ...items) => L.push(...fmt(spec, ...items));
     W("('COMMENT   ',a6,4x,a)", model, fname64);
-    W("('COMMENT   ',6i5,1x,a,/,'COMMENT   ',2f10.4,1x,a20,1x,f6.1,1x,a,/'AREA      ',2f10.4,4f10.2,3i5)",
-      ...layers, z.cityname, tlat, tlon, z.tname, z.beam_main, path, plat, plon,
-      z.xmin, z.xmax, z.ymin, z.ymax, z.ngrid, z.ngrid, z.gridtype);
-    W("('COMMENT   Parameters:',i5)", z.nparms);
-    for (let i = 1; i <= z.nparms; i++) {
-      const pairs = [];
-      for (let j = 1; j <= z.nlevels[i]; j++) pairs.push(z.ishades[j][i], z.conlevels[j][i]);
-      W("('COMMENT   ',a,i4,10(i2,1h=,f7.2))", z.parms[i], z.nlevels[i], ...pairs);
+    if (cirafz.slice(0, 10) === ' '.repeat(10)) {               // normal area
+      W("('COMMENT   ',6i5,1x,a,/,'COMMENT   ',2f10.4,1x,a20,1x,f6.1,1x,a,/'AREA      ',2f10.4,4f10.2,3i5)",
+        ...layers, z.cityname, tlat, tlon, z.tname, z.beam_main, path, plat, plon,
+        z.xmin, z.xmax, z.ymin, z.ymax, z.ngrid, z.ngrid, z.gridtype);
+      if (meth === 'm') { decks.push(L.join('\n') + '\n'); return; }   // don't output model info
+      W("('COMMENT   Parameters:',i5)", z.nparms);
+      for (let i = 1; i <= z.nparms; i++) {
+        const pairs = [];
+        for (let j = 1; j <= z.nlevels[i]; j++) pairs.push(z.ishades[j][i], z.conlevels[j][i]);
+        W("('COMMENT   ',a,i4,10(i2,1h=,f7.2))", z.parms[i], z.nlevels[i], ...pairs);
+      }
+    } else {
+      W("('COMMENT   ',2f10.4,1x,a20,1x,f6.1,1x,a,/'ZONES     ',a)", tlat, tlon, z.tname, z.beam_main, path, cirafz);
     }
-    for (const d of defLines) {
-      const alf = d.padEnd(80).slice(0, 80);
-      L.push(alf.slice(0, lcount(alf, 80)));
+    if (VI) {                                   // copy defaults from VOACAP.DEF
+      for (const d of defLines) {
+        const alf = d.padEnd(80).slice(0, 80);
+        L.push(alf.slice(0, lcount(alf, 80)));
+      }
     }
     W('(10hCOEFFS    ,a)', coeffs);
     W("('TIME      ',4i5)", z.ihour[ii], z.ihour[ii], 1, 1);
-    W("('MONTH     ',i5,f5.2)", 1993, z.montha[ii]);
-    W("('SUNSPOT   ',f5.0,f5.2)", z.ssna[ii]);
-    if (!(z.Freq[ii] > .5)) throw new Error('area frequency <= 0.5 (areafreq.dat) not supported');
-    W('(11hFREQUENCY $,11f6.3)', z.Freq[ii]);
+    if (VI) W("('MONTH     ',i5,f5.2)", 1993, z.montha[ii]);
+    else W("('MONTH     ',2i5)", 1993, ftrunc(z.montha[ii]));
+    if (model === 'VOACAP' || model === 'REC533') W("('SUNSPOT   ',f5.0,f5.2)", z.ssna[ii]);
+    else if (model === 'ICEPAC') W("('SUNSPOT   ',f5.0,f5.2)", z.ssna[ii], z.qindexa[ii]);
+    const areafreqs = getfreqs(z.Freq[ii], opts.areafreq);
+    if (model === 'VOACAP') W('(11hFREQUENCY $,11f6.3)', ...areafreqs);
+    else if (model === 'ICEPAC') W('(10hFREQUENCY ,11f5.2)', ...areafreqs);
+    else W('(10hFREQ      ,10f7.3)', ...areafreqs);
     const tlatd = tlat, tns = tlatd < 0. ? 'S' : 'N';
     let tlond = tlon;
     if (tlond > 180.) tlond = tlond - 360.;
@@ -265,13 +297,25 @@ export function areamap(voaText, filename, opts = {}) {
     let plond = plon;
     if (plond > 180.) plond = plond - 360.;
     const pew = plond < 0. ? 'W' : 'E';
-    W("('LABEL     ',2a20)", z.tname, z.pname);
-    W("('CIRCUIT   ',f5.2,a1,3(f9.2,a1),2x,a1,1x,i5)", Math.abs(tlatd), tns, Math.abs(tlond), tew,
-      Math.abs(platd), pns, Math.abs(plond), pew, path[0], npsl);
+    if (VI) {
+      W("('LABEL     ',2a20)", z.tname, z.pname);
+      W("('CIRCUIT   ',f5.2,a1,3(f9.2,a1),2x,a1,1x,i5)", Math.abs(tlatd), tns, Math.abs(tlond), tew,
+        Math.abs(platd), pns, Math.abs(plond), pew, path[0], npsl);
+    } else if (model === 'REC533') {
+      const f107 = '(a10,a20,f7.2,a1,f10.2,a1,2x,a1,5x,1hD)';
+      W(f107, 'TRANS     ', z.tname, Math.abs(tlatd), tns, Math.abs(tlond), tew, path[0]);
+      W(f107, 'RECVR     ', z.pname, Math.abs(platd), pns, Math.abs(plond), pew, path[0]);
+    }
     let xnoise = z.noise;
     if (z.noise >= 1 && z.noise <= 6) xnoise = -z.noise;
-    W("('SYSTEM    ',2f5.0,f5.2,f5.0,f5.1,2f5.2)", 1., xnoise, z.amind, z.xlufp, z.rsn, z.pmp, z.dmpx);
-    W("('FPROB     ',4f5.2)", ...z.fprob);
+    if (model === 'REC533') W("('SYSTEM    ',f10.4,f5.2,i5,f5.1)", 1., z.amind, 0, 0.);
+    else W("('SYSTEM    ',2f5.0,f5.2,f5.0,f5.1,2f5.2)", 1., xnoise, z.amind, z.xlufp, z.rsn, z.pmp, z.dmpx);
+    if (model === 'REC533') {
+      let nnoise = z.noise;
+      if (nnoise >= 1 && nnoise <= 6) nnoise = -nnoise;      // noise category
+      W("('NOIS      ',4i5)", -nnoise, bandw, z.rsn, z.xlufp);
+    }
+    if (VI) W("('FPROB     ',4f5.2)", ...z.fprob);
     xmtrfile = antfileName(xmtrfile);
     let beamAlf = w1('(f5.1)', z.beam_main);
     if (beamAlf === '*****') beamAlf = w1('(f5.0)', z.beam_main);
@@ -283,7 +327,23 @@ export function areamap(voaText, filename, opts = {}) {
     L.push('QUIT');
     decks.push(L.join('\n') + '\n');
   }
-  return decks;
+}
+
+// GETFREQS: a frequency <= 0.5 MHz asks for the list in areafreq.dat
+// (list-directed, 11 values).  voacapl looks in the run directory, then at
+// root_directory//'database/...' which lacks a separator and never exists;
+// opts.areafreq is the run directory's file, if any.
+function getfreqs(Freq, areafreq) {
+  if (Freq > .5 || areafreq == null) return [Freq];
+  const toks = areafreq.replace(/\r/g, '').split(/[\s,]+/).filter((t) => t !== '');
+  if (toks.some((t) => !/^[+-]?(\d+\.?\d*|\.\d+)([eEdD][+-]?\d+)?$/.test(t))) {
+    throw new Error('areafreq.dat: only plain numbers are supported (list-directed read)');
+  }
+  if (toks.length < 11) throw new FortranRuntimeError('End of file');
+  const v = toks.slice(0, 11).map((t) => parseFloat(t.replace(/[dD]/, 'e')));
+  let nfreqs = 1;
+  for (let i = 1; i <= 11; i++) if (v[i - 1] > 0.) nfreqs = i;
+  return v.slice(0, nfreqs);
 }
 
 // ================================================================== HFAREA
@@ -360,6 +420,56 @@ export function hfarea(C) {
       LF.setluf(C); C.dumpck('SETLUF', M, IX, IY);
       outarea(C, IX, IY); C.dumpck('OUTAREA', M, IX, IY);
     }
+  }
+}
+
+// ================================================================== HFCIRAF
+// The ZONES card's area run: one path per CIRAF test point (hfciraf.for).
+// Unlike HFAREA it keeps the CIRCUIT transmitter and the point's longitude
+// as given (no +360), and decides long path on GCDKM .GE. GCDLNG.
+export function hfciraf(C) {
+  const S = C.S, K = S.CONTRL, D = S.DON, T = S.TIME, F = S.FRQ, ION = S.ION, MUF = S.MUFS;
+  const CI = S.CCIRAF, TP = S.CCIRAF_TP;
+  S.FILES.LUI = S.FILES.LU5;
+  S.FILES.LUO = S.FILES.LU6;
+  S.SSP.MONTH = K.MONTHS[1];
+  D.SSN = K.SUNSP[1];
+  I.redmap(C, D.SSN, S.SSP.MONTH);
+  S.CDAY.IDAY = S.CDAILY.IDAILY[1];
+  if (S.CDAY.IDAY !== 0) I.redaily(C, D.SSN, S.SSP.MONTH, S.CDAY.IDAY);
+  let nf;
+  for (nf = 1; nf <= 11; nf++) if (F.FREL[nf] === 0.) break;
+  S.TON.NF = nf - 1;
+  outarea(C, -TP.NTP, 0, true);
+  for (let itp = 1; itp <= TP.NTP; itp++) {
+    const jtp = itp <= 911 ? TP.IDX_TP[itp] : C.cirafIdx[itp - 1];
+    D.RLONGD = CI.CIRAF_LON[jtp];
+    D.RLATD = CI.CIRAF_LAT[jtp];
+    if (Math.abs(D.RLATD - D.TLATD) < .05 && Math.abs(D.RLONGD - D.TLONGD) <= .05) D.RLONGD = D.TLONGD + .05;
+    for (let i = 1; i <= 24; i++) MUF.ALLMUF[i] = -1.;
+    I.geom(C);
+    I.sang(C);
+    I.setout(C);
+    const JT = ION.IHRO;
+    T.JTX = JT;
+    I.geotim(C, JT);
+    I.virtim(C);
+    I.timvar(C);
+    I.f2var(C);
+    I.esind(C);
+    I.ionset(C);
+    MU.curmuf(C);
+    F.FREL[12] = MUF.ALLMUF[T.IT];
+    let IPFG;
+    if (ION.METHOD === 22 || ION.METHOD === 25 || K.MSPEC === 125) IPFG = 100;
+    else if (ION.METHOD === 21) IPFG = K.MSPEC === 121 ? 100 : 200;
+    else {
+      IPFG = 100;
+      if (K.MSPEC !== 121 && D.GCDKM >= S.LPATH.GCDLNG) IPFG = 200;
+    }
+    LF.luffy(C, IPFG);
+    LF.setluf(C);
+    outarea(C, itp, jtp, true);
   }
 }
 
@@ -505,7 +615,9 @@ function squeez(alf, maxch) {
   }
 }
 
-function outarea(C, ix, iy) {
+// OUTAREA; ciraf = OUTCIRAF (outciraf.for): 23 columns (no ANGLER), the
+// point's latitude/longitude as computed, |beam| in the label
+function outarea(C, ix, iy, ciraf = false) {
   const S = C.S, SO = S.SON, F = S.FRQ, D = S.DON, G = S.RGRID, AL = S.ALPHA, AN = S.CANTENNA;
   const nf = S.TON.NF;
   const put = (spec, ...items) => C.units[S.FILES.LUO].lines.push(...fmt(spec, ...items));
@@ -546,6 +658,11 @@ function outarea(C, ix, iy) {
     alfs[21] = f62(SO.DBLOSL[1]);
     alfs[22] = f62(SO.DBLOSU[1]);
     alfs[23] = f63(power_cut);
+    if (ciraf) {
+      if (nf === 1) put('(2i3,2f10.4,23a6)', ix, iy, D.RLATD, D.RLONGD, ...alfs.slice(1));
+      else put('(2i3,2f10.4,23a6)', ix, iy, D.RLATD, D.RLONGD, alfs[1], alfs[8], alfs[9], alfs[11], alfs[13], alfs[15], alfs[18]);
+      return;
+    }
     let angr = SO.ANGLER[1];
     if (angr <= 0.) angr = SO.ANGLE[1];
     alfs[24] = f62(angr);
@@ -579,7 +696,7 @@ function outarea(C, ix, iy) {
     }
   }
   let antbear;
-  if (islew === 0) antbear = w1('(i3,3hdeg)', nint(AN.BEAMMAIN[itr]));
+  if (islew === 0) antbear = w1('(i3,3hdeg)', ciraf ? Math.abs(nint(AN.BEAMMAIN[itr])) : nint(AN.BEAMMAIN[itr]));
   else {
     let mainbeam = nint(AN.BEAMMAIN[itr]) + islew;
     if (mainbeam < 0) mainbeam = mainbeam + 360;
@@ -603,7 +720,7 @@ function outarea(C, ix, iy) {
   if (S.CPROGRESS.IAREA_BATCH !== 0) S.CPROGRESS.ALF_LABEL = label.slice(0, 80);
   C.units[S.FILES.LUO].lines.push(label.slice(0, nch));
   if (nf === 1) {
-    put("(2i3,'  Latitude Longitude','   MUF  MODE ANGLE DELAY VHITE MUFda  LOSS','   DBU  SDBW  NDBW   SNR RPWRG   REL MPROB',' SPROB TGAIN RGAIN SNRxx    DU    DL SIGLW SIGUP PWRCT','ANGLER')", -ix, -iy);
+    put("(2i3,'  Latitude Longitude','   MUF  MODE ANGLE DELAY VHITE MUFda  LOSS','   DBU  SDBW  NDBW   SNR RPWRG   REL MPROB',' SPROB TGAIN RGAIN SNRxx    DU    DL SIGLW SIGUP PWRCT'" + (ciraf ? ')' : ",'ANGLER')"), -ix, -iy);
   } else {
     put("(2i3,'  Latitude Longitude','   MUF   DBU  SDBW   SNR   REL SPROB SNRxx')", -ix, -iy);
   }

@@ -107,6 +107,14 @@ def make_voa(rng, ants):
 JS_TIMEOUT = 600
 
 
+def opened(vg):
+    """the .vgN texts, without the trailing files that were never opened"""
+    t = [v[1] for v in vg]
+    while t and t[-1] is None:
+        t.pop()
+    return t
+
+
 class JSArea:
     def __init__(self):
         self.p = subprocess.Popen(['node', os.path.join(HERE, 'jsareabatch.mjs')], stdin=subprocess.PIPE,
@@ -175,7 +183,7 @@ def main():
             k = 'js-error:' + g['error'].split('\n')[0][:90]
         elif r['decks'] != g['decks']:
             k = 'deck-diff'
-        elif [v[1] for v in r['vg']] != [v[1] for v in g['vg']]:
+        elif opened(r['vg']) != opened(g['vg']):
             k = 'vg-diff'
         else:
             k = 'identical'

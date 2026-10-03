@@ -199,3 +199,40 @@
   --run-dir the defaults are never copied.  formfeed='\n\f' under
   -fno-backslash into CHARACTER*1 is a backslash: batch output pages start
   with '\'.  BATCH_S matches 'EXECUTE   ' in columns 1-10 only.
+
+## S/I, CIRAF zones, area models, area batch (item 3, 2026-10-03)
+- S/I (METHOD > 200): HFMUFS opens unit 18 at run_dir(1:lcount(run_dir,50))
+  + fileout with '.si' as its last 4 characters. A run directory longer than
+  50 characters makes that OPEN fail (runtime error, exit 2). The flag is
+  never reset, so every later run in the process is S/I too. OUTBOD's rows
+  17/18 become N dl / N du. runDeck returns the unit-18 text as `si`.
+- ZONES: rdCIRAF reads database/cirafp.911 from run_dir(1:n-3), i.e. only
+  voacapl's own itshfbc/run layout finds it. Then it opens cirafp.max, which
+  voacapl does not ship. The PAUSE that follows ends the job when stdin is at
+  EOF. That is the default (`stopped`); opts.cirafGo carries on as if
+  someone typed "go". cirafp.max's contents are never used.
+- parse_zones/pzones: tokens are cut at commas starting from column 2, so a
+  leading comma belongs to the first token. A blank is a "quadrant"
+  character. In N-M the one-digit check reads n(inum), the second number's
+  length, for both numbers. WRITE(zones,'(i2,2x)') must be blank-padded to 4.
+- HFCIRAF keeps the CIRCUIT transmitter, uses the point's longitude as given
+  (no +360) and tests long path with .GE. GCDLNG (HFAREA uses .GT. twice).
+  OUTCIRAF = OUTAREA without ANGLER, with raw RLATD/RLONGD and |beam|.
+- AREAMAP models: under voacapl "ICEPAC"/"REC533" only change the deck
+  format. The VOACAP engine runs it anyway, and REC533 cards come back as
+  NAME IDENTIFIER ERRORS. Qindexs is a REAL read with I7: a runtime error.
+  'map' writes the three header lines only. Frequencies <= 0.5 read
+  run_dir/areafreq.dat (the database fallback lacks a separator). A crash
+  inside AREAMAP keeps the .daN files written so far.
+- LISTIN's NCARD is DATA-initialised (static). Once a file has a bad card
+  name, every later file in the process (area .daN, batch) is refused too.
+- Area batch (voaareaw.cir): fileNumCtr is never reset between .voa files.
+  After the first file, each file runs .da1, then .da<counter>, which
+  usually doesn't exist (e.g. a 3-month file gives .vg1 and .vg3).
+- A file with no records is empty (runFile no longer returns "\n").
+- Not portable: REC533/ICEPAC proper are not in voacapl. Harris antennas
+  (type >= 90) execute an external anttypXX program that voacapl doesn't
+  ship.
+- Proof: tools/fuzz_ciraf.py (kinds si, zones, area, model, abatch).
+  Each case runs in a fresh /tmp/ciXXXX/run with a database sibling, with
+  and without a dummy cirafp.max.
