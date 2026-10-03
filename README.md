@@ -31,6 +31,20 @@ For hams:
 All computation happens in a Web Worker in the page; the server only hands
 out files.
 
+## Offline, in one file
+
+```bash
+npm run single      # -> dist/voacap.html (3.7 MB)
+```
+
+This builds the whole page as one HTML file: the engine, coefficients,
+antennas, coastlines and callsign tables all inline. It opens straight from
+`file://` (a phone's Files app, a laptop on a plane) with no server and no
+network. The engine runs in a Blob worker, or in the page if the browser
+refuses one. `tests/single_build.test.mjs` runs the bundled engine against
+the golden Fortran outputs, and `node tools/web_check.mjs --url
+file://$PWD/dist/voacap.html` drives the page itself.
+
 ## Use from node
 
 ```js

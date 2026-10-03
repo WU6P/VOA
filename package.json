@@ -5,6 +5,7 @@
   "description": "VOACAP HF propagation prediction ported to JavaScript, parity-tested against the Fortran",
   "scripts": {
     "test": "node --test 'tests/*.test.mjs'",
-    "golden": "python3 tools/make_golden.py"
+    "golden": "python3 tools/make_golden.py",
+    "single": "node tools/build_single.mjs"
   }
 }

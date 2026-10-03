@@ -4,13 +4,17 @@
 // area animation, and checks what the page shows.
 //
 //     node tools/web_check.mjs
+//     node tools/web_check.mjs --url file://$PWD/dist/voacap.html[?inpage=1]
 import { Browser, sleep } from '../../clickthrough/lib/cdp.mjs';
 import { serveStatic } from '../../clickthrough/lib/serve.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
-const srv = await serveStatic(root);
+// node tools/web_check.mjs [--url URL]   (default: serve the repo, open /web/)
+const ui = process.argv.indexOf('--url');
+const srv = ui > 0 ? { url: null, close: () => {} } : await serveStatic(root);
+const target = ui > 0 ? process.argv[ui + 1] : null;
 const browser = await Browser.launch();
 const page = await browser.newPage();
 const errors = [];
@@ -20,7 +24,7 @@ page.on((m) => {
 });
 await page.send('Runtime.enable');
 await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
-await page.send('Page.navigate', { url: srv.url + '/web/' });
+await page.send('Page.navigate', { url: target || srv.url + '/web/' });
 const until = async (expr, ms = 60000) => {
   for (let t = 0; t < ms; t += 200) { if (await page.eval(`return !!(${expr});`).catch(() => false)) return true; await sleep(200); }
   throw new Error('timed out waiting for ' + expr);

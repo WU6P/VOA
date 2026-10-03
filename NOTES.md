@@ -275,3 +275,20 @@
   the single-hour run (checked for all 24 hours).
 - tools/web_check.mjs drives the page in headless Chrome (CDP helpers from
   ../clickthrough): locators, presets, a p2p run and the animation.
+
+## Offline single file (item 9, 2026-10-03)
+- tools/build_single.mjs bundles the ES modules itself, with no
+  dependencies. Each module becomes a function. Exported functions go onto
+  `exports` before the module's imports run, and consts/classes/`export {}`
+  are exposed as getters. That is enough for the one import cycle (luffy ->
+  output2 -> output -> plots -> luffy). Any import/export form it doesn't
+  know, or a moved patch target, fails the build.
+- Workers don't support import maps, so a data:/blob module graph can't
+  work there. Instead the worker is a classic script kept in
+  `<script type="text/plain">` and started from a Blob URL. If that fails
+  (onerror or throw), the same source runs in the page via
+  `new Function('self', src)`. `?inpage=1` forces the in-page path for tests.
+- fetch() is shadowed inside each bundle by a table of the inlined JSON.
+- Checked: the bundled engine is byte-identical on 25 golden decks and 4 area
+  runs (tests/single_build.test.mjs). Both engine paths pass web_check from
+  file:// in headless Chrome. No src/href/http appears outside the scripts.
