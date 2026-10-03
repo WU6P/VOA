@@ -2,7 +2,7 @@
 // FLOLIN.  The Fortran builds FORMAT strings at run time and patches
 // columns 8-15 of a shared buffer; this port does exactly the same and feeds
 // the strings to the Fortran-format interpreter in fortran.js.
-import { fmt, nint } from './fortran.js';
+import { fmt, nint, fmax, fmin } from './fortran.js';
 
 const FF = '\f';   // DATA MFORM /'<FF>'/ in OUTTOP: a literal form feed
 
@@ -112,7 +112,7 @@ export function outbod(C) {
   for (let IFQ = 2; IFQ <= ND; IFQ++) if (F.FREL[IFQ] > 0) IFREQ = IFQ;
   K.JFREQ = -1;
   for (let IFQ = 1; IFQ <= IFREQ; IFQ++) if (SO.NHP[IFQ] > 0) K.JFREQ = IFQ;
-  K.JFREQ = Math.min(ND + 1, K.JFREQ);
+  K.JFREQ = fmin(ND + 1, K.JFREQ);
   if (K.JFREQ <= 0) { O.LINES = O.LINES + 3; return; }
   let jfmt;
   if (K.JFREQ >= ND) {
@@ -137,7 +137,7 @@ export function outbod(C) {
 }
 
 const patch = (buf, s8) => { buf.s = buf.s.slice(0, 7) + s8 + buf.s.slice(15); };
-const dashes = (C) => Array.from({ length: Math.max(0, C.S.CONTRL.JDASH) }, () => NDASH);
+const dashes = (C) => Array.from({ length: fmax(0, C.S.CONTRL.JDASH) }, () => NDASH);
 const cols = (C, arr) => [arr[IMUF], ...Array.from({ length: C.S.CONTRL.JFREQ }, (_, k) => arr[k + 1])];
 
 function fixlin(C, buf, IVAR, LIN) {
@@ -153,8 +153,26 @@ function flolin(C, buf, idecimal, VAR, LIN) {
   put(C, buf.s, ...cols(C, VAR), ...dashes(C), C.S.OUTFMT.KLINE[LIN]);
 }
 
-// ANINT then integer conversion (ITMP(II)=anint(x))
-const anintArr = (f) => { const t = new Int32Array(14); for (let i = 1; i <= 13; i++) t[i] = nint(f(i)); return t; };
+// ITMP(II) = anint(x), II = 1..13, exactly as gfortran -O2 compiles it on
+// arm64: II = 1..12 are vectorised (frinta.2d + fcvtzs.2d to 64-bit, then
+// uzp1 keeps the low 32 bits: +huge -> -1, -huge -> 0), II = 13 is the
+// scalar epilogue (fcvtas: 32-bit saturating).  NaN -> 0 in both.
+function vecAnint(x) {
+  if (Number.isNaN(x)) return 0;
+  const a = Math.abs(x), fl = Math.floor(a);
+  const r = (a - fl >= 0.5 ? fl + 1 : fl) * (x < 0 ? -1 : 1);   // frinta: ties away (exact)
+  let b;
+  if (r >= 9223372036854775807) b = 9223372036854775807n;
+  else if (r <= -9223372036854775808) b = -9223372036854775808n;
+  else b = BigInt(r);
+  return Number(BigInt.asIntN(32, b));
+}
+const anintArr = (f) => {
+  const t = new Int32Array(14);
+  for (let i = 1; i <= 12; i++) t[i] = vecAnint(f(i));
+  t[13] = nint(f(13));
+  return t;
+};
 
 function outbod2(C, lin, buf) {
   const S = C.S, SO = S.SON, A = S.ALPHA, K = S.CONTRL, KL = S.OUTFMT.KLINE;

@@ -144,7 +144,7 @@ def main():
         os.makedirs(os.path.join(fuzz.ANT_DST, 'fz'), exist_ok=True)
         for k in range(max(30, a.n // 2)):
             name = 'fz/a%d_%04d' % (a.seed, k)
-            txt = fuzz.random_antenna(rng, rng.choice(SAMPLES))
+            txt = fuzz.random_antenna(rng, rng.choice(SAMPLES + list(fuzz.SYNTH)))
             open(os.path.join(fuzz.ANT_DST, name), 'w', encoding='latin-1').write(txt)
             extra[name] = txt
         ants = list(extra) + DEFAULTS
@@ -179,14 +179,19 @@ def main():
             if a.state:
                 jp = dumps[i] + '.js'
                 open(jp, 'w').write(g['dump'])
+                if not os.path.exists(dumps[i]):
+                    open(dumps[i], 'w').close()
                 p = subprocess.run([sys.executable, os.path.join(HERE, 'statediff.py'), dumps[i], jp, '--max', '5'],
                                    capture_output=True, text=True)
                 if p.returncode != 0:
                     k = 'state-diff'
                     print(p.stdout[:1500])
                 os.remove(jp)
+        if k != 'identical' and g.get('ub'):
+            print('UB case %d (%s): %s' % (i, k, '; '.join(g['ub'])))
+            k = 'ub-differs'                      # Fortran read uninitialised memory
         stats[k] = stats.get(k, 0) + 1
-        if k != 'identical':
+        if k not in ('identical', 'ub-differs'):
             bad += 1
             kp = os.path.join(a.keep, 'area_%d_%04d.voa' % (a.seed, i))
             open(kp, 'w').write(voas[i])

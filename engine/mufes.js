@@ -7,15 +7,21 @@
 // the radial-ground ETA/CAYA...) left over from the previous call.  All its
 // locals therefore live in a per-run object (C.mufes), i.e. the values
 // persist exactly as long as the Fortran stack frame happens to.
-import { ftrunc, powc, sign, FortranStop, FortranHang } from './fortran.js';
+import { ftrunc, powc, sign, FortranStop, FortranHang, fmax, fmin } from './fortran.js';
 import {
   cx, cadd, csub, cmul, cmulr, cdivr, cdiv, conjg, rsub, radd, rdiv, cabs, csqrt, csq,
 } from './cplx.js';
 
 const sq = (x) => x * x;
 
-export function mufesint(index, parm) {
+// prev = ANTCALC's locals AND/ANL/ANH as the previous IONINIT/MUFESINT left
+// them: indices 10 and 12 return without setting them (sic).
+export function mufesint(index, parm, prev = null) {
   const r = { asig: parm[4], aeps: parm[3], and: 0, anl: 0, anh: 0, aex: [0, 0, 0, 0, 0] };
+  if (index === 10 || index === 12) {
+    r.stale = !prev;
+    if (prev) { r.and = prev.and; r.anl = prev.anl; r.anh = prev.anh; }
+  }
   const e = r.aex;
   switch (index) {
     case 1: r.and = parm[6]; r.anl = parm[7]; r.anh = parm[8]; break;
@@ -536,7 +542,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
         const W3 = Math.cos(PSIV), W4 = Math.sin(PSIV);
         RAIN = 30.0 * (sq(L.A * (1.0 + CV * W3) + L.AS * CV * W4) + sq(L.A * CV * W4 + L.AS * (1.0 - CV * W3)))
           / (L.RIN * (T * T));
-        RAIN = Math.max(RAIN, .00004);
+        RAIN = fmax(RAIN, .00004);
       }
       if (!(EL1 >= 0.35)) {
         EFF = -((((6416.702 * EL1 - 6091.33) * EL1 + 2179.89) * EL1 - 364.817) * EL1 + 25.646);
@@ -826,7 +832,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       lab = 615; break;
     }
     case 10:
-      throw new Error('Antenna type 10 not used for HFMUFES GAIN.');
+      throw new FortranStop('Antenna type 10 not used for HFMUFES GAIN.');
     case 11: {
       const CFAC2 = Math.cos(FAC2), SFAC2 = Math.sin(FAC2);
       L.CFAC2 = CFAC2; L.SFAC2 = SFAC2;

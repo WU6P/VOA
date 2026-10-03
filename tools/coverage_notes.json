@@ -1,0 +1,16 @@
+{
+  "_doc": "Why unexecuted lines of ported routines are not reached. routine -> [reason, optional line list]. Lines not listed under a routine are 'untested'.",
+  "CURMUFALEX": ["unported: absorption-mode variant (item 1)"],
+  "SIGDISALEX": ["unported: absorption-mode variant (item 1)"],
+  "SETTXRALEX": ["unported: absorption-mode variant (item 1)"],
+  "SELTXRALEX": ["unported: absorption-mode variant (item 1)"],
+  "OUTBOD3": ["unported: distance plot output (item 2)"],
+  "OUTBOD4": ["unported: time plot output (item 2)"],
+  "SURFIM": ["dead code: only PARMPREC's monopole branch calls it, and ANTINIT2 returns before PARMPREC for iant=10"],
+  "BESSEL": ["dead code: as SURFIM"],
+  "PARMPREC": ["dead code: iperf is set to 0 just before the only call (ANTINIT2); DIRGAIN, the other caller, is not built; iant=10 never reaches it"],
+  "GETFREQS": ["unported on purpose: area frequency <= 0.5 reads areafreq.dat (JS raises)"],
+  "COLORTAB": ["cosmetic: colour-table codes only reachable with a loaded DOS colour table (never loaded)"],
+  "ROUNDIT": ["dead code: defined in hfarea.for, never called"],
+  "GENOISOLD": ["reached only with MONTH year 2089 (upstream easter egg); partly exercised"]
+}

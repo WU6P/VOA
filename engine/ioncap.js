@@ -2,7 +2,7 @@
 // IONGAIN2 has a blanket SAVE: X survives between calls and is read on the
 // DELTA<=0 path (efficiency polynomial for monopoles), so it is kept in the
 // per-run context (C.ionX), starting at 0 like Fortran static storage.
-import { nint, powc } from './fortran.js';
+import { nint, powc, ftrunc, fmax, fmin } from './fortran.js';
 
 export function ioninit(index, parm) {
   const r = { asig: parm[4], aeps: parm[3], and: 0, anl: 0, anh: 0, aex: [0, 0, 0, 0, 0] };
@@ -272,8 +272,8 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         PSIH = -CHI * Math.sin(PSIHI);
         let EP, NEP;
         if (PHI % 2. !== 0) { EP = 1.; NEP = 1; } else { EP = 0.; NEP = 0; }
-        const NN = Math.trunc((PHI - EP) / 2.);
-        const M = Math.trunc(EX[1]);
+        const NN = ftrunc((PHI - EP) / 2.);
+        const M = ftrunc(EX[1]);
         const CVI = CV, PSIVI = PSIV;
         CV = -CVI * Math.cos(PSIVI);
         PSIV = -CVI * Math.sin(PSIVI);
@@ -360,7 +360,7 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
     }
   }
   if (lab === 385) {
-    RAIN = Math.max(RAIN, 0.00001);
+    RAIN = fmax(RAIN, 0.00001);
     RAIN = 10. * Math.log10(RAIN);
   }
   // label 610: efficiency

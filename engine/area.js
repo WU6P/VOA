@@ -1,14 +1,14 @@
 // Area coverage: AREAMAP (.voa area file -> one input deck per plot),
 // HFAREA (grid loop), OUTAREA (.vgN grid file), GRIDXY/DAZEL1 (grid point
 // position), PWRCUT, TXPWR, SQUEEZ, XLIMIT6, CHARDEG.
-import { fmt, readFmt, nint, ftrunc, sign } from './fortran.js';
+import { fmt, readFmt, nint, ftrunc, sign, fmax, fmin } from './fortran.js';
 import * as I from './ionos.js';
 import * as MU from './muf.js';
 import * as LF from './luffy.js';
 import { dazel0 } from './antenna.js';
 
 const lcount = (s, max) => {
-  for (let i = Math.min(max, s.length); i >= 1; i--) if (s[i - 1] !== ' ') return i;
+  for (let i = fmin(max, s.length); i >= 1; i--) if (s[i - 1] !== ' ') return i;
   return 0;
 };
 const w1 = (spec, ...items) => fmt(spec, ...items)[0];   // internal WRITE to a string
@@ -127,7 +127,7 @@ function antfileName(file) {
 export function areamap(voaText, filename, opts = {}) {
   const meth = opts.meth || 'c';
   const voacapDef = opts.voacapDef ?? 'COMMENT    Any VOACAP default cards may be placed in the file: VOACAP.DEF\nLINEMAX      55       number of lines-per-page\n';
-  const CARDLEN = Math.max(12 + MAX_AREA_MONTHS * 7, 90);
+  const CARDLEN = fmax(12 + MAX_AREA_MONTHS * 7, 90);
   const lines = voaText.replace(/\r/g, '').split('\n');
   if (lines.length && lines[lines.length - 1] === '') lines.pop();
   // COMMON /zantenna/ (static, zero bytes until read)
@@ -398,10 +398,10 @@ function dazel1(C) {
   const COSCO = Math.cos(COLAT), SINCO = Math.sin(COLAT);
   const COSGC = Math.cos(GC), SINGC = Math.sin(GC);
   const COSB = COSCO * COSGC + SINCO * SINGC * Math.cos(TAZR);
-  let ARG = Math.max(0.0, (1.0 - COSB * COSB));
+  let ARG = fmax(0.0, (1.0 - COSB * COSB));
   const B = Math.atan2(Math.sqrt(ARG), COSB);
   const ARC = (COSGC - COSCO * COSB) / (SINCO * Math.sin(B));
-  ARG = Math.max(0.0, (1.0 - ARC * ARC));
+  ARG = fmax(0.0, (1.0 - ARC * ARC));
   const RDLON = Math.atan2(Math.sqrt(ARG), ARC);
   Z.ZRLAT = (PI / 2.0 - Math.abs(B)) * RTOD;
   const DRLAT = Z.ZRLAT;
@@ -415,7 +415,7 @@ function dazel1(C) {
   let AHT, BHT;
   if (DELHT >= 0) { AHT = RHTS; BHT = THTS; } else { AHT = THTS; BHT = RHTS; }
   let SAELV = 0.5 * (D * D + Math.abs(DELHT) * (RERTH + AHT + RERTH + BHT)) / (D * (RERTH + AHT));
-  ARG = Math.max(0.0001, (1.0 - SAELV * SAELV));
+  ARG = fmax(0.0001, (1.0 - SAELV * SAELV));
   let AELV = Math.atan2(SAELV, Math.sqrt(ARG));
   const BELV = (AELV - GC) * RTOD;
   AELV = -AELV * RTOD;
@@ -426,7 +426,7 @@ function dazel1(C) {
   const AALT = R4THD + AHT, BALT = R4THD + BHT;
   const DA = Math.sqrt(DELHT * DELHT + 2.0 * AALT * BALT * P);
   SAELV = 0.5 * (DA * DA + Math.abs(DELHT) * (AALT + BALT)) / (DA * AALT);
-  ARG = Math.max(0.0001, (1.0 - SAELV * SAELV));
+  ARG = fmax(0.0001, (1.0 - SAELV * SAELV));
   let ATAKOF = Math.atan(SAELV / Math.sqrt(ARG));
   const BTAKOF = (ATAKOF - GC) * RTOD;
   ATAKOF = -ATAKOF * RTOD;

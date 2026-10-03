@@ -1,6 +1,6 @@
 // Reliability, service probability, multipath.
 // Ports of voacapw/{relbil, serprb, mpath}.for
-import { ftrunc } from './fortran.js';
+import { ftrunc, fmax, fmin } from './fortran.js';
 import { fnorml, pwrdb } from './noise.js';
 
 const TME = [0, 0.0, 0.1257, 0.2533, 0.3853, 0.5244, 0.6745, 0.8416, 1.0364, 1.2815, 1.6449];
@@ -54,10 +54,10 @@ export function relbil(C, IF, freq) {
     let XDSLW = 0.0, XSIGS = 0.0, XDSUP = 0.0, XFLD = 0.;
     let DXSIGS = -1000., DXFLD = -1000., DXDSLW = -1000., DXDSUP = -1000.;
     for (let IV = 1; IV <= INUM; IV++) {
-      DXSIGS = Math.max(DXSIGS, AM.SIGPOW[IV]);
-      DXFLD = Math.max(DXFLD, AM.FLDST[IV]);
-      DXDSLW = Math.max(DXDSLW, AM.SIGPOW[IV] - AM.TLLOW[IV]);
-      DXDSUP = Math.max(DXDSUP, AM.SIGPOW[IV] + AM.TLHGH[IV]);
+      DXSIGS = fmax(DXSIGS, AM.SIGPOW[IV]);
+      DXFLD = fmax(DXFLD, AM.FLDST[IV]);
+      DXDSLW = fmax(DXDSLW, AM.SIGPOW[IV] - AM.TLLOW[IV]);
+      DXDSUP = fmax(DXDSUP, AM.SIGPOW[IV] + AM.TLHGH[IV]);
     }
     for (let IM = 1; IM <= INUM; IM++) {
       let ZEXP = .1 * (AM.SIGPOW[IM] - AM.TLLOW[IM] - DXDSLW);
@@ -108,11 +108,12 @@ export function relbil(C, IF, freq) {
   O.RNEFF[IF] = AM.EFF[IR];
   const LUFP = S.ION.LUFP;
   let ITM = ftrunc(Math.abs(LUFP - 50) / 5) + 1;
-  ITM = Math.min(ITM, 10);
+  ITM = fmin(ITM, 10);
   const TMX = TME[ITM] / TME[9];
   if (LUFP < 50) O.SNPR[IF] = -(D.D50R + TMX * D.D90R) + D.RSN;
   else O.SNPR[IF] = -(D.D50R - TMX * D.D10R) + D.RSN;
   S.SNCOM.SNXX[IF] = D.RSN - O.SNPR[IF];
+  if ((S.INFORM.INFO & 1) > 0) C.w99('(29X,A,I4,A2)', 'MOST RELIABLE MODE', O.NHP[IF], S.ALPHA.MODE[IF]);
 }
 
 // ------------------------------------------------------------------ SERPRB
@@ -122,7 +123,7 @@ export function serprb(C, IF) {
   T.SPR = 0.0;
   const LUFP = S.ION.LUFP;
   let ITM = ftrunc(Math.abs(LUFP - 50) / 5) + 1;
-  ITM = Math.min(ITM, 10);
+  ITM = fmin(ITM, 10);
   const TMX = TME[ITM];
   const d10sa = new Float64Array(21), d50sa = new Float64Array(21);
   for (let IM = 1; IM <= AM.NMMOD; IM++) {
@@ -143,6 +144,7 @@ export function serprb(C, IF) {
   }
   let imax = 1;
   for (let I = 1; I <= AM.NMMOD; I++) if (AM.SPRO[I] > AM.SPRO[imax]) imax = I;
+  if (AM.NMMOD < 1) C.ub.add('SERPRB with NMMOD=0 reads uninitialised d10sa/d50sa (stack garbage)');
   O.SPROB[IF] = AM.SPRO[imax];
   D.D10S = d10sa[imax];
   D.D50S = d50sa[imax];
@@ -163,6 +165,6 @@ export function mpath(C, IF) {
     if (AM.HP[IM] <= 0.) continue;
     if (Math.abs(AM.TIMED[IM] - TTIM) <= D.DMP) continue;
     if (AM.SIGPOW[IM] < sig_power_limit) continue;
-    O.PROBMP[IF] = Math.max(O.PROBMP[IF], AM.RELY[IM]);
+    O.PROBMP[IF] = fmax(O.PROBMP[IF], AM.RELY[IM]);
   }
 }

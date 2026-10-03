@@ -154,6 +154,7 @@ export function antmodel(iant, gain) {
 // Processes every ANTENNA card of the deck; writes C.runFiles['gainNN.dat'].
 export function antcalc(C, deckLines) {
   const S = C.S, P = S.CCIRPARM;
+  C.antLocals = null;            // ANTCALC locals (asig..aex), per call
   let tlat = 0., tlon = 0., rlat = 0., rlon = 0., path = 'S';
   let iexecute = 0;
   const freqarea = new Float64Array(12);
@@ -216,7 +217,7 @@ export function antcalc(C, deckLines) {
         for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) efficiency[ifreq] = P.PARM[3];
         let offazim = ztaz[itr] - beam_main;
         if (offazim < 0.) offazim = offazim + 360.;
-        const iazim = Math.trunc(offazim);
+        const iazim = ftrunc(offazim);
         let iazim2 = iazim + 1;
         if (iazim2 === 360) iazim2 = 0;
         const gains1 = C.type13[iazim + 1], gains2 = C.type13[iazim2 + 1];
@@ -240,6 +241,7 @@ export function antcalc(C, deckLines) {
       } else if (jant >= 21 && jant <= 30) {           // IONCAP antennas
         const indx = jant - 20;
         const I = ioninit(indx, P.PARM);
+    C.antLocals = I;
         let offazim = ztaz[itr] - beam_main;
         if (offazim < 0.) offazim = offazim + 360.;
         for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) {
@@ -254,7 +256,9 @@ export function antcalc(C, deckLines) {
         }
       } else if (jant >= 31 && jant <= 47) {           // HFMUFES antennas
         const indx = jant - 30;
-        const I = mufesint(indx, P.PARM);
+        const I = mufesint(indx, P.PARM, C.antLocals);
+    if (I.stale) C.ub.add('MUFESINT type ' + (indx + 30) + ' leaves AND/ANL/ANH unset (ANTCALC stack garbage)');
+    C.antLocals = I;
         let offazim = ztaz[itr] - beam_main;
         if (offazim < 0.) offazim = offazim + 360.;
         for (let ifreq = minfreq; ifreq <= maxfreq; ifreq++) {
@@ -342,6 +346,7 @@ function areaAntenna(C, idx, antfile, design_freq, beam_main, fs, fe, freq, file
   } else if (jant >= 21 && jant <= 30) {
     const indx = jant - 20;
     const I = ioninit(indx, P.PARM);
+    C.antLocals = I;
     let [, eff] = iongain(C, indx, 0., I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, 6. * .0174533, freq);
     for (let iazim = 0; iazim <= 359; iazim++) {
       for (let ielev = 0; ielev <= 90; ielev++) {
@@ -353,7 +358,9 @@ function areaAntenna(C, idx, antfile, design_freq, beam_main, fs, fe, freq, file
     }
   } else if (jant >= 31 && jant <= 47) {
     const indx = jant - 30;
-    const I = mufesint(indx, P.PARM);
+    const I = mufesint(indx, P.PARM, C.antLocals);
+    if (I.stale) C.ub.add('MUFESINT type ' + (indx + 30) + ' leaves AND/ANL/ANH unset (ANTCALC stack garbage)');
+    C.antLocals = I;
     let [g0, eff] = mufesgan(C, indx, 1, 0., I.asig, I.aeps, I.and, I.anl, I.anh, I.aex, 6. * .0174533, freq);
     areagain[1] = g0;
     for (let iazim = 0; iazim <= 359; iazim++) {

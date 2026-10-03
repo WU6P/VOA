@@ -3,7 +3,7 @@
 // OUTLAY (7), OUTANT (13-15), OUTTAB/TABBOD (24), OUTALL (25).
 // Run-time FORMAT strings are assembled exactly as the Fortran does (arrays
 // of CHARACTER*6 pieces concatenated; columns patched with internal WRITEs).
-import { fmt, ftrunc, nint } from './fortran.js';
+import { fmt, ftrunc, nint, fmax, fmin, aif } from './fortran.js';
 import { outtop } from './output.js';
 import { lecden } from './muf.js';
 import { genion } from './modes.js';
@@ -282,9 +282,9 @@ function gphbod(C) {
   const LIN = new Array(NHRP1 + 1);
   const mark = (P, sym) => {
     for (let ICR = 1; ICR <= NHR; ICR++) {
-      if (!(P[ICR] - ONE > 0)) continue;
-      if (!(P[ICR] - ZOB1 <= 0)) continue;
-      if (!(P[ICR] - ZOB2 > 0)) continue;
+      if (!(aif(P[ICR] - ONE) > 0)) continue;     // 170,170,140
+      if (!(aif(P[ICR] - ZOB1) <= 0)) continue;   // 150,150,170
+      if (!(aif(P[ICR] - ZOB2) > 0)) continue;    // 170,170,160
       LIN[ICR + 1] = sym;
       if (ICR === NHR) LIN[1] = sym;
     }
@@ -317,7 +317,7 @@ function gphbod(C) {
     if (NHR - T.IT < 0) { graphOnly(); continue; }
     const IT = T.IT, ut = T.UTIME[IT];
     const pi = GH.PLOTI[IT], pj = GH.PLOTJ[IT], pk = GH.PLOTK[IT];
-    const has = (v) => v - ONE > 0;
+    const has = (v) => aif(v - ONE) > 0;            // IF(v-ONE) dash,dash,value
     const F1515 = `(${G_HEAD},3X,F4.1,3(3X,A1,2X))`;
     const F1516 = `(${G_HEAD},3X,F4.1,3F6.1)`;
     if (NP < 2) {
@@ -406,7 +406,7 @@ function ionplt(C, K) {
       for (let IZ = 1; IZ <= 3; IZ++) {
         const ISB = ISX + 1;
         ISX = ftrunc(ES.FS[k3(IZ, K)] / FINC + 0.5);
-        ISX = Math.min(100, ISX);
+        ISX = fmin(100, ISX);
         if (ISX < ISB) continue;
         if (ISB < 1) throw new Error('IONPLT: negative Es index (Fortran writes out of bounds)');
         for (let JJ = ISB; JJ <= ISX; JJ++) IX[JJ] = IS_[IZ];
@@ -414,8 +414,8 @@ function ionplt(C, K) {
     } else {
       for (let IH = 1; IH <= 30; IH++) {
         let ICR = ftrunc(R.FVERT[k30(IH, K)] / FINC + 1.0);
-        ICR = Math.min(100, ICR);
-        ICR = Math.max(1, ICR);
+        ICR = fmin(100, ICR);
+        ICR = fmax(1, ICR);
         const hp = R.HPRIM[k30(IH, K)], ht = R.HTRUE[k30(IH, K)];
         if (hp - ZOB1 <= 0 && hp - ZOB2 > 0) IX[ICR] = IXXX;
         if (ht - ZOB1 <= 0 && ht - ZOB2 > 0) IX[ICR] = IDOT;

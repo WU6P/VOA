@@ -1,7 +1,7 @@
 // Noise, antenna gain lookup and probability helpers.
 // Ports of voacapw/{anois1, genois (GENOIS + GENOIS_old), genfam, gain,
 // pwrdb, prbmuf, fnorml, syssy}.for
-import { ftrunc } from './fortran.js';
+import { ftrunc, fmax, fmin } from './fortran.js';
 import { noisy } from './ionos.js';
 
 const sq = (x) => x * x;
@@ -75,7 +75,7 @@ export function genois(C) {
   if (S.ALPHA.NYEAR === ' 2089') return genoisOld(C);
   const A = S.ANOIS, T = S.TON, F = S.FRQ, R = S.RON, Z = S.ZON;
   const FREQ = F.FREQ;
-  const DUME = Math.min(FREQ, 55.);
+  const DUME = fmin(FREQ, 55.);
   let MAN = S.ION.NOISE;
   let ATNOS, DUA, DLA, SMA, SUA, SLA;
   if (S.TWO.F2D[1] < 0) {
@@ -123,7 +123,7 @@ export function genois(C) {
     XNOIS = XNOIS - 27.7 * Math.log10(FREQ);
   } else {
     if (MAN === 0) MA = 4;
-    MA = Math.min(4, MA);
+    MA = fmin(4, MA);
     XNOIS = XNINT[MA] - CONN[MA] * Math.log10(FREQ);
     T.ZNOISE = 204.0 - XNINT[MA] + CONN[MA] * Math.log10(3.);
   }
@@ -189,7 +189,7 @@ const XNINT_OLD = [0, 76.8, 72.5, 67.2, 53.6];
 function genoisOld(C) {
   const S = C.S, A = S.ANOIS, T = S.TON, F = S.FRQ, R = S.RON, Z = S.ZON;
   const FREQ = F.FREQ;
-  const DUME = Math.min(FREQ, 55.);
+  const DUME = fmin(FREQ, 55.);
   let ATNOS, DUA, DLA, SMA, SUA, SLA;
   if (S.TWO.F2D[1] < 0) {
     ATNOS = 204.; DUA = 9.; DLA = 7.; SMA = 3.; SUA = 1.5; SLA = 1.5;
@@ -229,7 +229,7 @@ function genoisOld(C) {
     XNOIS = XNOIS - 27.7 * Math.log10(FREQ);
   } else {
     if (MAN === 0) MA = 4;
-    MA = Math.min(4, MA);
+    MA = fmin(4, MA);
     const CONNo = 27.7;
     XNOIS = XNINT_OLD[MA] - CONNo * Math.log10(FREQ);
     T.ZNOISE = 204.0 - XNINT_OLD[MA] + 13.22;
@@ -329,8 +329,8 @@ export function gain(C, ITR, DELTA, FMC) {
     const xazim = ofaz - (i - 1);
     const DELTD = DELTA * S.CON.R2D;
     let J = ftrunc(DELTD + 1.);
-    J = Math.min(J, 91);
-    const JP1 = Math.min(91, J + 1);
+    J = fmin(J, 91);
+    const JP1 = fmin(91, J + 1);
     const XDELTA = DELTD - (J - 1);
     const T = S.CAREAANT.IARRAY360;
     const at = (a, e) => T[a + 360 * (e - 1) + 32760 * (iat - 1)];
@@ -343,13 +343,13 @@ export function gain(C, ITR, DELTA, FMC) {
   }
   const I = ftrunc(FMC);
   let IP1 = I + 1;
-  IP1 = Math.min(30, IP1);
+  IP1 = fmin(30, IP1);
   const XFMC = FMC - I;
   const DELTD = DELTA * S.CON.R2D;
   let J = ftrunc(DELTD + 1.);
-  J = Math.min(J, 91);
+  J = fmin(J, 91);
   let JP1 = J + 1;
-  JP1 = Math.min(91, JP1);
+  JP1 = fmin(91, JP1);
   const XDELTA = DELTD - (J - 1);
   const ar = (i, j) => A.ARRAY[i + 30 * (j - 1) + 2730 * (iat - 1)];
   const XX = ar(I, J), YX = ar(IP1, J), XY = ar(I, JP1), YY = ar(IP1, JP1);
@@ -384,12 +384,12 @@ export function prbmuf(C, FMHZ, FGO, FSET, IL) {
     return QX;
   }
   let SIG = Z <= 0. ? FGO * M.SIGL[IL] / FSET : FGO * M.SIGU[IL] / FSET;
-  SIG = Math.max(SIG, 0.001);
+  SIG = fmax(SIG, 0.001);
   Z = Z / SIG;
   let YP = Z;
   const YPX = Z;
   if (YPX < 0.) YP = -YPX;
-  YP = Math.min(5.0, YP);
+  YP = fmin(5.0, YP);
   QX = 1. + YP * (PC[1] + YP * (PC[2] + YP * (PC[3] + YP * PC[4])));
   QX = QX * QX * QX * QX;
   QX = 1. / QX;
@@ -401,7 +401,7 @@ export function prbmuf(C, FMHZ, FGO, FSET, IL) {
 export function fnorml(YPX) {
   let YP = YPX;
   if (YPX < 0) YP = -YPX;
-  YP = Math.min(5.0, YP);
+  YP = fmin(5.0, YP);
   let QX = 1. + YP * (PC[1] + YP * (PC[2] + YP * (PC[3] + YP * PC[4])));
   QX = QX * QX * QX * QX;
   QX = 1. / QX;

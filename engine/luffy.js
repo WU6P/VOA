@@ -1,7 +1,7 @@
 // System performance: LUFFY (short/long path, METHOD 30 smoothing),
 // FRQCOM, SETLUF.  Ports of voacapw/{luffy, frqcom, setluf}.for
 import { outall } from './output2.js';
-import { ftrunc } from './fortran.js';
+import { ftrunc, fmax, fmin } from './fortran.js';
 import { lecden } from './muf.js';
 import { anois1, genois, pwrdb } from './noise.js';
 import {
@@ -17,10 +17,10 @@ export function frqcom(C, FREA, IFREQ) {
   const FLOW = 2., FHIGH = 40.;
   FREA[12] = M.ALLMUF[IT];
   if (IFREQ + 10 === 0) { FREA[1] = M.FOT[IT]; return; }
-  let XFL = Math.min(M.EMUF[IT], M.F2MUF[IT]);
+  let XFL = fmin(M.EMUF[IT], M.F2MUF[IT]);
   let XFH = M.HPF[IT];
-  XFL = Math.max(FLOW, XFL);
-  XFH = Math.min(XFH, FHIGH);
+  XFL = fmax(FLOW, XFL);
+  XFH = fmin(XFH, FHIGH);
   if (XFH - FLOW <= 0) {
     FREA[1] = FLOW;
     for (let IF = 2; IF <= 11; IF++) FREA[IF] = FREA[IF - 1] + 2.;
@@ -42,7 +42,7 @@ export function frqcom(C, FREA, IFREQ) {
     FREA[NE] = XFL;
     FREA[NE + 1] = FREA[NE - 1] + DELF;
     NE = NE + 2;
-    NE = Math.min(NE, 11);
+    NE = fmin(NE, 11);
     for (let IF = NE; IF <= 11; IF++) FREA[IF] = FREA[IF - 1] + DELF;
     FREA[13] = 0.0;
     return;
@@ -58,7 +58,7 @@ export function frqcom(C, FREA, IFREQ) {
   }
   if ((FHIGH - 2.) - FLOW > 0) {
     let NE = ftrunc((XFL - FLOW) / 2.);
-    NE = Math.min(NE, 7);
+    NE = fmin(NE, 7);
     let XNE = NE;
     let DELF = (XFL - FLOW) / XNE;
     FREA[1] = FLOW;
@@ -95,6 +95,15 @@ export function setluf(C) {
   }
   M.XLUF[IT] = -RF;
   F.FREL[13] = RF;
+}
+
+const ITF = '\f';                     // ITF = CHAR(12)
+function mufsLine(C, U) {
+  const MFLG = ['', '   ', '   ', '   '];
+  MFLG[U.MODMUF] = '(*)';
+  const L = C.S.OUTLAB.LAYTYP, items = [];
+  for (let IL = 1; IL <= 3; IL++) items.push(MFLG[IL], U.NHOPMF[IL], L[IL], U.YMUF[IL]);
+  C.w99("(A,3(A3,I1,A2,1H=,F7.2,2X),/,1X,66(1H=))", '  CIRCUIT(*) MUFS   ', ...items);
 }
 
 // ------------------------------------------------------------------ LUFFY
@@ -187,6 +196,13 @@ export function luffy(C, IPFLAG) {
       allmodes(C, 0, F.FREQ);
       genois(C);
       if (G.IPFG === 100 || G.IPFG === 300) {
+        if (IN.IHSHR > 0 || (IN.INFO & 8) > 0) {
+          if (IFX === 1) C.w99('(A1,/,10x,23hVCLS VERSION Short Path)');
+          // (sic) one item too many: IMON(MONTH) meets F4.0 -> runtime error
+          C.w99("(/,1X,A10,A7,1X,A3,6H  SSN ,F4.0,F6.0,5H UT  ,F7.0,5H KM  ,F8.3,4H MHZ)",
+            ITF, AL.ITRAN[1], AL.ITRAN[2], AL.IMON[S.SSP.MONTH], D.SSN, S.TIME.GMT, D.GCDKM, F.FREQ);
+          mufsLine(C, U);
+        }
         findf(C, K);
         let IHSRT, IHSTP;
         if (X.DMAXKM[K] <= 0) {
@@ -195,11 +211,16 @@ export function luffy(C, IPFLAG) {
           IHSTP = IHMIN;
         } else {
           IHSRT = ftrunc(D.GCDKM / X.DMAXKM[K] + 1.);
-          let IHMAX = ftrunc(D.GCDKM / X.DSKPKM[K]);
+          C.luffyIHMAX = ftrunc(D.GCDKM / X.DSKPKM[K]);
           if (IHSRT < IHMIN) IHSRT = IHMIN;
-          if (IHMAX < IHSRT) IHMAX = IHSRT;
-          IHSTP = Math.min(IHMAX, IHSRT + 2);
-          if (IHSRT > IHMIN) IHSRT = Math.max(IHMIN, IHSTP - 2);
+          if (C.luffyIHMAX < IHSRT) C.luffyIHMAX = IHSRT;
+          IHSTP = fmin(C.luffyIHMAX, IHSRT + 2);
+          if (IHSRT > IHMIN) IHSRT = fmax(IHMIN, IHSTP - 2);
+        }
+        if ((IN.INFO & 1) > 0) {
+          // IHMAX is only set on the DMAXKM > 0 branch: otherwise stale
+          C.w99('(A,4I3,3F8.2)', '  IHMIN,IHMAX,IHSRT,IHSTP,DMAX,DSKP,DKM', IHMIN, C.luffyIHMAX ?? 0, IHSRT, IHSTP,
+            X.DMAXKM[K], X.DSKPKM[K], D.GCDKM);
         }
         for (let IHOP = IHSRT; IHOP <= IHSTP; IHOP++) {
           const HOP = IHOP;
@@ -207,16 +228,25 @@ export function luffy(C, IPFLAG) {
           fdist(C, IHOP, K);
           inmuf(C, IHOP);
           allmodes(C, G.IPFG, HOP);
+          if (IN.IHSHR > 0) C.w99('(1x,66(1h-))');
         }
         esmod(C);
         esreg(C);
+        if ((IN.INFO & 8) > 0) C.w99('(1x,66(1h-))');
         allmodes(C, 2, 999.);
       } else {
+        if (IN.IHLNG > 0) {
+          if (IFX === 1) C.w99('(A1,/,10x,22hVCLS VERSION LONG Path)', ITF);
+          C.w99("(/,1X,A10,A7,1X,A3,6H  SSN ,F4.0,F6.0,5H UT  ,F7.0,5H KM  ,F8.3,4H MHZ)",
+            AL.ITRAN[1], AL.ITRAN[2], AL.IMON[S.SSP.MONTH], D.SSN, S.TIME.GMT, D.GCDKM, F.FREQ);
+          mufsLine(C, U);
+        }
         findf(C, F.ITXRCP[1]);
         findf(C, F.ITXRCP[2]);
         gmloss(C);
         seltxr(C);
         lngpat(C);
+        if (IN.IHLNG > 0) C.w99('(1x,66(1h-))');
       }
       genois(C);
       relbil(C, IFX, F.FREQ);
@@ -364,6 +394,15 @@ export function luffy(C, IPFLAG) {
         genois(C);
         relbil(C, IF, freq);
         if (S.OUTPRT.LINBOT[14] > 0) serprb(C, IF);
+        C.luffySmooth = Smooth;
+      }
+      if ((IN.INFO & 16) > 0) {
+        if (IF === 1) C.w99('(A1,/,10x,22hVCLS VERS L/S SMOOTHIN,1hG)', ITF);
+        C.w99('(/,1x,66(1h=))');
+        // SMOOTH is only set on the smoothed branch: otherwise stale
+        C.w99(`(' "LUFFY"  FREQ=',F6.2,'   DIST=',F7.0,'   L/S PA','TH MODEL= "',A1,'"',/,7X,'Short Path SIG L-Decile=',F6.2,5X,'LONG Path SIG L-Decile=',F6.2,/,7X,'Short Path SIG  ','DBW=   ',F6.2,5X,'LONG Path SIG  DBW=    ',F6.2,/,7X,'Sm','oothed SIG L-Decile= ',F6.2,5X,'Smoothed SIGPOW','=     ','  ',F6.2)`,
+          F.FREQ, D.GCDKM, O.MDL[IF], SSpld, SLpld, yDBW[1][IF], yDBW[2][IF], C.luffySmooth ?? 0, AM.SIGPOW[1]);
+        C.w99('(1x,66(1h-))');
       }
     }
     break;

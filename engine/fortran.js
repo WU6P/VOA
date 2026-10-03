@@ -28,7 +28,7 @@ class Parser {
     this.i = 0;
   }
   parse() {
-    if (this.s[0] !== '(') throw new Error('format must start with (: ' + this.s);
+    if (this.s[0] !== '(') throw new FortranRuntimeError('format must start with (: ' + this.s);
     this.i = 1;
     const items = this.list(')');
     return { kind: 'group', rep: 1, items };
@@ -46,7 +46,7 @@ class Parser {
     const out = [];
     for (;;) {
       this.ws();
-      if (this.i >= this.s.length) throw new Error('unterminated format ' + this.s);
+      if (this.i >= this.s.length) throw new FortranRuntimeError('unterminated format ' + this.s);
       if (this.s[this.i] === close) { this.i++; return out; }
       out.push(this.item());
     }
@@ -70,6 +70,11 @@ class Parser {
     }
     let rep = this.num();
     const c = s[this.i];
+    // a repeat count of 0 is only valid as a scale factor (0P): libgfortran
+    // rejects the format at run time ("Expected P edit descriptor")
+    if (rep === 0 && !/^\s*[pP]/.test(s.slice(this.i))) {
+      throw new FortranRuntimeError('Expected P edit descriptor in format');
+    }
     if (c === '(') {
       this.i++;
       return { kind: 'group', rep: rep ?? 1, items: this.list(')') };
@@ -90,7 +95,7 @@ class Parser {
     let code;
     if (up.startsWith('ES')) { code = 'ES'; this.i += 2; }
     else if (/^[IFEAGLD]/.test(up)) { code = up[0]; this.i++; }
-    else throw new Error('bad format at ' + s.slice(this.i));
+    else throw new FortranRuntimeError('bad format at ' + s.slice(this.i));
     const w = this.num();
     let d = null, e = null;
     if (s[this.i] === '.') { this.i++; d = this.num(); }
@@ -152,8 +157,15 @@ function decompose(x) {
 
 function stars(w) { return '*'.repeat(w); }
 
+// libgfortran's NaN/Infinity output (measured): Infinity if it fits, else Inf
+function nonFinite(x, w) {
+  if (Number.isNaN(x)) return w >= 3 || w === 0 ? 'NaN'.padStart(w) : stars(w);
+  if (x > 0) return w >= 8 || w === 0 ? 'Infinity'.padStart(w) : w >= 3 ? 'Inf'.padStart(w) : stars(w);
+  return w >= 9 || w === 0 ? '-Infinity'.padStart(w) : w >= 4 ? '-Inf'.padStart(w) : stars(w);
+}
+
 export function fmtF(x, w, d) {
-  if (!Number.isFinite(x)) return padL(Number.isNaN(x) ? 'NaN' : (x > 0 ? 'Infinity' : '-Infinity'), w);
+  if (!Number.isFinite(x)) return nonFinite(x, w);
   const n = scaledRound(x, d);
   let s = n.toString();
   if (d > 0) {
@@ -169,7 +181,7 @@ export function fmtF(x, w, d) {
 
 // Ew.d (0.ddddE+xx) and ESw.d (d.dddE+xx); expo digits default 2 (3 if needed)
 export function fmtE(x, w, d, e, scientific) {
-  if (!Number.isFinite(x)) return padL(Number.isNaN(x) ? 'NaN' : 'Infinity', w);
+  if (!Number.isFinite(x)) return nonFinite(x, w);
   const sig = scientific ? d + 1 : d;           // significant digits
   let n, ex;
   if (x === 0) { n = 0n; ex = scientific ? 0 : 0; }
@@ -256,6 +268,14 @@ export function fmt(spec, ...items) {
       if (k >= items.length) break;
       const v = items[k++];
       const { code, w, d, e } = ed;
+      // libgfortran checks item type against the edit descriptor and aborts
+      // the program (the partial record is discarded)
+      if (typeof v === 'string' ? code !== 'A' : code === 'A') {
+        const want = code === 'A' ? 'CHARACTER' : code === 'I' ? 'INTEGER or UNSIGNED' : code === 'L' ? 'LOGICAL' : 'REAL';
+        const err = new FortranRuntimeError(`Expected ${want} for item ${k} in formatted transfer, got ${typeof v === 'string' ? 'CHARACTER' : 'REAL'}`);
+        err.records = recs.slice();        // records completed before the error are kept
+        throw err;
+      }
       if (code === 'I') put(fmtI(v, w, d));
       else if (code === 'F') put(fmtF(v, w, d));
       else if (code === 'E') put(fmtE(v, w, d, e, false));
@@ -281,7 +301,7 @@ export function readFField(field, d) {
   const s = field.replace(/ /g, '');
   if (s === '' ) return 0;
   const m = /^([+-]?)(\d*)(\.(\d*))?(?:([EeDdQq]?)([+-]?\d+))?$/.exec(s);
-  if (!m) throw new Error('bad numeric field "' + field + '"');
+  if (!m) throw new FortranRuntimeError('bad numeric field "' + field + '"');
   const sign = m[1] === '-' ? -1 : 1;
   let mant;
   if (m[3] !== undefined) mant = (m[2] || '0') + '.' + (m[4] || '');
@@ -297,7 +317,7 @@ export function readFField(field, d) {
 export function readIField(field) {
   const s = field.replace(/ /g, '');
   if (s === '') return 0;
-  if (!/^[+-]?\d+$/.test(s)) throw new Error('bad integer field "' + field + '"');
+  if (!/^[+-]?\d+$/.test(s)) throw new FortranRuntimeError('bad integer field "' + field + '"');
   return parseInt(s, 10);
 }
 
@@ -346,7 +366,7 @@ export function readFmt(src, spec, count) {
 export function readList(cursor, n) {
   const out = [];
   while (out.length < n) {
-    if (cursor.i >= cursor.lines.length) throw new Error('EOF in list-directed read');
+    if (cursor.i >= cursor.lines.length) throw new FortranRuntimeError('EOF in list-directed read');
     const line = cursor.lines[cursor.i++].replace(/\r$/, '');
     const toks = line.split(/[\s,]+/).filter((t) => t.length);
     for (const t of toks) {
@@ -366,7 +386,7 @@ function listNum(t) {
   if (Number.isNaN(v)) {
     // non-numeric token: Fortran would raise an error; callers read one value
     // per record from lines like "  0.00  [ 1] Max Gain" so only token 1 counts
-    throw new Error('bad list-directed value "' + t + '"');
+    throw new FortranRuntimeError('bad list-directed value "' + t + '"');
   }
   return v;
 }
@@ -375,12 +395,16 @@ function listNum(t) {
 // Fortran semantics that differ from the obvious JS spelling.
 // NINT: half away from zero.  (Math.floor(x + 0.5) is wrong for
 // 0.49999999999999994, where the addition itself rounds up to 1.)
+// REAL -> default INTEGER as gfortran does it on arm64 (fcvtzs / fcvtas):
+// NaN becomes 0 and out-of-range values saturate (measured, see NOTES.md).
+const I32MAX = 2147483647, I32MIN = -2147483648;
+const sat = (r) => (Number.isNaN(r) ? 0 : r > I32MAX ? I32MAX : r < I32MIN ? I32MIN : r);
 export function nint(x) {
   const a = Math.abs(x), f = Math.floor(a);
   const r = a - f >= 0.5 ? f + 1 : f;   // a - f is exact
-  return x < 0 ? -r : r;
+  return sat(x < 0 ? -r : r);
 }
-export const ftrunc = Math.trunc;                                // INT(), IFIX(), real->int assignment
+export const ftrunc = (x) => sat(Math.trunc(x));                 // INT(), IFIX(), real->int assignment
 // SIGN(a,b): the oracle is built with -fno-sign-zero, under which gfortran's
 // SIGN treats -0.0 as positive (F77 semantics).
 export const sign = (a, b) => (b >= 0 ? Math.abs(a) : -Math.abs(a));
@@ -428,3 +452,24 @@ export class FortranStop extends Error {}
 // The Fortran would loop forever here (no output exists to match): raised
 // instead of hanging, only once non-termination is certain.
 export class FortranHang extends Error {}
+
+// Fortran MAX/MIN (AMAX1, AMIN1, DMAX1, MAX0 ...) as gfortran computes them:
+// NaN arguments are ignored (fmax/fmin), NaN only if every argument is NaN.
+export function fmax(a, b, ...rest) {
+  let r = Number.isNaN(a) ? b : Number.isNaN(b) ? a : (a > b ? a : b === 0 && a === 0 ? (Object.is(a, -0) ? b : a) : b);
+  for (const c of rest) r = Number.isNaN(r) ? c : Number.isNaN(c) ? r : (c > r ? c : r);
+  return r;
+}
+export function fmin(a, b, ...rest) {
+  let r = Number.isNaN(a) ? b : Number.isNaN(b) ? a : (a < b ? a : b === 0 && a === 0 ? (Object.is(a, -0) ? a : b) : b);
+  for (const c of rest) r = Number.isNaN(r) ? c : Number.isNaN(c) ? r : (c < r ? c : r);
+  return r;
+}
+
+// A libgfortran runtime error (e.g. item/descriptor type mismatch): the
+// process ends with exit 2; records already written stay in their files.
+export class FortranRuntimeError extends Error {}
+
+// Arithmetic IF:  IF (x) l1, l2, l3  ->  aif(x) = -1 / 0 / +1.  gfortran sends
+// NaN to the THIRD label (measured), so NaN -> +1.
+export const aif = (x) => (x < 0 ? -1 : x === 0 ? 0 : 1);

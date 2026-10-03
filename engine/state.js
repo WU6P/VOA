@@ -41,19 +41,19 @@ export function newState() {
   }
   {
     const B = (S.ALPHA = {});
-    B.IMON = new Array(13).fill('');
-    B.ITRAN = new Array(3).fill('');
-    B.IRCVR = new Array(3).fill('');
-    B.LBMAP = new Array(3).fill('');
-    B.MODE = new Array(14).fill('');
-    B.MODER = new Array(14).fill('');
-    B.ITLAT = '';
-    B.ITLONG = '';
-    B.IRLAT = '';
-    B.IRLONG = '';
-    B.IRLATU = '';
-    B.IRLONGU = '';
-    B.NYEAR = '';
+    B.IMON = new Array(13).fill('\0\0\0');
+    B.ITRAN = new Array(3).fill('\0\0\0\0\0\0\0\0\0\0');
+    B.IRCVR = new Array(3).fill('\0\0\0\0\0\0\0\0\0\0');
+    B.LBMAP = new Array(3).fill('\0\0\0\0\0\0\0\0\0\0');
+    B.MODE = new Array(14).fill('\0\0');
+    B.MODER = new Array(14).fill('\0\0');
+    B.ITLAT = '\0';
+    B.ITLONG = '\0';
+    B.IRLAT = '\0';
+    B.IRLONG = '\0';
+    B.IRLATU = '\0';
+    B.IRLONGU = '\0';
+    B.NYEAR = '\0\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -89,7 +89,7 @@ export function newState() {
   }
   {
     const B = (S.ANTNAMEC = {});
-    B.ANTNAME = '';
+    B.ANTNAME = '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -114,12 +114,12 @@ export function newState() {
     const B = (S.CANTENNA = {});
     B.NUMANTS = 0;
     B.IATS = new Int32Array(21);
-    B.ANTTYPE = new Array(21).fill('');
-    B.ANTNAME = new Array(21).fill('');
+    B.ANTTYPE = new Array(21).fill('\0\0\0\0\0\0\0\0\0\0');
+    B.ANTNAME = new Array(21).fill('\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0');
     B.XFQS = new Float64Array(21);
     B.XFQE = new Float64Array(21);
     B.DESIGNFREQ = new Float64Array(21);
-    B.ANTFILE = new Array(21).fill('');
+    B.ANTFILE = new Array(21).fill('\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0');
     B.BEAMMAIN = new Float64Array(21);
     B.OFFAZIM = new Float64Array(21);
     B.COND = new Float64Array(21);
@@ -140,7 +140,7 @@ export function newState() {
   }
   {
     const B = (S.CAREACH = {});
-    B.AREACH = '';
+    B.AREACH = '\0';
     Object.seal(B);
   }
   {
@@ -163,7 +163,7 @@ export function newState() {
   }
   {
     const B = (S.CCOEFF = {});
-    B.COEFF = '';
+    B.COEFF = '\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -198,13 +198,13 @@ export function newState() {
   }
   {
     const B = (S.CLISTING = {});
-    B.LISTING = '';
-    B.FORMFEED = '';
+    B.LISTING = '\0';
+    B.FORMFEED = '\0';
     Object.seal(B);
   }
   {
     const B = (S.CMODEL = {});
-    B.MODEL = '';
+    B.MODEL = '\0\0\0\0\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -265,7 +265,7 @@ export function newState() {
   {
     const B = (S.CPROGRESS = {});
     B.IAREA_BATCH = 0;
-    B.ALF_LABEL = '';
+    B.ALF_LABEL = '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -621,8 +621,8 @@ export function newState() {
   }
   {
     const B = (S.NAMEX = {});
-    B.NAMES = new Array(101).fill('');
-    B.INPUT = '';
+    B.NAMES = new Array(101).fill('\0\0\0\0\0\0\0\0\0\0');
+    B.INPUT = '\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -642,7 +642,7 @@ export function newState() {
   }
   {
     const B = (S.OUTFMT = {});
-    B.KLINE = new Array(27).fill('');
+    B.KLINE = new Array(27).fill('\0\0\0\0\0\0');
     Object.seal(B);
   }
   {
@@ -656,15 +656,15 @@ export function newState() {
   }
   {
     const B = (S.OUTLAB = {});
-    B.LABEL = new Array(12).fill('');
-    B.LAYTYP = new Array(6).fill('');
-    B.IEAST = '';
-    B.INORTH = '';
-    B.ISOUTH = '';
-    B.IWEST = '';
-    B.LABLI = '';
-    B.LABLJ = '';
-    B.LABLK = '';
+    B.LABEL = new Array(12).fill('\0\0\0\0\0');
+    B.LAYTYP = new Array(6).fill('\0\0');
+    B.IEAST = '\0';
+    B.INORTH = '\0';
+    B.ISOUTH = '\0';
+    B.IWEST = '\0';
+    B.LABLI = '\0\0\0\0\0';
+    B.LABLJ = '\0\0\0\0\0';
+    B.LABLK = '\0\0\0\0\0';
     Object.seal(B);
   }
   {
@@ -809,7 +809,7 @@ export function newState() {
     B.SPROB = new Float64Array(14);
     B.VHIGH = new Float64Array(14);
     B.RNEFF = new Float64Array(14);
-    B.MDL = new Array(14).fill('');
+    B.MDL = new Array(14).fill('\0');
     Object.seal(B);
   }
   {

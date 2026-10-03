@@ -67,6 +67,13 @@ def main():
             if key[:2] in ignore:
                 continue
             x, y = sr.get(key, 0.0), sg.get(key, 0.0)
+            if x != x or y != y:              # NaN: equal only to NaN (comparisons
+                if x != x and y != y:         # with NaN are all false, so the
+                    bad_now.discard(key)      # tolerance test below would pass it)
+                    continue
+                bad.append((key, x, y, float('inf')))
+                bad_now.add(key)
+                continue
             if x == y:
                 bad_now.discard(key)
                 continue

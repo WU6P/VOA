@@ -10,7 +10,7 @@ rl.on('line', (line) => {
   try {
     const d = antennas ? { ...data, antennas: { ...data.antennas, ...antennas } } : data;
     const r = runArea(voa, name, { data: d, dump: !!dump, inverse: !!inverse });
-    res = { id, decks: r.decks, vg: r.vg.map((v) => [v.name, v.text]), dump: r.dump };
+    res = { id, decks: r.decks, vg: r.vg.map((v) => [v.name, v.text]), dump: r.dump, ub: r.ub };
   } catch (e) {
     res = { id, error: String(e && e.stack || e) };
   }

@@ -38,6 +38,10 @@ BLOCKS = sorted(set(DUMP_BLOCKS) | {
 SHARED = {'TWO': None, 'ONE': ['ESLCOF', 'ESMCOF', 'ESUCOF', 'F2COF', 'FM3COF', 'ERCOF']}
 
 
+def clen(t):
+    return int(t.split('*')[1]) if '*' in t else 1
+
+
 def kind(t):
     if t.startswith('CHARACTER'):
         return 'char'
@@ -77,14 +81,14 @@ def main():
                 else:
                     w('    B.%s_RE = 0; B.%s_IM = 0;' % (nm, nm))
             elif m['shape']:
-                if k == 'char':
-                    w("    B.%s = new Array(%d).fill('');" % (nm, n + 1))
+                if k == 'char':     # static storage: zero bytes until assigned
+                    w("    B.%s = new Array(%d).fill('%s');" % (nm, n + 1, '\\0' * clen(m['type'])))
                 elif k == 'int':
                     w('    B.%s = new Int32Array(%d);' % (nm, n + 1))
                 else:
                     w('    B.%s = new Float64Array(%d);' % (nm, n + 1))
             else:
-                w("    B.%s = %s;" % (nm, "''" if k == 'char' else '0'))
+                w("    B.%s = %s;" % (nm, ("'%s'" % ('\\0' * clen(m['type']))) if k == 'char' else '0'))
         if b == 'TWO':
             o = {m['name']: m['_off'] for m in mem}
             w('    // REDMAP names for the same storage')

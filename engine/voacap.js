@@ -6,7 +6,7 @@
 // `data` = { coeffs, antennas } (data/coeffs.json, data/antennas.json).
 import { newState, DUMP_ORDER } from './state.js';
 import { blockData, mainInit, setvars } from './blkdat.js';
-import { fmt, FortranStop } from './fortran.js';
+import { fmt, FortranStop, FortranRuntimeError, fmax, fmin } from './fortran.js';
 import { unit, listin, decred } from './input.js';
 import { antcalc } from './antenna.js';
 import * as I from './ionos.js';
@@ -38,19 +38,39 @@ export function newSession(opts) {
     runFiles: {},
     units: {},
     dumpLines: opts.dump ? [] : null,
-    dumpPrev: opts.dump ? new Float64Array(DUMP_ORDER.reduce((a, r) => a + Math.max(1, r[2]), 0)) : null,
+    dumpPrev: opts.dump ? new Float64Array(DUMP_ORDER.reduce((a, r) => a + fmax(1, r[2]), 0)) : null,
     stopAfter: opts.stopAfter || null,
     // Fortran SAVE / static storage, per process (zero-initialised like .bss)
     ionX: 0,                                   // IONGAIN2 X
     alosfvA: new Float64Array([0, 0.2, 0.1, 0.1]),   // ALOSFV DATA A/0.2,0.1,0.1/
-    alosfvCF: 0,                               // ALOSFV CF (may be read unset)
     versyG: new Float64Array(77),              // VERSY G(76) (not SAVEd; stack reuse)
     antinitOnce: false,                        // ANTINIT2 ionce
   };
   C.lui = () => C.units[S.FILES.LUI];
-  C.write = (spec, ...items) => { C.units[S.FILES.LUO].lines.push(...fmt(spec, ...items)); };
+  C.write = (spec, ...items) => {
+    const u = C.units[S.FILES.LUO];
+    try {
+      u.lines.push(...fmt(spec, ...items));
+    } catch (e) {
+      if (e.records) u.lines.push(...e.records);
+      throw e;
+    }
+  };
   C.dumpck = (name, m, h, f) => dumpck(C, name, m, h, f);
+  // unit 99 (INFORM debug output -> fort.99); an aborted WRITE leaves no record
+  C.w99 = (spec, ...items) => {
+    const u = C.units[99] || (C.units[99] = unit([]));
+    try {
+      u.lines.push(...fmt(spec, ...items));
+    } catch (e) {
+      if (e.records) u.lines.push(...e.records);
+      throw e;
+    }
+  };
   C.onHour = opts.onHour || null;
+  // reasons this run read memory the Fortran never initialised (undefined
+  // behaviour: the Fortran result is stack/register garbage, not modelled)
+  C.ub = new Set();
   C.poleLat = opts.poleLat ?? 78.5;
   C.poleLon = opts.poleLon ?? -69.0;
   S.CQUIET.IQUIET = 1;
@@ -77,15 +97,27 @@ function runFile(C, deckText) {
   try {
     hfmufs(C);
   } catch (e) {
-    if (!(e instanceof StopRun)) throw e;
+    if (e instanceof FortranRuntimeError) C.crashed = e.message;   // process aborts (exit 2)
+    else if (e instanceof FortranStop) C.stopped = e.message;      // STOP: output so far is kept
+    else if (!(e instanceof StopRun)) throw e;
   }
   return C.units[S.FILES.LU6].lines.join('\n') + '\n';
 }
 
+const fort99 = (C) => (C.units[99] ? C.units[99].lines.join('\n') + '\n' : '');
+
 export function runDeck(deckText, opts) {
   const C = newSession(opts);
-  const out = runFile(C, deckText);
-  return { out, dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
+  let out = null, stopped = null;
+  try {
+    out = runFile(C, deckText);
+    stopped = C.stopped || null;
+  } catch (e) {
+    if (!(e instanceof FortranStop)) throw e;
+    stopped = e.message;                  // STOP inside ANTCALC: voacapx.out never opened
+  }
+  return { out, stopped, crashed: C.crashed || null, fort99: fort99(C), ub: [...C.ub],
+    dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
 }
 
 /**
@@ -108,6 +140,7 @@ export function runArea(voaText, filename, opts) {
     if (stopped) { vg.push({ name, text: null }); return; }
     try {
       vg.push({ name, text: runFile(C, deck) });
+      if (C.crashed || C.stopped) stopped = C.crashed || C.stopped;
     } catch (e) {
       if (!(e instanceof FortranStop)) throw e;
       // STOP inside ANTCALC: this .vgN is never opened, later files never run
@@ -115,7 +148,7 @@ export function runArea(voaText, filename, opts) {
       vg.push({ name, text: null });
     }
   });
-  return { decks, vg, stopped, dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
+  return { decks, vg, stopped, crashed: C.crashed || null, fort99: fort99(C), ub: [...C.ub], dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
 }
 
 // ------------------------------------------------------------------ dump

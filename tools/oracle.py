@@ -5,10 +5,12 @@ variants: r4 (original float32), r8 (float64), dbg (float64 + state dump)."""
 import os, shutil, subprocess, sys, tempfile
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 REF = os.path.join(ROOT, 'ref')
-HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8', 'dbgv': 'home_r8', 'r8v': 'home_r8', 'dbgv2': 'home_r8'}
+HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8', 'dbgv': 'home_r8', 'r8v': 'home_r8', 'dbgv2': 'home_r8', 'cov': 'home_r8'}
 
 
-def run(variant, deck_text, dump=None):
+def run(variant, deck_text, dump=None, full=False):
+    """Returns voacapx.out text; with full=True a dict {out, fort99, rc}
+    (out None if the program stopped before opening it)."""
     exe = os.path.join(REF, 'out_' + variant, 'voacapl')
     home = os.path.join(REF, HOMES[variant], 'itshfbc')
     d = tempfile.mkdtemp(prefix='voa_')
@@ -18,12 +20,18 @@ def run(variant, deck_text, dump=None):
         env.pop('VOA_DUMP', None)
         if dump:
             env['VOA_DUMP'] = os.path.abspath(dump)
+        # cwd = the run dir: unit 99 (INFORM debug output) opens fort.99 in the cwd
         p = subprocess.run([exe, '-s', '--run-dir=' + d, home, 'voacapx.dat', 'voacapx.out'],
-                           env=env, capture_output=True, text=True, timeout=600)
+                           env=env, capture_output=True, text=True, timeout=600, cwd=d)
         outp = os.path.join(d, 'voacapx.out')
-        if not os.path.exists(outp):
+        out = open(outp, encoding='latin-1').read() if os.path.exists(outp) else None
+        if full:
+            f99 = os.path.join(d, 'fort.99')
+            return {'out': out, 'rc': p.returncode,
+                    'fort99': open(f99, encoding='latin-1').read() if os.path.exists(f99) else ''}
+        if out is None:
             raise RuntimeError('oracle produced no output: %s %s' % (p.stdout, p.stderr))
-        return open(outp, encoding='latin-1').read()
+        return out
     finally:
         shutil.rmtree(d, ignore_errors=True)
 
@@ -41,7 +49,7 @@ def run_area(variant, voa_text, name='fz.voa', dump=None, inverse=False):
         if dump:
             env['VOA_DUMP'] = os.path.abspath(dump)
         p = subprocess.run([exe, '-s', '--run-dir=' + d, home, 'inv' if inverse else 'area', 'calc', name],
-                           env=env, capture_output=True, text=True, timeout=1800)
+                           env=env, capture_output=True, text=True, timeout=1800, cwd=d)
         decks, vg = [], []
         for k in range(1, 26):
             da = os.path.join(d, 'voaareax.da%d' % k)

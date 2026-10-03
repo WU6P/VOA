@@ -1,6 +1,6 @@
 // Layer MUFs and electron density profile.
 // Ports of voacapw/{curmuf (CURMUF_orig), lecden, gethp, bendy, pen, f2dis, xlin}.for
-import { ftrunc, ipow } from './fortran.js';
+import { ftrunc, ipow, fmax, fmin, aif } from './fortran.js';
 
 // ------------------------------------------------------------------ LECDEN
 // Electron density profile for sample area K -> HTR(1:50,1), FNSQ(1:50,1)
@@ -21,7 +21,7 @@ export function lecden(C, K) {
   const FUP = XUP * XUP * FC2;
   const FLOW = XLOW * XLOW * FCE;
   let ASP = 0.;
-  if (HUP - HLOW > 0) ASP = (FUP - FLOW) / (HUP - HLOW);
+  if (aif(HUP - HLOW) > 0) ASP = (FUP - FLOW) / (HUP - HLOW);
   let FC1, HB1, HT1, LIN, S1;
   if (FI[2 + o] > 0) {
     FC1 = FI[2 + o] * FI[2 + o];
@@ -32,7 +32,7 @@ export function lecden(C, K) {
     if (!to205) {
       // label 190: force F1 at critical frequency
       let YS = HTW - HB1;
-      YS = Math.max(1., YS);
+      YS = fmax(1., YS);
       S1 = FC1 / YS;
       HI[2 + o] = HTW;
       YI[2 + o] = YS;
@@ -44,7 +44,7 @@ export function lecden(C, K) {
         M.FSECV[K] = Math.sqrt(FLOW);
         const RT = FI[1 + o] / FI[2 + o];
         let DENOM = 1. - RT * RT;
-        DENOM = Math.max(.17, DENOM);
+        DENOM = fmax(.17, DENOM);
         const YB = (HI[2 + o] - HI[1 + o]) / DENOM;
         if (YS - YB >= 0) {
           YS = YB;
@@ -57,7 +57,7 @@ export function lecden(C, K) {
     }
     if (to205) {
       LIN = 0;
-      YI[2 + o] = Math.min(YI[2 + o], (HI[2 + o] - HI[1 + o] + 1.));
+      YI[2 + o] = fmin(YI[2 + o], (HI[2 + o] - HI[1 + o] + 1.));
       M.FSECV[K] = -1.;
     }
   }
@@ -71,8 +71,8 @@ export function lecden(C, K) {
   HTR[1] = HD;
   HTR[5] = HEX;
   let HDIF = (HTR[5] - HTR[1]) * .25;
-  HDIF = Math.max(0., HDIF);
-  HTR[4] = HTR[5] - Math.min(1.0, HDIF);
+  HDIF = fmax(0., HDIF);
+  HTR[4] = HTR[5] - fmin(1.0, HDIF);
   HTR[2] = HTR[1] + HDIF;
   HTR[3] = (HTR[2] + HTR[4]) * 0.5;
   HTR[11] = HI[1 + o];
@@ -95,7 +95,7 @@ export function lecden(C, K) {
     for (let IH = 19; IH <= 49; IH++) HTR[IH] = HTR[IH - 1] + HDIF;
   } else {
     HTR[18] = HI[2 + o] - YI[2 + o];
-    HTR[18] = Math.max(HTR[18], HTR[17] + 1.);
+    HTR[18] = fmax(HTR[18], HTR[17] + 1.);
     HTR[28] = HI[2 + o];
     HDIF = (HTR[28] - HTR[18]) / 10.;
     for (let IH = 19; IH <= 27; IH++) HTR[IH] = HTR[IH - 1] + HDIF;
@@ -103,11 +103,11 @@ export function lecden(C, K) {
     for (let IH = 29; IH <= 49; IH++) HTR[IH] = HTR[IH - 1] + HDIF;
   }
   // label 155
-  HB1 = Math.max(HI[1 + o], (HI[2 + o] - YI[2 + o]));
+  HB1 = fmax(HI[1 + o], (HI[2 + o] - YI[2 + o]));
   for (let IH = 1; IH <= 50; IH++) {
     let FND = 0., FNE = 0., FN1 = 0., FN2 = 0., FNVAL = 0.;
     const H = HTR[IH];
-    if (H - HLOW > 0 && H - HUP < 0) FNVAL = FUP + ASP * (H - HUP);
+    if (aif(H - HLOW) > 0 && aif(H - HUP) < 0) FNVAL = FUP + ASP * (H - HUP);
     // label 245
     let lab;
     if (H - HEX < 0) lab = 275;
@@ -131,33 +131,37 @@ export function lecden(C, K) {
       const Z = (H - HI[3 + o]) / YI[3 + o];
       FN2 = FC2 * (1.0 - Z * Z);
     }
-    FNSQ[IH] = Math.max(FND, FNE, FNVAL, FN1, FN2);
+    FNSQ[IH] = fmax(FND, FNE, FNVAL, FN1, FN2);
   }
 }
 
 // ------------------------------------------------------------------ GETHP
 // Virtual (HPX) and true (HTX) height of reflection at frequency FXX
 export function gethp(C, FXX) {
+  // literal label translation: every arithmetic IF goes through aif() so
+  // NaN takes the Fortran (third-label) branch
   const S = C.S, DT = S.DATR, HTR = S.RON.HTR, FNSQ = S.RON.FNSQ;
   const FR = FXX * FXX;
-  if (FR - FNSQ[1] <= 0) return [HTR[1], HTR[1]];   // [HPX, HTX]
+  if (aif(FR - FNSQ[1]) <= 0) return [HTR[1], HTR[1]];   // 435: [HPX, HTX]
   let HT;
   found: {
     for (let IH = 1; IH <= 49; IH++) {
       const a = FNSQ[IH], b = FNSQ[IH + 1];
-      let interp = false;
-      if (a - b < 0) {                                  // 465
-        if (a - FR <= 0) { if (FR - b < 0) interp = true; } // 470
-        else interp = true;                             // 475
-      } else if (a - b === 0) {                         // 455
-        if (FR - a === 0) { HT = HTR[IH]; break found; }
-      } else {                                          // 480
-        if (a - FR >= 0 && FR - b > 0) interp = true;   // 485
+      let lab;
+      const s0 = aif(a - b);
+      if (s0 < 0) lab = 465; else if (s0 === 0) lab = 455; else lab = 480;
+      if (lab === 455) {
+        const t = aif(FR - a);
+        if (t === 0) { HT = HTR[IH]; break found; }        // 460
+        continue;                                          // 490
       }
-      if (interp) {
-        HT = HTR[IH] + (FR - a) * (HTR[IH + 1] - HTR[IH]) / (b - a);
-        break found;
-      }
+      if (lab === 465) lab = aif(a - FR) <= 0 ? 470 : 475;
+      if (lab === 470) { if (aif(FR - b) < 0) lab = 475; else continue; }
+      if (lab === 480) { if (aif(a - FR) < 0) continue; lab = 485; }
+      if (lab === 485) { if (aif(FR - b) <= 0) continue; lab = 475; }
+      // 475
+      HT = HTR[IH] + (FR - a) * (HTR[IH + 1] - HTR[IH]) / (b - a);
+      break found;
     }
     HT = HTR[50];
   }
@@ -165,18 +169,23 @@ export function gethp(C, FXX) {
   HT = HT - HTR[1];
   const HRMZ = HT * DT.TWDIV * DT.XNPL;
   const NPL = DT.NPL;
-  const interpY = (ZI) => {
-    if (ZI - HTR[1] <= 0) return FNSQ[1];
+  const interpY = (ZI) => {                                // labels 535-615
+    if (aif(ZI - HTR[1]) <= 0) return FNSQ[1];
     for (let IH = 1; IH <= 49; IH++) {
       const a = HTR[IH], b = HTR[IH + 1];
-      let interp = false;
-      if (a - b < 0) {
-        if (a - ZI <= 0) { if (ZI - b < 0) interp = true; }
-        else interp = true;
-      } else if (a - b === 0) {
-        if (ZI - a === 0) return FNSQ[IH];
-      } else if (a - ZI >= 0 && ZI - b > 0) interp = true;
-      if (interp) return FNSQ[IH] + (ZI - a) * (FNSQ[IH + 1] - FNSQ[IH]) / (b - a);
+      let lab;
+      const s0 = aif(a - b);
+      if (s0 < 0) lab = 585; else if (s0 === 0) lab = 565; else lab = 605;
+      if (lab === 565) {
+        if (aif(ZI - a) === 0) return FNSQ[IH];            // 575
+        continue;
+      }
+      if (lab === 585) lab = aif(a - ZI) <= 0 ? 595 : 600;
+      if (lab === 595) { if (aif(ZI - b) < 0) lab = 600; else continue; }
+      if (lab === 605) { if (aif(a - ZI) < 0) continue; lab = 610; }
+      if (lab === 610) { if (aif(ZI - b) <= 0) continue; lab = 600; }
+      // 600
+      return FNSQ[IH] + (ZI - a) * (FNSQ[IH + 1] - FNSQ[IH]) / (b - a);
     }
     return FNSQ[50];
   };
@@ -184,13 +193,13 @@ export function gethp(C, FXX) {
     let ZG = 1.0 - DT.XT[IG];
     let ZI = HT * (1. - DT.TWDIV * (ipow(ZG, NPL))) + HTR[1];
     let YSQ = interpY(ZI) / FR;
-    YSQ = Math.min(YSQ, 0.9999);
+    YSQ = fmin(YSQ, 0.9999);
     let YMUP = 1. / Math.sqrt(1. - YSQ);
     YMUP = YMUP * (ipow(ZG, NPL - 1));
     ZG = 1. + DT.XT[IG];
     ZI = HT * (1. - DT.TWDIV * (ipow(ZG, NPL))) + HTR[1];
     YSQ = interpY(ZI) / FR;
-    YSQ = Math.min(YSQ, 0.9999);
+    YSQ = fmin(YSQ, 0.9999);
     let ZMUP = 1. / Math.sqrt(1. - YSQ);
     ZMUP = ZMUP * (ipow(ZG, NPL - 1));
     HP = HP + DT.WT[IG] * (YMUP + ZMUP);
@@ -202,13 +211,13 @@ export function gethp(C, FXX) {
 export function bendy(C, I, K, F) {
   const R = C.S.RON, j = I + 3 * (K - 1);
   let X = F / R.FI[j];
-  X = Math.min(X, 0.999);
+  X = fmin(X, 0.999);
   return 0.5 * X * R.YI[j] * Math.log((1. + X) / (1. - X));
 }
 export function pen(C, I, K, F) {
   const R = C.S.RON, j = I + 3 * (K - 1);
   let X = F / R.FI[j];
-  X = Math.max(X, 1.001);
+  X = fmax(X, 1.001);
   return R.YI[j] * Math.log((1. + X) / (X - 1.)) * X;
 }
 
@@ -218,7 +227,7 @@ export function f2dis(C, FMUF, SSN, CLAT, FREQ, ABB) {
   let SIG;
   if (F2D[1] <= 0) {
     SIG = 0.15 * FMUF / 1.28155;
-    return Math.max(SIG, 0.001);
+    return fmax(SIG, 0.001);
   }
   const CL = CLAT * 57.29577;
   let ICC = ftrunc(ABB / 4.0 + 1.55);
@@ -240,23 +249,23 @@ export function f2dis(C, FMUF, SSN, CLAT, FREQ, ABB) {
 // ------------------------------------------------------------------ XLIN
 // Linear interpolation in table XN/YN (1-based arrays, column K of NTAB)
 export function xlin(X, XN, YN, NTAB, K) {
+  // literal label translation (arithmetic IFs via aif: NaN -> third label)
   const ISMIN = NTAB * (K - 1);
   const ISMAX = NTAB * K;
   let IS = ISMIN + 1;
-  if (XN[IS] - X > 0) return YN[IS];
+  if (aif(XN[IS] - X) > 0) return YN[IS];                // 2
   const NMIN1 = NTAB - 1;
   for (let J = 1; J <= NMIN1; J++) {
     IS = ISMIN + J;
     const a = XN[IS], b = XN[IS + 1];
+    const s0 = aif(a - b);
     let interp = false;
-    if (a - b < 0) {                     // 8
-      if (a - X <= 0) { if (X - b < 0) interp = true; }   // 9
-      else interp = true;                // 10
-    } else if (a - b === 0) {            // 5
-      if (X - a === 0) return YN[IS];
-    } else {                             // 11
-      if (a - X >= 0 && X - b > 0) interp = true;         // 12
-    }
+    if (s0 < 0) {                                          // 8
+      if (aif(a - X) <= 0) { if (aif(X - b) < 0) interp = true; }   // 9
+      else interp = true;                                  // 10
+    } else if (s0 === 0) {                                 // 5
+      if (aif(X - a) === 0) return YN[IS];
+    } else if (aif(a - X) >= 0 && aif(X - b) > 0) interp = true;   // 11, 12
     if (interp) {
       const A = YN[IS], B = X - a, Cc = YN[IS + 1] - YN[IS], D = b - a;
       return A + B * Cc / D;
@@ -309,7 +318,7 @@ export function curmuf(C) {
   let HPE, HTE;
   if (S.MFAC.IEDP < 0) [HPE, HTE] = gethp(C, FXE);
   else { HTE = 104.25; HPE = 125.30; }
-  let DELE = Math.max(0.0, D.AMIND);
+  let DELE = fmax(0.0, D.AMIND);
   let DEL = DELE * D2R;
   let PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + HPE));
   let NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
@@ -326,7 +335,7 @@ export function curmuf(C) {
   let SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
   M.EMUF[IT] = FXE * SECP;
   DELE = DEL * R2D;
-  M.SIGL[1] = Math.max(0.01, 0.1 * M.EMUF[IT]);
+  M.SIGL[1] = fmax(0.01, 0.1 * M.EMUF[IT]);
   M.SIGU[1] = M.SIGL[1];
   M.DELMUF[1] = DELE; M.HPMUF[1] = HPE; M.HTMUF[1] = HTE; M.FVMUF[1] = FXE; M.AFMUF[1] = 0.0;
   M.NHOPMF[1] = XHOPS;
@@ -342,7 +351,7 @@ export function curmuf(C) {
       HP2 = HI[x(3, KS)] - YI[x(3, KS)] + bendy(C, 3, KS, FX2) + (pen(C, 1, KS, FX2) - 2. * YI[x(1, KS)]);
     } else [HP2, HT2] = gethp(C, FX2);
   }
-  let DEL2 = Math.max(0.0, D.AMIND);
+  let DEL2 = fmax(0.0, D.AMIND);
   DEL = DEL2 * D2R;
   PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + HP2));
   NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
@@ -375,6 +384,7 @@ export function curmuf(C) {
     SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
     FOB2 = FX2 * SECP;
     NTRY = NTRY + 1;
+    if ((S.INFORM.INFO & 8) > 0) C.w99('(A,I2,3(A,F8.2))', ' "CURMUF"  F2-LAYER  NTRY=', NTRY, '  HP=', HP2, '  MARTYN CORR=', SPH, '  FOB=', FOB2);
     if (Math.abs(FOB2 - FOB1) - FQDEL <= 0) break;
     if (NFQ - NTRY < 0) break;
   }
@@ -382,10 +392,10 @@ export function curmuf(C) {
   DEL2 = DEL * R2D;
   let FREQ = .9 * M.F2MUF[IT];
   let SIG = f2dis(C, M.F2MUF[IT], D.SSN, R.CLAT[KS], FREQ, S.GEOG.CLCK[KS]);
-  M.SIGL[3] = Math.max(0.01, SIG);
+  M.SIGL[3] = fmax(0.01, SIG);
   FREQ = 1.1 * M.F2MUF[IT];
   SIG = f2dis(C, M.F2MUF[IT], D.SSN, R.CLAT[KS], FREQ, S.GEOG.CLCK[KS]);
-  M.SIGU[3] = Math.max(0.01, SIG);
+  M.SIGU[3] = fmax(0.01, SIG);
   M.DELMUF[3] = DEL2; M.HPMUF[3] = HPX2; M.HTMUF[3] = HT2; M.FVMUF[3] = FX2; M.AFMUF[3] = 0.0;
   M.NHOPMF[3] = XHOPS;
   M.YFOT[3] = M.F2MUF[IT] - 1.28 * M.SIGL[3];
@@ -400,7 +410,7 @@ export function curmuf(C) {
   } else {
     // F1 layer MUF
     const [HP1, HT1] = gethp(C, FX1);
-    let DEL1 = Math.max(0.0, D.AMIND);
+    let DEL1 = fmax(0.0, D.AMIND);
     DEL = DEL1 * D2R;
     PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + HP1));
     NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
@@ -434,12 +444,13 @@ export function curmuf(C) {
       SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
       FOB2 = FX1 * SECP;
       NTRY = NTRY + 1;
+      if ((S.INFORM.INFO & 8) > 0) C.w99('(A,I2,3(A,F8.2))', ' "CURMUF"  F1-LAYER  NTRY=', NTRY, '  HP=', HP1, '  MARTYN CORR=', SPH, '  FOB=', FOB2);
       if (Math.abs(FOB2 - FOB1) - FQDEL <= 0) break;
       if (NFQ - NTRY < 0) break;
     }
     M.F1MUF[IT] = FOB2;
     DEL1 = DEL * R2D;
-    M.SIGL[2] = Math.max(0.01, 0.1 * M.F1MUF[IT]);
+    M.SIGL[2] = fmax(0.01, 0.1 * M.F1MUF[IT]);
     M.SIGU[2] = M.SIGL[2];
     M.DELMUF[2] = DEL1; M.HPMUF[2] = HPY2; M.HTMUF[2] = HT1; M.FVMUF[2] = FX1; M.AFMUF[2] = 0.0;
     M.NHOPMF[2] = XHOPS;
@@ -448,7 +459,7 @@ export function curmuf(C) {
     M.YHPF[2] = M.F1MUF[IT] + 1.28 * M.SIGU[2];
   }
   // label 240: sporadic E MUF
-  const DELS = Math.max(0.0, D.AMIND);
+  const DELS = fmax(0.0, D.AMIND);
   M.ESMUF[IT] = 1000.;
   let KSX = 0, TDELX = 0, SECPX = 0, HOP = 0;
   for (let k = 1; k <= R.KM; k++) {
@@ -490,7 +501,7 @@ export function curmuf(C) {
     if (XES + ZDIF < 0) M.SIGL[4] = SIGB;
     else if (XES - ZDIF < 0) M.SIGL[4] = SIGB + ((XES + ZDIF) / (2. * ZDIF)) * (M.SIGU[4] - SIGB);
     else M.SIGL[4] = M.SIGU[4];
-    M.SIGL[4] = Math.min(M.SIGL[4], SIGZ);
+    M.SIGL[4] = fmin(M.SIGL[4], SIGZ);
     E.FS[x(1, KSX)] = E.FS[x(2, KSX)] - 1.28 * M.SIGL[4];
     M.SIGL[4] = M.SIGL[4] * SECPX;
     M.SIGU[4] = M.SIGU[4] * SECPX;
@@ -498,10 +509,10 @@ export function curmuf(C) {
     M.YHPF[4] = M.ESMUF[IT] + 1.28 * M.SIGU[4];
   }
   // circuit MUF (no Es)
-  M.FOT[IT] = Math.max(M.YFOT[1], M.YFOT[2], M.YFOT[3]);
-  M.ALLMUF[IT] = Math.max(M.EMUF[IT], M.F1MUF[IT], M.F2MUF[IT]);
-  M.HPF[IT] = Math.max(M.YHPF[1], M.YHPF[2], M.YHPF[3]);
-  if (M.EMUF[IT] - M.ALLMUF[IT] >= 0) { M.ANGMUF[IT] = M.DELMUF[1]; M.MODMUF = 1; }
-  else if (M.F1MUF[IT] - M.ALLMUF[IT] >= 0) { M.ANGMUF[IT] = M.DELMUF[2]; M.MODMUF = 2; }
+  M.FOT[IT] = fmax(M.YFOT[1], M.YFOT[2], M.YFOT[3]);
+  M.ALLMUF[IT] = fmax(M.EMUF[IT], M.F1MUF[IT], M.F2MUF[IT]);
+  M.HPF[IT] = fmax(M.YHPF[1], M.YHPF[2], M.YHPF[3]);
+  if (aif(M.EMUF[IT] - M.ALLMUF[IT]) >= 0) { M.ANGMUF[IT] = M.DELMUF[1]; M.MODMUF = 1; }
+  else if (aif(M.F1MUF[IT] - M.ALLMUF[IT]) >= 0) { M.ANGMUF[IT] = M.DELMUF[2]; M.MODMUF = 2; }
   else { M.ANGMUF[IT] = M.DELMUF[3]; M.MODMUF = 3; }
 }

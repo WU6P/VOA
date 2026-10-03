@@ -5,7 +5,7 @@
 //
 // REAL DO loops (DO 4030 U=0,90) are reproduced with a precomputed trip
 // count and repeated addition, as Fortran defines them.
-import { nint, ftrunc, sign, powc } from './fortran.js';
+import { nint, ftrunc, sign, powc, fmax, fmin } from './fortran.js';
 
 // 0-based Fortran arrays live 1-based in state: A(i), lower bound 0 -> A[i+1]
 const z1 = (i) => i + 1;
@@ -13,7 +13,7 @@ const ww = (i, j) => i + 91 * j + 1;              // WW*(0:90,0:30)
 
 // real DO loop: for (v = a; trip-- > 0; v += step)
 function* rdo(a, b, step) {
-  let trip = Math.max(ftrunc((b - a + step) / step), 0);
+  let trip = fmax(ftrunc((b - a + step) / step), 0);
   let v = a;
   while (trip-- > 0) { yield v; v = v + step; }
 }

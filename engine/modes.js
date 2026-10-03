@@ -2,7 +2,7 @@
 // Ports of voacapw/{selmod, genion, fobby, alosfv, setlng, sigdis
 // (SIGDIS_orig), findf, penang, fdist, inmuf, regmod, esmod, esreg,
 // allmodes}.for
-import { ftrunc, ipow } from './fortran.js';
+import { fmt, ftrunc, ipow, fmax, fmin, FortranStop, aif } from './fortran.js';
 import { gethp, bendy, pen, xlin } from './muf.js';
 import { gain, pwrdb, prbmuf, syssy } from './noise.js';
 
@@ -100,7 +100,7 @@ export function fobby(C, K) {
       const FV = R.FVERT[x30(IH, K)];
       const SPHE = RCOSD / (K0.RZ + R.HTRUE[x30(IH, K)]);
       let SQCOS = 1. - SPHE * SPHE;
-      SQCOS = Math.max(.000001, SQCOS);
+      SQCOS = fmax(.000001, SQCOS);
       const CPHE = Math.sqrt(SQCOS);
       const FREQ = FV / CPHE;
       Y.IFOB[xfob(IA, IH, K)] = 1000. * FREQ;      // INTEGER assignment truncates
@@ -115,11 +115,14 @@ export function alosfv(C, K) {
   const HM = [0, 0, 0];
   HM[1] = M.HPMUF[1] - M.HTMUF[1];
   let HZ = R.HI[x3(1, K)] - YI[x3(1, K)];
-  let CF = C.alosfvCF;
+  // CF is unset when no E-layer height qualifies.  gfortran keeps CF in the
+  // callee-saved register d9, and no routine between main and here uses d9,
+  // so the stale value read by A(2) = CF is the process-startup d9 (0).
+  let CF = 0;
   for (let IH = 1; IH <= 10; IH++) {
     if (HT[x30(IH, K)] - M.HTMUF[1] <= 0) { AF[x30(IH, K)] = 0.0; continue; }
     let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(1, K)];
-    ZEXP = Math.max(ZEXP, -10.);
+    ZEXP = fmax(ZEXP, -10.);
     CF = A[1] * Math.exp(ZEXP);
     AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[1]);
   }
@@ -129,9 +132,9 @@ export function alosfv(C, K) {
     HM[2] = HPR[x30(13, K)] - HT[x30(13, K)];
     for (let IH = 11; IH <= 12; IH++) {
       let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(3, K)];
-      ZEXP = Math.max(ZEXP, -10.);
+      ZEXP = fmax(ZEXP, -10.);
       CF = A[2] * Math.exp(ZEXP);
-      CF = Math.max(CF, 0.05);
+      CF = fmax(CF, 0.05);
       AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[2]);
     }
     AF[x30(13, K)] = 0.0;
@@ -140,9 +143,9 @@ export function alosfv(C, K) {
     for (let IH = 14; IH <= 30; IH++) {
       if (HT[x30(IH, K)] - M.HTMUF[3] <= 0) { AF[x30(IH, K)] = 0.0; continue; }
       let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(3, K)];
-      ZEXP = Math.max(ZEXP, -10.);
+      ZEXP = fmax(ZEXP, -10.);
       CF = A[3] * Math.exp(ZEXP);
-      CF = Math.max(CF, 0.5);
+      CF = fmax(CF, 0.5);
       AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[2]);
     }
   } else {
@@ -151,9 +154,9 @@ export function alosfv(C, K) {
     HM[2] = HPR[x30(13, K)] - HT[x30(13, K)];
     for (let IH = 11; IH <= 12; IH++) {
       let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(2, K)];
-      ZEXP = Math.max(ZEXP, -10.);
+      ZEXP = fmax(ZEXP, -10.);
       CF = A[2] * Math.exp(ZEXP);
-      CF = Math.max(CF, 0.05);
+      CF = fmax(CF, 0.05);
       AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[2]);
     }
     AF[x30(13, K)] = 0.0;
@@ -164,9 +167,9 @@ export function alosfv(C, K) {
     for (let IH = 14; IH <= 20; IH++) {
       if (HT[x30(IH, K)] - HTM <= 0) { AF[x30(IH, K)] = 0.0; continue; }
       let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(2, K)];
-      ZEXP = Math.max(ZEXP, -10.);
+      ZEXP = fmax(ZEXP, -10.);
       CF = A[3] * Math.exp(ZEXP);
-      CF = Math.max(CF, 0.05);
+      CF = fmax(CF, 0.05);
       AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[2]);
     }
     A[3] = CF;
@@ -174,9 +177,9 @@ export function alosfv(C, K) {
     HM[2] = HPR[x30(23, K)] - HT[x30(23, K)];
     for (let IH = 21; IH <= 22; IH++) {
       let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(3, K)];
-      ZEXP = Math.max(ZEXP, -10.);
+      ZEXP = fmax(ZEXP, -10.);
       CF = A[3] * Math.exp(ZEXP);
-      CF = Math.max(0.05, CF);
+      CF = fmax(0.05, CF);
       AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[2]);
     }
     AF[x30(23, K)] = 0.0;
@@ -187,14 +190,13 @@ export function alosfv(C, K) {
     for (let IH = 24; IH <= 30; IH++) {
       if (HT[x30(IH, K)] - HTM <= 0) { AF[x30(IH, K)] = 0.0; continue; }
       let ZEXP = -2. * (HT[x30(IH, K)] - HZ) / YI[x3(3, K)];
-      ZEXP = Math.max(ZEXP, -10.);
+      ZEXP = fmax(ZEXP, -10.);
       CF = A[3] * Math.exp(ZEXP);
-      CF = Math.max(CF, .05);
+      CF = fmax(CF, .05);
       AF[x30(IH, K)] = CF * (HPR[x30(IH, K)] - HT[x30(IH, K)] - HM[2]);
     }
   }
-  for (let IH = 1; IH <= 30; IH++) AF[x30(IH, K)] = Math.max(0., AF[x30(IH, K)]);
-  C.alosfvCF = CF;
+  for (let IH = 1; IH <= 30; IH++) AF[x30(IH, K)] = fmax(0., AF[x30(IH, K)]);
 }
 
 // ------------------------------------------------------------------ SETLNG
@@ -243,7 +245,7 @@ export function sigdis(C) {
   const v8 = C.versn[7];
   for (let K = 1; K <= KFXX; K++) {
     G.ABIY[K] = -0.04 + Math.exp(-2.937 + 0.8445 * R.FI[x3(1, K)]);
-    if (!(v8 === 'I' || v8 === 'a')) G.ABIY[K] = Math.max(0.1, G.ABIY[K]);
+    if (!(v8 === 'I' || v8 === 'a')) G.ABIY[K] = fmax(0.1, G.ABIY[K]);
     let IDP = 2;
     if (S.DON.GCDKM > 2500.) IDP = 5;
     const [ADJ, SU, SL, FMP, SUP, SLP] = syssy(C, R.GLAT[K], G.CLCK[K], IDP);
@@ -288,37 +290,40 @@ export function sigdis(C) {
   let ESLSM = 0.0, PES;
   if (M.YMUF[4] > 0.) {
     PES = prbmuf(C, FTAB, M.YMUF[4], M.YMUF[4], 4);
-    PES = Math.max(0.1, PES);
-    PES = Math.min(0.9, PES);
+    PES = fmax(0.1, PES);
+    PES = fmin(0.9, PES);
     ESLSM = -10. * Math.log10(1. - PES);
   }
   let PF2 = prbmuf(C, FTAB, M.YMUF[3], M.YMUF[3], 3);
-  PF2 = Math.max(0.1, PF2);
+  PF2 = fmax(0.1, PF2);
   const F2LSM = -10. * Math.log10(PF2);
+  if ((S.INFORM.INFO & 2) > 0) {
+    C.w99('(A,A,3F6.2)', ' "SIGDIS" OTM(F2 NO SEC) LOSS E', 'XCL FROM TAB 6 FTAB,YMUF,LOS=', FTAB, M.YMUF[3], F2LSM);
+  }
   SD.ASM = T.ADJ - ESLSM - F2LSM;
-  SD.ASM = Math.max(SD.ASM, 0.0);
+  SD.ASM = fmax(SD.ASM, 0.0);
   PES = 0.0;
   if (M.YFOT[4] > 0.) {
     PES = prbmuf(C, FTAB, M.YFOT[4], M.YFOT[4], 4);
-    PES = Math.max(0.1, PES);
-    PES = Math.min(0.9, PES);
+    PES = fmax(0.1, PES);
+    PES = fmin(0.9, PES);
   }
   PF2 = prbmuf(C, FTAB, M.YHPF[3], M.YHPF[3], 3);
-  PF2 = Math.max(0.1, PF2);
+  PF2 = fmax(0.1, PF2);
   SD.DSU = 1.28 * T.SL - (+10. * Math.log10(1. - PES) + ESLSM)
     - (+10. * Math.log10(PF2) + F2LSM);
-  SD.DSU = Math.max(SD.DSU, 0.5);
+  SD.DSU = fmax(SD.DSU, 0.5);
   PES = 0.0;
   if (M.YHPF[4] > 0.) {
     PES = prbmuf(C, FTAB, M.YHPF[4], M.YHPF[4], 4);
-    PES = Math.max(0.1, PES);
-    PES = Math.min(0.9, PES);
+    PES = fmax(0.1, PES);
+    PES = fmin(0.9, PES);
   }
   PF2 = prbmuf(C, FTAB, M.YFOT[3], M.YFOT[3], 3);
-  PF2 = Math.max(0.1, PF2);
+  PF2 = fmax(0.1, PF2);
   SD.DSL = 1.28 * T.SU - (-10. * Math.log10(1. - PES) - ESLSM)
     - (-10. * Math.log10(PF2) - F2LSM);
-  SD.DSL = Math.max(1., SD.DSL);
+  SD.DSL = fmax(1., SD.DSL);
 }
 
 // ------------------------------------------------------------------ PENANG
@@ -330,7 +335,7 @@ export function penang(C, K) {
   let FV = R.FVERT[x30(10, K)];
   let FRAT = FV / FREQ;
   FRAT = FRAT * FRAT;
-  if (FRAT - 0.9999 >= 0) {
+  if (aif(FRAT - 0.9999) >= 0) {
     DP[x3(1, K)] = 89.9; DP[x3(2, K)] = 90.0; DP[x3(3, K)] = 90.0;
     return;
   }
@@ -346,7 +351,7 @@ export function penang(C, K) {
     FV = R.FVERT[x30(20, K)];
     FRAT = FV / FREQ;
     FRAT = FRAT * FRAT;
-    if (FRAT - 0.9999 >= 0) {
+    if (aif(FRAT - 0.9999) >= 0) {
       DP[x3(2, K)] = 89.9;
       DP[x3(3, K)] = 90.;
       return;
@@ -389,6 +394,13 @@ export function findf(C, K) {
   }
   const FC2 = R.FI[x3(3, K)] * R.FI[x3(3, K)];
   penang(C, K);
+  const INFO = S.INFORM.INFO;
+  const trace = (INFO & 32) > 0 || (INFO & 8) > 0;
+  if (trace) {
+    C.w99('(A1,/,/,18X,8H  FREQ  ,F7.3,8H   NANG ,I4,8H  AMIND ,F6.2,/,31X,12HCONTROL AREA,I4,/,16X,20HPENETRATION ANGLES  ,3F8.3)',
+      '\f', FREQ, Y.NANG, D.AMIND, K, X.DELPEN[x3(1, K)], X.DELPEN[x3(2, K)], X.DELPEN[x3(3, K)]);
+    C.w99("(/,A,A,/)", '  IDX  CUSP  DISTANCE  ANGLE V', 'IRTUAL M.CORR   TRUE  MODE  FVERT COLL-ADJ');
+  }
   let IA = 0, IAF = 1, ICUSP = -1, IL = 1, IH = 1, ILOW = 1, IHIGH = 10;
   let FV = 0, HP = 0;
   const ifob = (a, h) => Y.IFOB[xfob(a, h, K)];
@@ -435,7 +447,7 @@ export function findf(C, K) {
         lab = ifob(IA, IH + 1) - JFHZ < 0 ? 330 : 340; break;
       case 340: {
         let SLOPD = ifob(IA, IH + 1) - ifob(IA, IH);
-        SLOPD = Math.max(1., SLOPD);
+        SLOPD = fmax(1., SLOPD);
         let SLOPE = JFHZ - ifob(IA, IH);
         SLOPE = SLOPE / SLOPD;
         const h = (A) => A[x30(IH, K)] + SLOPE * (A[x30(IH + 1, K)] - A[x30(IH, K)]);
@@ -483,15 +495,25 @@ export function findf(C, K) {
         X.GDFLX[x45(IAF, K)] = GDR;
         X.HPFLX[x45(IAF, K)] = HP;
         X.FVFLX[x45(IAF, K)] = FV;
-        if (X.DSKPKM[K] - GDR > 0) {
+        // arithmetic IFs: gfortran sends NaN to the third (positive) label
+        if (!(X.DSKPKM[K] - GDR <= 0)) {
           X.DSKPKM[K] = GDR;
           X.DELSKP[K] = X.DELFX[x45(IAF, K)];
           X.HTSKP[K] = HT;
           X.HPSKP[K] = HP;
           X.FVSKP[K] = FV;
           X.ISKP[K] = ITYPE[IL];
+          C.findfSKPSPH = SPH;
+          C.findfICUSPSKP = ICUSP;
         }
-        if (X.DMAXKM[K] - GDR <= 0 && X.DELFX[x45(IAF, K)] - D.AMIND >= 0) X.DMAXKM[K] = GDR;
+        if (X.DMAXKM[K] - GDR <= 0 && !(X.DELFX[x45(IAF, K)] - D.AMIND < 0)) {
+          X.DMAXKM[K] = GDR;
+          C.findfICUSPMAX = ICUSP;
+        }
+        if (trace) {
+          C.w99('(2I5,F11.1,F7.2,F8.2,F6.2,F9.2,I4,F8.3,F7.2))', IAF, ICUSP, X.GDFLX[x45(IAF, K)], X.DELFX[x45(IAF, K)],
+            X.HPFLX[x45(IAF, K)], SPH, X.HTFLX[x45(IAF, K)], X.IMODE[x45(IAF, K)], X.FVFLX[x45(IAF, K)], X.AFFLX[x45(IAF, K)]);
+        }
         L.IAFTXR[K] = IAF;
         IAF = IAF + 1;
         if (IAF - 45 > 0) { lab = 400; break; }
@@ -499,6 +521,11 @@ export function findf(C, K) {
         break;
       }
       case 400:
+        if (trace) {
+          // SKPSPH/ICUSPSKP/ICUSPMAX are non-SAVEd locals: stale if not set this call
+          C.w99("(/,5H SKIP,I5,F11.1,F7.2,F8.2,F6.2,F9.2,I4,F8.3,/,A,I5,F11.1)", C.findfICUSPSKP ?? 0, X.DSKPKM[K], X.DELSKP[K],
+            X.HPSKP[K], C.findfSKPSPH ?? 0, X.HTSKP[K], X.ISKP[K], X.FVSKP[K], ' MAX ', C.findfICUSPMAX ?? 0, X.DMAXKM[K]);
+        }
         return;
       default:
         throw new Error('FINDF bad label ' + lab);
@@ -566,7 +593,7 @@ export function fdist(C, IHOP, K) {
           M.DELMOD[a] = (K0.PIO2 - PHE - THET) * K0.R2D;
           let SPHI = K0.RZ * Math.cos(M.DELMOD[a] * K0.D2R) / (K0.RZ + HT);
           SPHI = 1. - SPHI * SPHI;
-          SPHI = Math.max(SPHI, 0.000001);
+          SPHI = fmax(SPHI, 0.000001);
           M.FVMOD[a] = FREQ * Math.sqrt(SPHI);
           M.HTMOD[a] = HT;
           M.ITMOD[a] = X.IMODE[x45(IH, K)];
@@ -589,7 +616,16 @@ export function fdist(C, IHOP, K) {
     }
   }
   let NUMMOD = 0;
-  for (let ilm = 1; ilm <= 6; ilm++) if (!(M.HPMOD[x6(ilm, K)] < 0.)) NUMMOD = NUMMOD + 1;
+  const MODZ = ['   ', '   ', '   ', '   ', '   ', '   '];
+  const mlay = [null, '  E', ' F1', ' F2'];
+  for (let ilm = 1; ilm <= 6; ilm++) {
+    if (M.HPMOD[x6(ilm, K)] < 0.) continue;
+    NUMMOD = NUMMOD + 1;
+    MODZ[NUMMOD - 1] = mlay[M.ITMOD[x6(ilm, K)]] ?? '\0\0\0';
+  }
+  if ((C.S.INFORM.INFO & 1) > 0) {
+    C.w99('(16h "FDIST"   Nhop=,I1,3x,6hHopkm=,f6.0,7h  Mods=,I1,3X,6A3)', IHOP, DHOPKM, NUMMOD, ...MODZ);
+  }
   return NUMMOD;
 }
 
@@ -603,6 +639,12 @@ export function inmuf(C, IHOP) {
   const INM = [0, -1, -1, -1];
   const OSIGL = [0, 0, 0, 0], OSIGU = [0, 0, 0, 0], OYFOT = [0, 0, 0, 0], OYHPF = [0, 0, 0, 0], OYMUF = [0, 0, 0, 0];
   let INUM = 0;
+  const INFO = S.INFORM.INFO;
+  const MLAY1 = [null, '  E ', ' F1 ', ' F2 '], MLAY2 = [null, '  Ex', ' F1x', ' F2x'];
+  const MODZ = [null, '    ', '    ', '    '];
+  const HIMUFS = [null, '', '', ''];
+  let INEW = C.inmufINEW ?? 0;                 // non-SAVEd locals: stale values persist
+  const mods = () => { const r = []; for (let II = 1; II <= INEW; II++) r.push(MODZ[II].slice(0, 3)); return r; };
   const cp = (dst, src) => {
     M.DELMOD[x6(dst, K)] = M.DELMOD[x6(src, K)]; M.HPMOD[x6(dst, K)] = M.HPMOD[x6(src, K)];
     M.HTMOD[x6(dst, K)] = M.HTMOD[x6(src, K)]; M.FVMOD[x6(dst, K)] = M.FVMOD[x6(src, K)];
@@ -629,10 +671,18 @@ export function inmuf(C, IHOP) {
           M.DELMOD[a] = U.DELMUF[ILY]; M.HPMOD[a] = U.HPMUF[ILY]; M.HTMOD[a] = U.HTMUF[ILY];
           M.FVMOD[a] = U.FVMUF[ILY]; M.AFMOD[a] = U.AFMUF[ILY]; M.ITMOD[a] = ILY;
           INM[ILY] = 1;
+          INEW = INUM - ISAV;
+          MODZ[INEW] = MLAY1[ILY];
         }
       }
     }
-    if (INUM > ISAV) ISAV = INUM;
+    if (INUM > ISAV) {
+      if ((INFO & 1) > 0) {
+        C.w99('(16h "INMUF1"  Nhop=,I1,3x,6hHopkm=,f6.0,7h  Mods=,I1,3X,3A3)', IHOP, M.GHOP * K0.RZ, INUM, ...mods());
+      }
+      for (let i = 1; i <= 3; i++) MODZ[i] = '    ';
+      ISAV = INUM;
+    }
     if (IHOP === U.NHOPMF[U.MODMUF]) lab = INUM > 0 ? 275 : 250;
     else {
       IRESET = 1;
@@ -640,6 +690,7 @@ export function inmuf(C, IHOP) {
         OSIGL[IL] = U.SIGL[IL]; OSIGU[IL] = U.SIGU[IL]; OYFOT[IL] = U.YFOT[IL];
         OYHPF[IL] = U.YHPF[IL]; OYMUF[IL] = U.YMUF[IL];
       }
+      for (let JH = 1; JH <= 3; JH++) HIMUFS[JH] = '  *****';
       for (let JH = 1; JH <= 3; JH++) {
         if (INUM >= 5) break;
         if (INM[JH] > 0) continue;
@@ -652,6 +703,7 @@ export function inmuf(C, IHOP) {
         const XHP = (HPVER - HT) / K0.RZ;
         let HPNOW = HPVER;
         const NNOW = IHOP;
+        C.inmufNNOW = NNOW;
         const HOP = NNOW;
         const PSI = .5 * D.GCD / HOP;
         let TDEL = (Math.cos(PSI) - K0.RZ / (K0.RZ + HPNOW)) / Math.sin(PSI);
@@ -663,12 +715,14 @@ export function inmuf(C, IHOP) {
         const XMUT = SPHE * SPHE;
         const XFSQ = FOB1 * FOB1 / (R.FI[x3(JH, K)] * R.FI[x3(JH, K)]);
         const SPH = XFSQ * XMUT * XHP * (HT + 2. * (K0.RZ + HT) * XHP);
+        if ((INFO & 8) > 0) C.w99('(A,I2,3(A,F8.2))', ' "INMUF"  LAYER= ', JH, '  HP= ', HPVER, '  MARTYN CORR= ', SPH, '  FOB= ', FOB1);
         HPNOW = HPVER + SPH;
         TDEL = (Math.cos(PSI) - K0.RZ / (K0.RZ + HPNOW)) / Math.sin(PSI);
         CDEL = 1. / Math.sqrt(1. + TDEL * TDEL);
         SPHE = K0.RZ * CDEL / (K0.RZ + HT);
         SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
         ESD = FV * SECP;
+        HIMUFS[JH] = fmt('(F7.2)', ESD)[0];
         if (FREQ - ESD + EPS < 0) continue;
         U.YMUF[JH] = ESD;
         U.SIGL[JH] = ESD * OSIGL[JH] / OYMUF[JH];
@@ -683,17 +737,28 @@ export function inmuf(C, IHOP) {
         M.FVMOD[a] = U.FVMUF[JH];
         M.AFMOD[a] = U.AFMUF[JH];
         M.ITMOD[a] = JH;
+        INEW = INUM - ISAV;
+        MODZ[INEW] = MLAY1[JH];
         M.GHOP = 2. * PSI;
+      }
+      if (INUM > ISAV && (INFO & 1) > 0) {
+        const it = [];
+        for (let IL = 1; IL <= 3; IL++) it.push(IHOP, MLAY1[IL].slice(1, 3), HIMUFS[IL]);
+        C.w99('(A,3(I1,A2,1H=,A7,2X))', '  MUFS THIS HOP  ', ...it);
+        C.w99('(16h "INMUF2"  Nhop=,I1,3x,6hHopkm=,f6.0,7h  Mods=,I1,3X,3A3)', IHOP, M.GHOP * K0.RZ, INUM, ...mods());
       }
       lab = 275;
     }
   }
   if (lab === 250) {
     INUM = INUM + 1;
+    INEW = INUM - ISAV;
     const FV = FREQ - 0.001;
     let IHX = 0, found = 0;
+    let FMAX = R.FVERT[x30(1, K)];
     for (let IH = 2; IH <= 30; IH++) {
       IHX = IH;
+      if (R.FVERT[x30(IH, K)] > FMAX) FMAX = R.FVERT[x30(IH, K)];
       const d = FV - R.FVERT[x30(IH, K)];
       if (d < 0) { found = 260; break; }
       if (d === 0) { found = 265; break; }
@@ -717,17 +782,25 @@ export function inmuf(C, IHOP) {
       M.FVMOD[a] = R.FVERT[x30(IHX, K)];
       M.AFMOD[a] = R.AFAC[x30(IHX, K)];
     }
+    if (!found && (INFO & 1) > 0) C.w99('(A,I4,2F7.2)', '  FREQ ABOVE TABLE VALUES  K,FMAX,FREQ= ', K, FMAX, FREQ);
     if (found) {
       for (let ILY = 1; ILY <= 3; ILY++) {
         if (ILY === 2 && R.FI[x3(2, K)] <= 0.) continue;
         if (M.HTMOD[x6(INUM, K)] <= R.HI[x3(ILY, K)]) {
           M.ITMOD[x6(INUM, K)] = ILY;
+          MODZ[INEW] = MLAY2[ILY];
           INM[ILY] = 1;
+          // (sic) "INMUF3" passes MODZ(1) to I1: always a runtime error
+          if ((INFO & 1) > 0) {
+            const NNOW = C.inmufNNOW ?? 0;
+            C.w99('(16h "INMUF3"  Nhop=,I1,3x,6hHopkm=,f6.0,7h  Mods=,I1,3X,A3)', NNOW, D.GCDKM / NNOW, MODZ[1].slice(0, 3), INUM);
+          }
           break;
         }
       }
     }
   }
+  C.inmufINEW = INEW;
   // label 275
   regmod(C);
   if (IRESET === 1) {
@@ -756,7 +829,7 @@ export function regmod(C) {
     if (IM >= 7) continue;
     if (M.HPMOD[x6(IM, K)] <= 0.) continue;
     let DEL = K0.D2R * M.DELMOD[x6(IM, K)];
-    DEL = Math.min(DEL, 89.99 * K0.D2R);
+    DEL = fmin(DEL, 89.99 * K0.D2R);
     let CDEL = Math.cos(DEL);
     let PSI = M.GHOP * 0.5;
     let PHE = K0.PIO2 - PSI - DEL;
@@ -766,18 +839,18 @@ export function regmod(C) {
     Z.FSLOS[IM] = 32.45 + 20. * Math.log10(PATH * FREQ);
     let OBFU, OBFL, XNSQ;
     const fvm = M.FVMOD[x6(IM, K)], htm = M.HTMOD[x6(IM, K)], afm = M.AFMOD[x6(IM, K)];
-    if (R.FI[x3(1, K)] - fvm >= 0) {
+    if (aif(R.FI[x3(1, K)] - fvm) >= 0) {
       // D-E mode
       if (SD.HTLOSS - htm <= 0) XNSQ = 10.2;
       else {
         const HNUX = 61. + 3. * (htm - 70.) / 18.;
         XNSQ = SD.XNUZ * Math.exp(-2. * (HNUX - 60.) / SD.HNU);
       }
-      const HEFF = Math.min(100., htm);
+      const HEFF = fmin(100., htm);
       const SINP = K0.RZ * CDEL / (K0.RZ + HEFF);
       let SECP = 1. / Math.sqrt(1. - SINP * SINP);
       Z.ABPS[IM] = SECP * AC / (BC + XNSQ);
-      const XV = Math.max(fvm / R.FI[x3(1, K)], SD.XVE);
+      const XV = fmax(fvm / R.FI[x3(1, K)], SD.XVE);
       const ADX = SD.AFE + SD.BFE * Math.log(XV);
       SECP = 1. / Math.sin(DEL + PSI);
       const BCX = BC;
@@ -794,20 +867,20 @@ export function regmod(C) {
       if (E.FS[x3(2, K)] > 0.) {
         let FSDEAD = Y.IFOB[xfob(1, 3, K)];
         FSDEAD = FSDEAD / 1000.;
-        FSDEAD = Math.min(FSDEAD, 3.);
-        const FMHZ = Math.max(FREQ, FSDEAD);
+        FSDEAD = fmin(FSDEAD, 3.);
+        const FMHZ = fmax(FREQ, FSDEAD);
         const SINS = K0.RZ * CDEL / (K0.RZ + E.HS[K]);
         const SECS = 1. / Math.sqrt(1. - SINS * SINS);
         let ESD = E.FS[x3(2, K)] * SECS;
         let PROS = prbmuf(C, FMHZ, ESD, U.YMUF[4], 4);
-        PROS = Math.min(PROS, .90);
+        PROS = fmin(PROS, .90);
         Z.OBF[IM] = -10. * Math.log10(1. - PROS);
         ESD = E.FS[x3(1, K)] * SECS;
         PROS = prbmuf(C, FMHZ, ESD, U.YFOT[4], 4);
-        PROS = Math.min(PROS, 0.90);
+        PROS = fmin(PROS, 0.90);
         OBFU = -10. * Math.log10(1. - PROS);
         PROS = prbmuf(C, FMHZ, ESD, U.YHPF[4], 4);
-        PROS = Math.min(PROS, 0.9);
+        PROS = fmin(PROS, 0.9);
         OBFL = -10. * Math.log10(1. - PROS);
       }
     }
@@ -820,13 +893,13 @@ export function regmod(C) {
       Z.RGAIN[IM] = g2;
       Z.EFF[IM] = e2;
     }
-    const HOPS = Math.min(HOP, 2.);
+    const HOPS = fmin(HOP, 2.);
     let XTLOS = Z.FSLOS[IM] + HOP * (Z.ABPS[IM] + Z.ADV[IM]) + Z.GRLOS[IM] * (HOP - 1.)
       + HOPS * Z.OBF[IM] + SD.ASM - Z.RGAIN[IM] - Z.TGAIN[IM];
     const ISMOD = M.ITMOD[x6(IM, K)];
     const SPHET = K0.RZ * CDEL / (K0.RZ + htm);
     let CPHET = 1. - SPHET * SPHET;
-    CPHET = Math.max(0.000001, CPHET);
+    CPHET = fmax(0.000001, CPHET);
     CPHET = Math.sqrt(CPHET);
     // change 1a: MUFday based on hop MUF
     PSI = D.GCD / 2.;
@@ -841,7 +914,7 @@ export function regmod(C) {
     let XMUF = U.FVMUF[ISMOD] / Math.sqrt(1. - SPHE * SPHE);
     Z.PROB[IM] = prbmuf(C, FREQ, XMUF, U.YMUF[ISMOD], ISMOD);
     if (Z.PROB[IM] < .0001) {
-      if (Z.PROB[IM] <= 0.) throw new Error('REGMOD: prob(im) <= 0 (Fortran STOP)');
+      if (Z.PROB[IM] <= 0.) throw new FortranStop('REGMOD: prob(im) <= 0');
       let xfac = Math.log10(Z.PROB[IM]);
       if (xfac > -4.) xfac = -4.;
       if (xfac < -7.) xfac = -7.;
@@ -852,6 +925,10 @@ export function regmod(C) {
     let P = prbmuf(C, FREQ, XMUF, U.YMUF[ISMOD], ISMOD);
     if (P <= .000001) P = .000001;
     const XLS = -10. * Math.log10(P) / CPHET;
+    if ((S.INFORM.INFO & 2) > 0) {
+      const DUMMY = U.YMUF[ISMOD];
+      C.w99('(13h "REGMOD" LY=,I1,19h FRQ,XMUF,YMUF,RAT=,3F6.2,F5.2,11h  OTMs,OTM=,2F6.2)', ISMOD, FREQ, XMUF, DUMMY, XMUF / DUMMY, XLS, XLS * CPHET);
+    }
     XTLOS = XTLOS + XLS * HOP;
     const CPR = U.FVMUF[ISMOD] / U.YMUF[ISMOD];
     const FVFOT = U.YFOT[ISMOD] * CPR;
@@ -864,10 +941,13 @@ export function regmod(C) {
     PF = prbmuf(C, FREQ, XMUF, U.YHPF[ISMOD], ISMOD);
     if (PF <= .000001) PF = .000001;
     const XLSU = -10. * Math.log10(PF) / CPHET;
+    if ((S.INFORM.INFO & 2) > 0) {
+      C.w99('(2(5X,A,2F7.2))', 'L-DECILE} OTMs,OTM=', XLSL, XLSL * CPHET, 'U-DECILE} OTMs,OTM=', XLSU, XLSU * CPHET);
+    }
     Z.TLLOW[IM] = SD.DSL + HOPS * (OBFL - Z.OBF[IM]) + HOP * (XLSL - XLS);
     Z.TLHGH[IM] = SD.DSU + HOPS * (Z.OBF[IM] - OBFU) + HOP * (XLS - XLSU);
-    Z.TLLOW[IM] = Math.min(Z.TLLOW[IM], 25.);
-    Z.TLHGH[IM] = Math.min(Z.TLHGH[IM], 25.);
+    Z.TLLOW[IM] = fmin(Z.TLLOW[IM], 25.);
+    Z.TLHGH[IM] = fmin(Z.TLHGH[IM], 25.);
     Z.TLOSS[IM] = XTLOS;
     if (FREQ <= 0.) throw new Error('REGMOD: freq <= 0 (Fortran STOP)');
     Z.FLDST[IM] = 107.2 + pwrdb(C, FREQ) + 20. * Math.log10(FREQ) - XTLOS - Z.RGAIN[IM];
@@ -889,7 +969,7 @@ export function esmod(C) {
   for (let IS = 1; IS <= R.KM; IS++) if (E.FS[x3(2, K)] - E.FS[x3(2, IS)] > 0) K = IS;
   let FSDEAD = Y.IFOB[xfob(1, 3, S.FRQ.JMODE)];
   FSDEAD = FSDEAD / 1000.;
-  FSDEAD = Math.min(FSDEAD, 3.);
+  FSDEAD = fmin(FSDEAD, 3.);
   for (let IHT = 4; IHT <= 5; IHT++) {
     Z.OBF[IHT] = 1000.; Z.ADV[IHT] = 1000.; Z.FSLOS[IHT] = 1000.; Z.TLOSS[IHT] = 1000.;
     Z.ABPS[IHT] = 1000.; Z.EFF[IHT] = 0.0; Z.GRLOS[IHT] = 1000.; Z.RGAIN[IHT] = 0.0;
@@ -931,20 +1011,20 @@ export function esmod(C) {
     if (R.FI[x3(1, K)] > SFVMOD) ADX = SD.AFE + SD.BFE * Math.log(SFVMOD / R.FI[x3(1, K)]);
     SABPS = SABPS + ADX;
     let PROS = prbmuf(C, FREQ, ESD, U.YMUF[4], 4);
-    PROS = Math.min(PROS, .90);
+    PROS = fmin(PROS, .90);
     const REF = 8.9136 * Math.pow(PROS, -0.7);
     ESD = E.FS[x3(1, K)] * SECS;
     let PS = prbmuf(C, FREQ, ESD, U.YFOT[4], 4);
-    PS = Math.min(PS, .9);
+    PS = fmin(PS, .9);
     const REFL = 8.9136 * Math.pow(PS, -0.7);
     ESD = E.FS[x3(3, K)] * SECS;
     PS = prbmuf(C, FREQ, ESD, U.YHPF[4], 4);
-    PS = Math.min(PS, .9);
+    PS = fmin(PS, .9);
     const REFU = 8.9136 * Math.pow(PS, -0.7);
     Z.TLLOW[IH] = SD.DSL + HOP * (REFL - REF);
     Z.TLHGH[IH] = SD.DSU + HOP * (REF - REFU);
-    Z.TLLOW[IH] = Math.min(Z.TLLOW[IH], 25.);
-    Z.TLHGH[IH] = Math.min(Z.TLHGH[IH], 25.);
+    Z.TLLOW[IH] = fmin(Z.TLLOW[IH], 25.);
+    Z.TLHGH[IH] = fmin(Z.TLHGH[IH], 25.);
     let Yg = 0.0;
     for (let IG = 1; IG <= R.KM; IG++) Yg = Yg + gain(C, -IG, DEL, FREQ)[0];
     const SGRLOS = Yg / R.KM;

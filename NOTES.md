@@ -138,3 +138,34 @@
   than an element (fuzz case area_5_0022: the Fortran unit driver and the
   JS both hang).  The JS now raises FortranHang the moment the ratio is NaN
   (provably permanent), so terminating inputs are unaffected.
+
+## Coverage-guided fuzz (item 4, 2026-10-03)
+- tools/coverage.py: gcov build of the oracle (ref/out_cov, -O0) + report of
+  unexecuted lines in ported routines.  First run: 82.0% of ported lines.
+- fuzz.py --cards writes the cards nothing generated before: user ionosphere
+  (SAMPLE/EFVAR/ESVAR/EDP with EXECUTE KRUN 1-3), INTEGRATE, TOPLINES,
+  BOTLINES, INFORM, ANTOUT, FREEFORM, FPROB OFF, procedures, GROUP comments,
+  invalid and repeated cards.  It found:
+  * REAL->INTEGER of NaN is 0 on arm64 (fcvtzs), out-of-range saturates:
+    ftrunc/nint now do the same.
+  * gfortran MAX/MIN ignore NaN arguments (fmax/fmin): engine uses fmax/fmin.
+  * statediff passed NaN-vs-number silently (all NaN comparisons are false);
+    fixed, and that exposed more of the above.
+  * Arithmetic IF sends NaN to the THIRD label (measured).  tools/nanif.py
+    rewrites all 408 arithmetic IFs as IF(XNANCK(DBLE(e),id)) to log which
+    ever see NaN (40 under the card fuzz); each JS translation checked and
+    the wrong ones fixed via aif() (GETHP/XLIN rewritten label by label).
+  * CHARACTER COMMON members start as NUL bytes (printed as such).
+  * INFORM was parsed but its effects were not ported: SELTXR bit 4 changes
+    the computation; ~30 unit-99 debug WRITEs now go to fort.99 (compared).
+    Two of them are upstream crashes: LUFFY short-path passes IMON(MONTH)
+    to F4.0, INMUF "INMUF3" passes MODZ(1) to I1 -> libgfortran runtime
+    error (exit 2); FortranRuntimeError models it (records completed before
+    the error stay, the partial one is lost; voacapx.out keeps what was
+    written).
+  * libgfortran prints Inf/-Inf/NaN as Infinity/Inf/NaN depending on width.
+  * ALOSFV's stale CF (E-layer loop never computes it) is register d9, which
+    no routine between main and ALOSFV uses: the stale value is the
+    process-startup d9 (0), not the previous call's CF.
+  * FINDF prints ICUSPSKP/SKPSPH/ICUSPMAX that may be unset in the current
+    call (stack garbage such as 4096): masked in the fort.99 comparison.

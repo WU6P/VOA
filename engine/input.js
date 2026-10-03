@@ -1,14 +1,14 @@
 // Input deck processing: LISTIN, MONITR, DECRED (voacapw/listin.for,
 // monitr.for, decred.for).  Card images are 80-85 column records; the
 // first 10 columns name the card.
-import { readFmt, fmt, nint, ftrunc } from './fortran.js';
+import { readFmt, fmt, nint, ftrunc, FortranStop } from './fortran.js';
 
 // --- virtual sequential files ------------------------------------------------
 // A unit is {lines: [...], i: next record}.  Writes append to lines.
 export function unit(lines = []) { return { lines, i: 0 }; }
 
 function readRec(u) {
-  if (u.i >= u.lines.length) throw new Error('EOF read in monitr');
+  if (u.i >= u.lines.length) throw new FortranStop('EOF read in monitr');   // STOP 'EOF read in monitr'
   return u.lines[u.i++].replace(/\r$/, '');
 }
 
@@ -216,8 +216,9 @@ export function decred(C) {
         if (A.ITLAT === ' ' || A.ITLONG === ' ' || A.IRLAT === ' ' || A.IRLONG === ' ') {
           D.TLATD = 40.03; A.ITLAT = L.INORTH; D.TLONGD = 105.3; A.ITLONG = L.IWEST;
           D.RLATD = 38.67; A.IRLAT = L.INORTH; D.RLONGD = 90.25; A.IRLONG = L.IWEST;
-          A.ITRAN[1] = 'BOULDER,'; A.ITRAN[2] = ' COLO.  ';
-          A.IRCVR[1] = 'ST. LOUI'; A.IRCVR[2] = 'S, MO.  ';
+          // CHARACTER*8 DATA names assigned to CHARACTER*10: blank-padded
+          A.ITRAN[1] = 'BOULDER,  '; A.ITRAN[2] = ' COLO.    ';
+          A.IRCVR[1] = 'ST. LOUI  '; A.IRCVR[2] = 'S, MO.    ';
         }
         if (A.ITLAT === L.ISOUTH) D.TLATD = -D.TLATD;
         if (A.ITLONG === L.IWEST) D.TLONGD = -D.TLONGD;

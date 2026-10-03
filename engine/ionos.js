@@ -2,7 +2,7 @@
 // Ports of voacapw/{redmap,geom,magvar,magfin,noisy,sang,geotim,cngtim,
 // virtim,timvar,ef1var,versy,f2var,esind,ionset,setout}.for
 // Array index convention: Fortran A(i,j) with dims (d1,..) -> A[i + d1*(j-1)].
-import { ftrunc, sign } from './fortran.js';
+import { ftrunc, sign, fmax, fmin } from './fortran.js';
 
 // ------------------------------------------------------------------ REDMAP
 // Load the monthly coefficient set and interpolate in sunspot number.
@@ -297,7 +297,7 @@ const NANGX = [0, 40, 34, 29, 24, 19, 14, 12, 9];
 export function sang(C) {
   const S = C.S, D = S.DON, Y = S.RAYS;
   let ID = ftrunc(D.GCDKM / 2000. + 1.);
-  ID = Math.min(ID, 8);
+  ID = fmin(ID, 8);
   let IANG = NANGX[ID];
   if (D.AMIND > 0) {
     if (Y.ANG[IANG] - 10. - D.AMIND < 0) {
@@ -521,11 +521,11 @@ export function f2var(C) {
     R.FI[3 + o] = (GA[4] + 0.5 * G.GYZ[II]) * PSC[3];
     const ZMAX = M.ZENMAX[II];
     const Z = M.ZENANG[II];
-    R.FI[2 + o] = Math.min(R.FI[2 + o], R.FI[3 + o] - .2);
+    R.FI[2 + o] = fmin(R.FI[2 + o], R.FI[3 + o] - .2);
     const FC = 0.834 * R.FI[3 + o];
     const EC = R.FI[1 + o];
     let FCEC = FC / EC;
-    FCEC = Math.max(FCEC, 1.1);
+    FCEC = fmax(FCEC, 1.1);
     let RET = FCEC * Math.log((FCEC + 1.) / (FCEC - 1.));
     RET = (RET - 2.) * R.YI[1 + o];
     const FC1 = R.FI[2 + o];
@@ -533,11 +533,11 @@ export function f2var(C) {
       let FFEC = FC / FC1;
       let RFT;
       if (ZMAX - DELZ - Z >= 0) {
-        FFEC = Math.max(FFEC, XF1);
+        FFEC = fmax(FFEC, XF1);
         RFT = FFEC * Math.log((FFEC + 1.) / (FFEC - 1.));
         RFT = .5 * R.YI[2 + o] * (RFT - 2.);
       } else {
-        FFEC = Math.max(FFEC, XF1);
+        FFEC = fmax(FFEC, XF1);
         const ZN = ZMAX - DELZ;
         const HN = 165. + .6428 * ZN;
         const YN = HN * (R.YI[2 + o] / R.HI[2 + o]);
@@ -602,11 +602,11 @@ export function ionset(C) {
       if (FI[x(2, K)] - FI[x(1, K)] - 0.2 <= 0 || FI[x(3, K)] - FI[x(2, K)] - 0.2 <= 0) {
         FI[x(2, K)] = 0.0; YI[x(2, K)] = 0.0; HI[x(2, K)] = 0.0;
       } else {
-        HI[x(2, K)] = Math.min(HI[x(2, K)], HI[x(3, K)]);
+        HI[x(2, K)] = fmin(HI[x(2, K)], HI[x(3, K)]);
       }
     }
     const HDIF = HI[x(3, K)] - HI[x(1, K)] - 2.;
-    YI[x(3, K)] = Math.min(YI[x(3, K)], HDIF);
+    YI[x(3, K)] = fmin(YI[x(3, K)], HDIF);
   }
 }
 

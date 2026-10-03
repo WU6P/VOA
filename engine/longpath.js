@@ -1,7 +1,7 @@
 // Long-path model (paths > 10000 km and METHOD 30 smoothing).
 // Ports of voacapw/{gmloss, settxr (SETTXR_orig), seltxr (SELTXR_orig),
 // lngpat, convh, gettop, tabs, babs}.for
-import { ftrunc } from './fortran.js';
+import { fmt, ftrunc, fmax, fmin, aif } from './fortran.js';
 import { gain, pwrdb, prbmuf } from './noise.js';
 
 const x3 = (j, k) => j + 3 * (k - 1);
@@ -34,7 +34,7 @@ export function settxr(C) {
   const S = C.S, X = S.REFLX, L = S.LOSX, U = S.MUFS, R = S.RON, G = S.GEOG;
   const SD = S.SIGD, E = S.ES, Y = S.RAYS, AM = S.ALLMODE, K0 = S.CON, D = S.DON;
   const FREQ = S.FRQ.FREQ;
-  const DEND = Math.min(4000., D.GCDKM);
+  const DEND = fmin(4000., D.GCDKM);
   for (let JJ = 1; JJ <= 2; JJ++) {
     const K = S.FRQ.ITXRCP[JJ];
     for (let IA = 1; IA <= 45; IA++) { X.GML[x45(IA, K)] = -999.; X.FHP[x45(IA, K)] = 999.; }
@@ -77,11 +77,11 @@ export function settxr(C) {
           const HNUX = 61. + 3. * (X.HTFLX[a] - 70.) / 18.;
           XNSQ = SD.XNUZ * Math.exp(-2. * (HNUX - 60.) / SD.HNU);
         }
-        const HEFF = Math.min(100., X.HTFLX[a]);
+        const HEFF = fmin(100., X.HTFLX[a]);
         let SINP = K0.RZ * CDEL / (K0.RZ + HEFF);
         let SECP = 1. / Math.sqrt(1. - SINP * SINP);
         L.ANDVX[a] = SECP * AC / (BC + XNSQ);
-        const XV = Math.max(X.FVFLX[a] / R.FI[x3(1, K)], SD.XVE);
+        const XV = fmax(X.FVFLX[a] / R.FI[x3(1, K)], SD.XVE);
         const ADX = SD.AFE + SD.BFE * Math.log(XV);
         SINP = K0.RZ * CDEL / (K0.RZ + X.HPFLX[a]);
         SECP = 1. / Math.sqrt(1. - SINP * SINP);
@@ -99,13 +99,13 @@ export function settxr(C) {
         if (E.FS[x3(2, K)] > 0.) {
           let FSDEAD = Y.IFOB[xfob(1, 3, K)];
           FSDEAD = FSDEAD / 1000.;
-          const FMHZ = Math.max(FREQ, FSDEAD);
+          const FMHZ = fmax(FREQ, FSDEAD);
           const SINS = K0.RZ * CDEL / (K0.RZ + E.HS[K]);
           const SECS = 1. / Math.sqrt(1. - SINS * SINS);
           const ESD = E.FS[x3(2, K)] * SECS;
           let P = prbmuf(C, FMHZ, ESD, U.YMUF[4], 4);
-          P = Math.max(.1, P);
-          P = Math.min(.9, P);
+          P = fmax(.1, P);
+          P = fmin(.9, P);
           L.AOFX[a] = -10. * Math.log10(1. - P);
         }
       }
@@ -117,11 +117,15 @@ export function settxr(C) {
       if (JJ === 2) L.EFFLP[IA] = TEFF;
       const SPHET = K0.RZ * CDEL / (K0.RZ + X.HTFLX[a]);
       let CPHET = 1. - SPHET * SPHET;
-      CPHET = Math.max(0.00000001, CPHET);
+      CPHET = fmax(0.00000001, CPHET);
       CPHET = Math.sqrt(CPHET);
       const IS = U.MODMUF;
       const PROS = prbmuf(C, FREQ, U.YMUF[IS], U.YMUF[IS], IS);
       const XLS = -10. * Math.log10(PROS) / CPHET;
+      if ((S.INFORM.INFO & 2) > 0) {
+        C.w99('(2(A,I2),A,2F7.2,A,2F7.2)', ' "SETTXR" LAY=', IS, '  IA=', IA, '  FRQ,YMUF=', FREQ, U.YMUF[IS],
+          '   MD OTMs,OTM=', XLS, XLS * CPHET);
+      }
       L.ANDVX[a] = L.ANDVX[a] + XLS;
       AM.PROB[JJ] = PROS;
     }
@@ -133,7 +137,7 @@ export function seltxr(C) {
   const S = C.S, X = S.REFLX, L = S.LOSX, LP = S.LPATH, D = S.DON;
   for (let JJ = 1; JJ <= 2; JJ++) {
     const K = S.FRQ.ITXRCP[JJ];
-    const DEND = Math.min(D.GCDKM, 4000.);
+    const DEND = fmin(D.GCDKM, 4000.);
     LP.LTXRGM[JJ] = 1;
     // label 105
     let XHPM = DEND / X.GDFLX[x45(LP.LTXRGM[JJ], K)];
@@ -148,16 +152,23 @@ export function seltxr(C) {
         break;                                       // -> 115 (XHPM/IHOP of mode 1, sic)
       }
     }
-    if (bail) { LP.LTXRGM[JJ] = LP.LTXRGM[JJ] - 1; continue; }   // label 95
+    if (bail) {                                                   // label 95
+      LP.LTXRGM[JJ] = LP.LTXRGM[JJ] - 1;
+      if ((S.INFORM.INFO & 8) > 0 && LP.LTXRGM[JJ] > 1) {
+        C.w99('(13h "SELTXR" JJ=,I1,27h  CHANGE IN MODE INDEX FROM,9h "1" TO ",I2,25H" USING "LTXRGM-1" VICE 1)', JJ, LP.LTXRGM[JJ]);
+      }
+      continue;
+    }
     // label 115
     const HOPX = IHOP;
     let YHPM = XHPM - HOPX;
-    const IST = 2;                                   // INFO bit 4 not supported
+    const IST = (S.INFORM.INFO & 4) > 0 ? 1 : 2;
+    let LSAV = 0;
     const IDNXS = LP.LTXRGM[JJ];
     for (let IDF = IST; IDF <= 2; IDF++) {
       let XFRACT;
       if (IDF === 2) { XFRACT = 0.5; LP.LTXRGM[JJ] = IDNXS; } else XFRACT = .05;
-      if (YHPM - XFRACT > 0) YHPM = 1. - YHPM;
+      if (aif(YHPM - XFRACT) > 0) YHPM = 1. - YHPM;
       const l0 = x45(LP.LTXRGM[JJ], K);
       let GMAX = L.TGAINX[l0] - XHPM * (L.ANDVX[l0] + L.ADVX[l0]);
       let DELMAX = Math.abs(X.DELFX[l0] - LP.DELOPT);
@@ -170,7 +181,7 @@ export function seltxr(C) {
         if (XHOP - 0.9 < 0) continue;
         const HOPX2 = IHOP;
         let YHOP = XHOP - HOPX2;
-        if (YHOP - 0.5 > 0) YHOP = 1. - YHOP;
+        if (aif(YHOP - 0.5) > 0) YHOP = 1. - YHOP;
         const GNOW = L.TGAINX[a] - XHOP * (L.ANDVX[a] + L.ADVX[a]);
         X.GML[a] = GNOW;
         X.FHP[a] = YHOP;
@@ -179,13 +190,21 @@ export function seltxr(C) {
         if (Math.abs(GNOW - GMAX) - LP.GMIN <= 0) {
           if (Math.abs(YHOP - YHPM) - LP.YMIN <= 0) take = DELNOW - DELMAX < 0;
           else take = YHOP - YHPM < 0;
-        } else take = GNOW - GMAX > 0;
+        } else take = aif(GNOW - GMAX) > 0;
         if (take) {
           LP.LTXRGM[JJ] = IA;
           XHPM = XHOP;
           GMAX = GNOW;
           DELMAX = DELNOW;
           YHPM = YHOP;
+        }
+      }
+      // label 165
+      if (IST === 1) {
+        if (IDF === 1) LSAV = LP.LTXRGM[JJ];
+        else if (LP.LTXRGM[JJ] !== LSAV) {
+          C.w99('(A,I2,A,A,I3,A,I3)', ' "SELTXR" JJ= ', JJ, '  CHANG', 'ING FROM 0.05 TO 0.5 CHANGED SELECT MODE FROM ',
+            LSAV, ' TO', LP.LTXRGM[JJ]);
         }
       }
     }
@@ -196,14 +215,14 @@ export function seltxr(C) {
 // returns [CH, PTOT]
 export function convh(C, GD, PHE, DEL, HP, RAY) {
   const K0 = C.S.CON;
-  const DENOM = Math.max(Math.abs(Math.sin(GD)), .000001);
+  const DENOM = fmax(Math.abs(Math.sin(GD)), .000001);
   const PSI = K0.PIO2 - DEL - PHE;
   let GM = GD - 2. * PSI;
-  GM = Math.max(GM, 0.001);
+  GM = fmax(GM, 0.001);
   const PTOT = 2. * RAY + (K0.RZ + HP) * GM;
   const SMALLC = (PTOT / K0.RZ) * Math.cos(DEL) / DENOM;
   let CH = 10. * Math.log10(SMALLC);
-  CH = Math.min(CH, 15.);
+  CH = fmin(CH, 15.);
   return [CH, PTOT];
 }
 
@@ -218,15 +237,15 @@ export function gettop(C, DIKM) {
     const FV = R.FI[x3(1, JF)];
     let SPHE = RCOSD / (K0.RZ + HT);
     SPHE = SPHE * SPHE;
-    SPHE = Math.min(SPHE, 0.9999);
+    SPHE = fmin(SPHE, 0.9999);
     FPE[JF] = FV / Math.sqrt(1. - SPHE);
   }
-  const FP1 = Math.max(FPE[1], FPE[3]);
+  const FP1 = fmax(FPE[1], FPE[3]);
   const FP2 = FPE[2];
-  const FP3 = Math.min(FPE[1], FPE[3]);
-  if (FP1 - FP2 < 0 && FREQ - FP2 - .001 < 0 && FREQ - FP1 + .001 > 0) {
+  const FP3 = fmin(FPE[1], FPE[3]);
+  if (FP1 - FP2 < 0 && FREQ - FP2 - .001 < 0 && aif(FREQ - FP1 + .001) > 0) {
     const GMKM = 0.5 * DIKM * (FP2 - FREQ) * (1. / (FP2 - FP1) + 1. / (FP2 - FP3));
-    if (GMKM - 1000. > 0 && DIKM - GMKM - 1000. > 0) return GMKM;
+    if (aif(GMKM - 1000.) > 0 && aif(DIKM - GMKM - 1000.) > 0) return GMKM;
   }
   return 0.;
 }
@@ -294,7 +313,7 @@ export function lngpat(C) {
     const GMKM = gettop(C, DIKM);
     DM = GMKM / K0.RZ;
     DF = DI - DM;
-    DF = Math.max(DF, 0.0);
+    DF = fmax(DF, 0.0);
     AMx = tabs(C, DEL, HPX, DM);
     AF = babs(C, DEL, HPX, DF);
   }
@@ -304,13 +323,13 @@ export function lngpat(C) {
   const XLR = (L.ANDVX[r(L2)] + L.ADVX[r(L2)]) / 2.;
   const GLOSS = .5 * (L.GRLOSX[t(L1)] + L.GRLOSX[r(L2)]);
   let FHOP = DF / (DR + DT);
-  FHOP = Math.max(FHOP, 1.);
+  FHOP = fmax(FHOP, 1.);
   AM.NMMOD = 1;
   const TLOSL = FREE + XLT + XLM + XLF + XLR + (FHOP - 1.) * GLOSS + SD.ASM
     - L.TGAINX[r(L2)] - L.TGAINX[t(L1)];
   AM.GRLOS[1] = GLOSS;
   AM.HN[1] = 0.5 * D.GCD / (DR + DT);
-  AM.HN[1] = Math.max(1.0, AM.HN[1]);
+  AM.HN[1] = fmax(1.0, AM.HN[1]);
   AM.HP[1] = HPX;
   AM.RGAIN[1] = L.TGAINX[r(L2)];
   AM.TGAIN[1] = L.TGAINX[t(L1)];
@@ -357,7 +376,30 @@ export function lngpat(C) {
   }
   AM.TLLOW[1] = SD.DSL + AM.HN[1] * SD.DSLF;
   AM.TLHGH[1] = SD.DSU + AM.HN[1] * SD.DSUF;
-  AM.TLLOW[1] = Math.min(AM.TLLOW[1], 25.);
-  AM.TLHGH[1] = Math.min(AM.TLHGH[1], 25.);
-  AM.PROB[1] = Math.min(AM.PROB[1], AM.PROB[2]);
+  AM.TLLOW[1] = fmin(AM.TLLOW[1], 25.);
+  AM.TLHGH[1] = fmin(AM.TLHGH[1], 25.);
+  if ((S.INFORM.INFO & 128) > 0) {
+    const X = S.REFLX, L = S.LOSX, LP = S.LPATH;
+    for (let JJ = 1; JJ <= 2; JJ++) {
+      C.w99('(A1,20X,20hCONTROL AREA NUMBER ,I2,3X,11HMOST RELIAB,3HLE ,I3,/,44H IDX    ABSORP   DEV LOS    OBSCUR    GR LOS,4X,31HA.GAIN   GN-LOS   F HOP  TO ANG,/)',
+        '\f', S.FRQ.ITXRCP[JJ], LP.LTXRGM[JJ]);
+      const K = S.FRQ.ITXRCP[JJ];
+      for (let IA = 1; IA <= L.IAFTXR[K]; IA++) {
+        const a = x45(IA, K);
+        let OUTDAT;
+        if ((X.GML[a] === -999. && X.FHP[a] === 999.) || (L.ANDVX[a] === 1000. && L.ADVX[a] === 1000.)) OUTDAT = ' '.repeat(25);
+        else OUTDAT = fmt('(F9.2,F8.4,F8.3)', X.GML[a], X.FHP[a], X.DELFX[a])[0].padEnd(25);
+        let MR = ' ';
+        if (IA === LP.LTXRGM[JJ]) {
+          OUTDAT = OUTDAT.slice(0, 9) + '*' + OUTDAT.slice(10, 17) + '*' + OUTDAT.slice(18);
+          MR = '*';
+        }
+        C.w99('(I4,A1,5F10.2,A25)', IA, MR, L.ANDVX[a], L.ADVX[a], L.AOFX[a], L.GRLOSX[a], L.TGAINX[a], OUTDAT);
+      }
+    }
+    const NHOPS = ftrunc(AM.HN[1] + .01);
+    C.w99('(/,/,  14H  NUMBER HOPS ,I3,22H  MOST RELIABLE MODES:,8H   XMTR ,I3,8H   RCVR ,I3,/,11H  F.S.LOSS ,F8.2,3X,8H F-DAYS ,6H XMTR ,F5.2,6H RCVR ,F5.2)',
+      NHOPS, S.LPATH.LTXRGM[1], S.LPATH.LTXRGM[2], FREE, AM.PROB[1], AM.PROB[2]);
+  }
+  AM.PROB[1] = fmin(AM.PROB[1], AM.PROB[2]);
 }
