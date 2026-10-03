@@ -251,3 +251,13 @@
   digest, as the fuzzers do; its output text is still compared.
 - `node --test tests/` fails on Node 24 (a directory is not a test file), so
   npm test globs 'tests/*.test.mjs'.
+
+## REAL*4 drift (item 6, 2026-10-03)
+- tools/drift.py runs the same inputs through out_r4 and out_r8v and
+  compares the printed cells. The unit of the last printed digit is
+  inferred from each cell, so a rounding flip counts as 1 unit.
+- Result (DRIFT.md): rounding flips nearly everywhere. SNR jumps of more
+  than 1 dB come either from a different ray (TANGLE/MODE/V HITE/DELAY
+  change) or sit far above the MUF, below -250 dB.
+- Area .vg parsing must keep only nf=1 grid rows (170 chars). Area METHODs
+  such as 25 print whole p2p tables into the .vg.

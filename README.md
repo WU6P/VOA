@@ -94,6 +94,11 @@ The reference is `jawatson/voacapl` @ `c12a98b` (in `ref/`, untracked;
   and `tools/constcheck.py` checks every numeric literal against the
   Fortran.
 
+**Vs the VOACAP you download:** that build computes in REAL*4, this port in
+float64. On 1,000 random circuits, 99.74% of SNR cells print the same and
+99.98% are within 1 dB. The rest is a different ray in 21 of 219,072 cells,
+or SNRs far below −250 dB. Details: `DRIFT.md` (`tools/drift.py`).
+
 `NOTES.md` lists every trap found on the way: ~50 of them, including upstream
 bugs that are deliberately reproduced, such as uninitialised locals,
 continuation-line constants and integer-literal typos.

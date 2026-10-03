@@ -32,7 +32,11 @@ nav { max-width: 1280px; margin: 8px auto 0; padding: 0 16px; display: flex; gap
 nav button { border: 1px solid var(--line); border-bottom: none; background: transparent; color: var(--muted);
   padding: 8px 16px; border-radius: 8px 8px 0 0; font: inherit; cursor: pointer; }
 nav button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 600; }
-main { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; }
+main { max-width: 1280px; margin: 0 auto; padding: 0 16px 24px; }
+footer { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; }
+footer details { font-size: 13px; color: var(--muted); max-width: 760px; }
+footer summary { cursor: pointer; color: var(--ink); }
+footer p { margin: 6px 0; line-height: 1.5; }
 .tab { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 0 10px 10px 10px; padding: 16px; }
 .tab.on { display: grid; grid-template-columns: minmax(280px, 340px) minmax(0, 1fr); gap: 20px; }
 @media (max-width: 860px) { .tab.on { grid-template-columns: minmax(0, 1fr); } }
@@ -182,6 +186,20 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
   </div>
 </section>
 </main>
+<footer>
+  <details id="precision"><summary>Precision: this page vs the VOACAP you download</summary>
+    <p>This port computes in 64-bit floating point and matches voacapl built with
+    <code>-fdefault-real-8</code> bit for bit. The voacapl you download computes in
+    32-bit. On 1,000 random circuits (METHOD 30, all 24 hours), about 3 in 4 output
+    files differ somewhere, almost always by one unit in the last printed digit:</p>
+    <p>99.74% of SNR values print the same, and 99.98% are within 1 dB. In 21 of
+    219,072 cells the 32-bit build takes a different ray (take-off angle, hop count or
+    mode), which moves SNR by up to 39 dB. The other cells more than 1 dB apart are
+    far above the MUF, at SNRs below &minus;250 dB. REL is never off by more than 0.10.
+    On 150 area maps (32,971 grid points), SNR and signal never differ by more than
+    1.1 dB, and REL by no more than 0.02.</p>
+  </details>
+</footer>
 <script type="module" src="app.js"></script>
 </body>
 </html>
