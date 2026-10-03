@@ -48,7 +48,7 @@ def main():
     data = os.path.join(os.path.abspath(a.hamcore), 'hamcore', 'data')
     dst = os.path.join(ROOT, 'web', 'ham')
     os.makedirs(dst, exist_ok=True)
-    src_lines = ['hamcore %s (%s)' % (hamcore.__version__, os.path.abspath(a.hamcore))]
+    src_lines = ['hamcore %s (%s)' % (hamcore.__version__, os.path.relpath(os.path.abspath(a.hamcore), ROOT))]
     for f in ('dxcc.json', 'itu.json'):
         shutil.copyfile(os.path.join(data, f), os.path.join(dst, f))
         src_lines.append('%s sha256 %s' % (f, hashlib.sha256(open(os.path.join(dst, f), 'rb').read()).hexdigest()))

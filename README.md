@@ -6,6 +6,8 @@ the browser, and it is **bit-identical to the original Fortran**: the full
 COMMON-block state matches exactly (tolerance 0) at every checkpoint, not
 just the printed output.
 
+**Live:** https://wu6p.github.io/VOA/web/ (GitHub Pages, the same static page).
+
 ```bash
 ./start        # serves the page at http://localhost:8700/web/  (./stop to stop)
 ```
@@ -130,5 +132,6 @@ continuation-line constants and integer-literal typos.
 
 ## Licence
 
-VOACAP/IONCAP are US-Government works (not copyrighted); voacapl's
-modifications are CC0. Natural Earth land data is public domain.
+MIT for this port (`LICENSE`). VOACAP/IONCAP are US-Government works (not
+copyrighted); voacapl's modifications are CC0. Natural Earth land data is
+public domain.
