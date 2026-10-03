@@ -170,7 +170,8 @@ $('#cp-deck').addEventListener('click', async () => {
 function relColor(v) {          // 0 → muted red, 1 → green, through amber
   const t = Math.max(0, Math.min(1, v));
   const h = 8 + 112 * t;
-  const dark = matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light';
+  const th = document.documentElement.dataset.theme;
+  const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   return `hsl(${h} ${dark ? 45 : 60}% ${dark ? 30 + 8 * t : 88 - 22 * t}%)`;
 }
 function heat(rows) {
@@ -400,3 +401,28 @@ call({ kind: 'init' }).then((r) => {
 
 // restore the last tab (after everything above is initialised)
 try { const t = localStorage.getItem('voa-tab'); if (t && $('#' + t)) $('#' + t).click(); } catch { /* ignore */ }
+
+// ------------------------------------------------------------ links that pre-fill the forms
+// ?tloc=CM87xi&rloc=JA1&month=11&year=2026&ssn=120&mode=cw&bands=40,20,15&tab=area&theme=dark
+// (Contest_Plan's VOACAP tab opens the page this way)
+(function prefill() {
+  const q = new URLSearchParams(location.search);
+  if (![...q.keys()].length) return;
+  const th = q.get('theme');
+  if (th === 'dark' || th === 'light') { document.documentElement.dataset.theme = th; drawMap(); }
+  for (const f of [$('#f-p2p'), $('#f-area')]) {
+    for (const k of ['month', 'year', 'ssn']) if (q.has(k) && f.elements[k]) f.elements[k].value = q.get(k);
+    for (const k of ['tloc', 'rloc']) {
+      if (q.has(k) && f.elements[k]) { f.elements[k].value = q.get(k); applyLocator(f.elements[k]); }
+    }
+    const m = q.get('mode');
+    if (m) { const b = $(`[data-mode="${m.toLowerCase()}"]`, f); if (b) b.click(); }
+    if (q.has('bands')) {
+      const want = q.get('bands').split(',').map((x) => x.trim());
+      const chips = $$('[data-band]', f).filter((b) => want.includes(b.dataset.band));
+      for (const b of $('[data-bands]', f).dataset.bands === 'multi' ? chips : chips.slice(0, 1)) b.click();
+    }
+  }
+  if (q.get('tab') === 'area') $('#t-area').click();
+  if (q.get('tab') === 'p2p') $('#t-p2p').click();
+})();

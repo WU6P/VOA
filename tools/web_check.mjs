@@ -96,6 +96,17 @@ await until("/points in/.test(document.querySelector('#s-area').textContent) && 
 r = await page.eval(`return { hidden: document.querySelector('#anim').hidden, shown: getComputedStyle(document.querySelector('#anim')).display };`);
 ok(r.hidden && r.shown === 'none', 'single-hour run hides the animation bar');
 
+// links that pre-fill the forms
+await page.send('Page.navigate', { url: (target || srv.url + '/web/').split('?')[0]
+  + '?tloc=CM97&rloc=G4ABC&month=11&ssn=105&mode=cw&bands=40,20,15&tab=p2p' + (/inpage=1/.test(target || '') ? '&inpage=1' : '') });
+await until("document.querySelector('#f-p2p .locnote[data-for=rloc]').textContent.length > 0");
+r = await page.eval(`const f = document.querySelector('#f-p2p');
+  return { tlat: f.elements.tlat.value, rname: f.elements.rname.value, month: f.elements.month.value, ssn: f.elements.ssn.value,
+    snr: f.elements.reqSnr.value, freqs: f.elements.freqs.value, note: f.querySelector('.locnote[data-for=rloc]').textContent,
+    amonth: document.querySelector('#f-area').elements.month.value };`);
+ok(r.tlat === '37.5' && r.rname === 'G4ABC' && /England/.test(r.note) && r.month === '11' && r.amonth === '11' && r.ssn === '105'
+  && r.snr === '38' && r.freqs === '7.03 14.03 21.03', `prefill link: ${JSON.stringify(r)}`);
+
 ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
 await browser.close();
 srv.close();
