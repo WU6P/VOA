@@ -169,3 +169,12 @@
     process-startup d9 (0), not the previous call's CF.
   * FINDF prints ICUSPSKP/SKPSPH/ICUSPMAX that may be unset in the current
     call (stack garbage such as 4096): masked in the fort.99 comparison.
+
+## Absorption modes (item 1, 2026-10-03)
+- --absorption-mode=W|I|A|a sets VERSN(8:8).  'A'/'a' select the "Alex"
+  variants of CURMUF/SELTXR/SETTXR/SIGDIS; 'I'/'a' skip the ABIY >= 0.1
+  floor in SIGDIS.  The Alex routines differ from the originals only in:
+  sample-area remapping LX(K) (CURMUF 2,3,4; SIGDIS/SETTXR 1,3,5), SETTXR
+  zeroing HPFLX of bad modes (a COMMON write) and SELTXR picking the first
+  HPFLX >= 70 mode (keeping a stale LTXRGM if none).  Implemented as flags
+  in the original functions; all four modes exact-state identical.

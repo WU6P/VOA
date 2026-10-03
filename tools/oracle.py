@@ -8,7 +8,7 @@ REF = os.path.join(ROOT, 'ref')
 HOMES = {'r4': 'home', 'r8': 'home_r8', 'dbg': 'home_r8', 'dbgv': 'home_r8', 'r8v': 'home_r8', 'dbgv2': 'home_r8', 'cov': 'home_r8'}
 
 
-def run(variant, deck_text, dump=None, full=False):
+def run(variant, deck_text, dump=None, full=False, mode=None):
     """Returns voacapx.out text; with full=True a dict {out, fort99, rc}
     (out None if the program stopped before opening it)."""
     exe = os.path.join(REF, 'out_' + variant, 'voacapl')
@@ -21,7 +21,8 @@ def run(variant, deck_text, dump=None, full=False):
         if dump:
             env['VOA_DUMP'] = os.path.abspath(dump)
         # cwd = the run dir: unit 99 (INFORM debug output) opens fort.99 in the cwd
-        p = subprocess.run([exe, '-s', '--run-dir=' + d, home, 'voacapx.dat', 'voacapx.out'],
+        opt = ['--absorption-mode=' + mode] if mode else []
+        p = subprocess.run([exe, '-s'] + opt + ['--run-dir=' + d, home, 'voacapx.dat', 'voacapx.out'],
                            env=env, capture_output=True, text=True, timeout=600, cwd=d)
         outp = os.path.join(d, 'voacapx.out')
         out = open(outp, encoding='latin-1').read() if os.path.exists(outp) else None
@@ -36,7 +37,7 @@ def run(variant, deck_text, dump=None, full=False):
         shutil.rmtree(d, ignore_errors=True)
 
 
-def run_area(variant, voa_text, name='fz.voa', dump=None, inverse=False):
+def run_area(variant, voa_text, name='fz.voa', dump=None, inverse=False, mode=None):
     """`voacapl -s --run-dir=D HOME area calc NAME`; returns
     {'decks': [daN text], 'vg': [(name.vgN, text)]}."""
     exe = os.path.join(REF, 'out_' + variant, 'voacapl')
@@ -48,7 +49,8 @@ def run_area(variant, voa_text, name='fz.voa', dump=None, inverse=False):
         env.pop('VOA_DUMP', None)
         if dump:
             env['VOA_DUMP'] = os.path.abspath(dump)
-        p = subprocess.run([exe, '-s', '--run-dir=' + d, home, 'inv' if inverse else 'area', 'calc', name],
+        opt = ['--absorption-mode=' + mode] if mode else []
+        p = subprocess.run([exe, '-s'] + opt + ['--run-dir=' + d, home, 'inv' if inverse else 'area', 'calc', name],
                            env=env, capture_output=True, text=True, timeout=1800, cwd=d)
         decks, vg = [], []
         for k in range(1, 26):

@@ -243,12 +243,14 @@ export function sigdis(C) {
   let XADJ = 0.0, XSU = 0.0, XSL = 0.0, XFMP = 0.0, XSUP = 0.0, XSLP = 0.0, AC = 0.0;
   SD.FEAV = 0.0;
   const v8 = C.versn[7];
+  const alex = v8 === 'A' || v8 === 'a';
   for (let K = 1; K <= KFXX; K++) {
     G.ABIY[K] = -0.04 + Math.exp(-2.937 + 0.8445 * R.FI[x3(1, K)]);
     if (!(v8 === 'I' || v8 === 'a')) G.ABIY[K] = fmax(0.1, G.ABIY[K]);
     let IDP = 2;
     if (S.DON.GCDKM > 2500.) IDP = 5;
-    const [ADJ, SU, SL, FMP, SUP, SLP] = syssy(C, R.GLAT[K], G.CLCK[K], IDP);
+    const KX = alex ? [0, 1, 3, 5][K] : K;                // SIGDIS_alex: GLAT/CLCK(LX(K))
+    const [ADJ, SU, SL, FMP, SUP, SLP] = syssy(C, R.GLAT[KX], G.CLCK[KX], IDP);
     T.ADJ = ADJ; T.SU = SU; T.SL = SL;
     XADJ = XADJ + ADJ;
     XSU = XSU + SU;
@@ -259,7 +261,7 @@ export function sigdis(C) {
     SD.FEAV = SD.FEAV + R.FI[x3(1, K)];
     AC = AC + G.ABIY[K];
     G.ARTIC[K] = ADJ;
-    GLAV = GLAV + Math.abs(R.GLAT[K]);
+    GLAV = GLAV + Math.abs(R.GLAT[KX]);
   }
   GLAV = GLAV / XKF;
   SD.AGLAT = GLAV;

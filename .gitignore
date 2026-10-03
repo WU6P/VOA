@@ -3,3 +3,6 @@ __pycache__/
 *.pyc
 .DS_Store
 .run/
+validate/rbn/
+validate/data/
+validate/__pycache__/

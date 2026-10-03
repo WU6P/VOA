@@ -31,7 +31,8 @@ export function newSession(opts) {
   const C = {
     S,
     data: opts.data,
-    versn: opts.versn || VERSN,
+    // --absorption-mode=W|I|A|a replaces the 8th character of the version
+    versn: opts.versn || (opts.absorptionMode ? VERSN.slice(0, 7) + opts.absorptionMode : VERSN),
     listing: ' ',
     formfeed: ' ',
     model: '  VOACAP',

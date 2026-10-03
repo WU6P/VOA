@@ -110,8 +110,8 @@ class JSArea:
         self.p = subprocess.Popen(['node', os.path.join(HERE, 'jsareabatch.mjs')], stdin=subprocess.PIPE,
                                   stdout=subprocess.PIPE, text=True, bufsize=1)
 
-    def run(self, voa, name, dump=False, antennas=None, inverse=False):
-        req = {'id': 0, 'voa': voa, 'name': name, 'dump': dump, 'inverse': inverse}
+    def run(self, voa, name, dump=False, antennas=None, inverse=False, mode=None):
+        req = {'id': 0, 'voa': voa, 'name': name, 'dump': dump, 'inverse': inverse, 'mode': mode}
         if antennas:
             req['antennas'] = antennas
         self.p.stdin.write(json.dumps(req) + '\n')
@@ -134,6 +134,7 @@ def main():
     ap.add_argument('--rand-ants', action='store_true')
     ap.add_argument('--stop', type=int, default=0)
     ap.add_argument('--inverse', action='store_true', help='inverse area coverage (inv calc)')
+    ap.add_argument('--mode', default=None, help='absorption mode W, I, A or a')
     ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
     a = ap.parse_args()
     rng = random.Random(a.seed)
@@ -156,7 +157,7 @@ def main():
 
     def ref(i):
         try:
-            return run_area(variant, voas[i], names[i], dumps[i], a.inverse)
+            return run_area(variant, voas[i], names[i], dumps[i], a.inverse, a.mode)
         except Exception as e:  # noqa: BLE001
             return e
     with cf.ThreadPoolExecutor(a.jobs) as ex:
@@ -165,7 +166,7 @@ def main():
     stats, bad = {}, 0
     for i in range(a.n):
         r = refs[i]
-        g = js.run(voas[i], names[i], dump=a.state, antennas=extra or None, inverse=a.inverse)
+        g = js.run(voas[i], names[i], dump=a.state, antennas=extra or None, inverse=a.inverse, mode=a.mode)
         if isinstance(r, Exception):
             k = 'oracle-error' + (' js-error' if 'error' in g else ' js-ok')
         elif 'error' in g:

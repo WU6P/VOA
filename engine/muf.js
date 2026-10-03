@@ -275,7 +275,11 @@ export function xlin(X, XN, YN, NTAB, K) {
 }
 
 // ------------------------------------------------------------------ CURMUF (original)
+// CURMUF -> CURMUF_orig, or CURMUF_alex for absorption mode 'A'/'a' (F2DIS
+// then takes CLAT/CLCK of sample area LX(KS), LX = 2,3,4)
 export function curmuf(C) {
+  const alex = C.versn[7] === 'A' || C.versn[7] === 'a';
+  const lx = (k) => (alex ? [0, 2, 3, 4][k] : k);
   const S = C.S, R = S.RON, M = S.MUFS, E = S.ES, D = S.DON, K = S.CON, IT = S.TIME.IT;
   const FI = R.FI, YI = R.YI, HI = R.HI;
   const { D2R, R2D, PIO2, RZ } = K;
@@ -391,10 +395,10 @@ export function curmuf(C) {
   M.F2MUF[IT] = FOB2;
   DEL2 = DEL * R2D;
   let FREQ = .9 * M.F2MUF[IT];
-  let SIG = f2dis(C, M.F2MUF[IT], D.SSN, R.CLAT[KS], FREQ, S.GEOG.CLCK[KS]);
+  let SIG = f2dis(C, M.F2MUF[IT], D.SSN, R.CLAT[lx(KS)], FREQ, S.GEOG.CLCK[lx(KS)]);
   M.SIGL[3] = fmax(0.01, SIG);
   FREQ = 1.1 * M.F2MUF[IT];
-  SIG = f2dis(C, M.F2MUF[IT], D.SSN, R.CLAT[KS], FREQ, S.GEOG.CLCK[KS]);
+  SIG = f2dis(C, M.F2MUF[IT], D.SSN, R.CLAT[lx(KS)], FREQ, S.GEOG.CLCK[lx(KS)]);
   M.SIGU[3] = fmax(0.01, SIG);
   M.DELMUF[3] = DEL2; M.HPMUF[3] = HPX2; M.HTMUF[3] = HT2; M.FVMUF[3] = FX2; M.AFMUF[3] = 0.0;
   M.NHOPMF[3] = XHOPS;

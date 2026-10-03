@@ -30,7 +30,10 @@ export function gmloss(C) {
 }
 
 // ------------------------------------------------------------------ SETTXR (original)
+const LX5 = [0, 1, 3, 5];
+// SETTXR -> SETTXR_orig, or SETTXR_alex for absorption mode 'A'/'a'
 export function settxr(C) {
+  const alex = C.versn[7] === 'A' || C.versn[7] === 'a';
   const S = C.S, X = S.REFLX, L = S.LOSX, U = S.MUFS, R = S.RON, G = S.GEOG;
   const SD = S.SIGD, E = S.ES, Y = S.RAYS, AM = S.ALLMODE, K0 = S.CON, D = S.DON;
   const FREQ = S.FRQ.FREQ;
@@ -39,13 +42,23 @@ export function settxr(C) {
     const K = S.FRQ.ITXRCP[JJ];
     for (let IA = 1; IA <= 45; IA++) { X.GML[x45(IA, K)] = -999.; X.FHP[x45(IA, K)] = 999.; }
     let haveGood = false;
-    for (let IA = 1; IA <= 45; IA++) {
-      if (X.HPFLX[x45(IA, K)] - 70. < 0) break;              // -> 90 (insert over-the-MUF)
-      const XHPM = DEND / X.GDFLX[x45(IA, K)];
-      if (XHPM - 0.9 < 0) continue;
-      if (X.DELFX[x45(IA, K)] - D.AMIND < 0) continue;
-      haveGood = true;                                        // -> 95
-      break;
+    if (alex) {
+      // SETTXR_alex: mark every bad mode with HPFLX = 0 (a COMMON write)
+      for (let IA = 1; IA <= 45; IA++) {
+        const a = x45(IA, K);
+        const bad = IA > L.IAFTXR[K] || X.HPFLX[a] < 70 || X.DELFX[a] < D.AMIND || (DEND / X.GDFLX[a] - 0.9) < 0;
+        if (bad) X.HPFLX[a] = 0;
+        else haveGood = true;
+      }
+    } else {
+      for (let IA = 1; IA <= 45; IA++) {
+        if (X.HPFLX[x45(IA, K)] - 70. < 0) break;              // -> 90 (insert over-the-MUF)
+        const XHPM = DEND / X.GDFLX[x45(IA, K)];
+        if (XHPM - 0.9 < 0) continue;
+        if (X.DELFX[x45(IA, K)] - D.AMIND < 0) continue;
+        haveGood = true;                                        // -> 95
+        break;
+      }
     }
     if (!haveGood) {
       const IM = U.MODMUF;
@@ -58,7 +71,8 @@ export function settxr(C) {
       X.GDFLX[x45(1, K)] = D.GCDKM / XHOP;
       X.IMODE[x45(1, K)] = U.MODMUF;
     }
-    const BC = Math.pow(FREQ + G.GYZ[K], 1.98);
+    const GYZK = G.GYZ[alex ? LX5[K] : K];             // Alex: GYZ(LX(K)), LX = 1,3,5
+    const BC = Math.pow(FREQ + GYZK, 1.98);
     const AC = 677.2 * G.ABIY[K];
     for (let IA = 1; IA <= 45; IA++) {
       const a = x45(IA, K);
@@ -67,7 +81,7 @@ export function settxr(C) {
       L.ADVX[a] = 1000.;
       L.GRLOSX[a] = 0.0;
       if (X.HPFLX[a] < 70.) continue;
-      if (X.DELFX[a] < D.AMIND) continue;
+      if (!alex && X.DELFX[a] < D.AMIND) continue;      // removed in SETTXR_alex
       const DEL = X.DELFX[a] * K0.D2R;
       const CDEL = Math.cos(DEL);
       if (!(R.FI[x3(1, K)] < X.FVFLX[a])) {
@@ -85,7 +99,7 @@ export function settxr(C) {
         const ADX = SD.AFE + SD.BFE * Math.log(XV);
         SINP = K0.RZ * CDEL / (K0.RZ + X.HPFLX[a]);
         SECP = 1. / Math.sqrt(1. - SINP * SINP);
-        L.ADVX[a] = SECP * X.AFFLX[a] * (Math.pow(X.FVFLX[a] + G.GYZ[K], 1.98) + XNSQ) / (BC + XNSQ) + ADX;
+        L.ADVX[a] = SECP * X.AFFLX[a] * (Math.pow(X.FVFLX[a] + GYZK, 1.98) + XNSQ) / (BC + XNSQ) + ADX;
         L.AOFX[a] = 0.0;
       } else {
         const XNSQ = 10.2;
@@ -94,7 +108,7 @@ export function settxr(C) {
         L.ANDVX[a] = SECP * AC / (BC + XNSQ);
         SINP = K0.RZ * CDEL / (K0.RZ + X.HPFLX[a]);
         SECP = 1. / Math.sqrt(1. - SINP * SINP);
-        L.ADVX[a] = SECP * X.AFFLX[a] * (Math.pow(X.FVFLX[a] + G.GYZ[K], 1.98) + XNSQ) / (BC + XNSQ);
+        L.ADVX[a] = SECP * X.AFFLX[a] * (Math.pow(X.FVFLX[a] + GYZK, 1.98) + XNSQ) / (BC + XNSQ);
         L.AOFX[a] = 0.0;
         if (E.FS[x3(2, K)] > 0.) {
           let FSDEAD = Y.IFOB[xfob(1, 3, K)];
@@ -133,16 +147,25 @@ export function settxr(C) {
 }
 
 // ------------------------------------------------------------------ SELTXR (original)
+// SELTXR -> SELTXR_orig, or SELTXR_alex for absorption mode 'A'/'a'
 export function seltxr(C) {
+  const alex = C.versn[7] === 'A' || C.versn[7] === 'a';
   const S = C.S, X = S.REFLX, L = S.LOSX, LP = S.LPATH, D = S.DON;
   for (let JJ = 1; JJ <= 2; JJ++) {
     const K = S.FRQ.ITXRCP[JJ];
     const DEND = fmin(D.GCDKM, 4000.);
+    let XHPM, IHOP, bail = false;
+    if (alex) {
+      // SELTXR_alex: the first mode with HPFLX >= 70 (SETTXR_alex zeroed the
+      // bad ones); if there is none LTXRGM(JJ) keeps its previous value (sic)
+      for (let IA = 1; IA <= 45; IA++) if (X.HPFLX[x45(IA, K)] >= 70.) { LP.LTXRGM[JJ] = IA; break; }
+      XHPM = DEND / X.GDFLX[x45(LP.LTXRGM[JJ], K)];
+      IHOP = ftrunc(XHPM);
+    } else {
     LP.LTXRGM[JJ] = 1;
     // label 105
-    let XHPM = DEND / X.GDFLX[x45(LP.LTXRGM[JJ], K)];
-    let IHOP = ftrunc(XHPM);
-    let bail = false;
+    XHPM = DEND / X.GDFLX[x45(LP.LTXRGM[JJ], K)];
+    IHOP = ftrunc(XHPM);
     if (XHPM - 0.9 < 0) {
       for (;;) {                                    // label 110
         LP.LTXRGM[JJ] = LP.LTXRGM[JJ] + 1;
@@ -151,6 +174,7 @@ export function seltxr(C) {
         if (X.DELFX[x45(LP.LTXRGM[JJ], K)] - D.AMIND < 0) continue;
         break;                                       // -> 115 (XHPM/IHOP of mode 1, sic)
       }
+    }
     }
     if (bail) {                                                   // label 95
       LP.LTXRGM[JJ] = LP.LTXRGM[JJ] - 1;
@@ -178,7 +202,7 @@ export function seltxr(C) {
         if (X.HPFLX[a] - 70. <= 0) continue;
         const XHOP = DEND / X.GDFLX[a];
         IHOP = ftrunc(XHOP);
-        if (XHOP - 0.9 < 0) continue;
+        if (!alex && XHOP - 0.9 < 0) continue;            // removed in SELTXR_alex
         const HOPX2 = IHOP;
         let YHOP = XHOP - HOPX2;
         if (aif(YHOP - 0.5) > 0) YHOP = 1. - YHOP;

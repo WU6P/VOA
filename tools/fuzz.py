@@ -174,6 +174,7 @@ def make_deck(rng, methods, ants=None):
 
 RICH = False
 CARDS = False
+MODE = None
 GRAPH_METHODS = [3, 4, 5, 6, 8, 9, 10, 11, 26, 27, 28, 29, 1, 7, 20, 30, 31]
 
 
@@ -285,7 +286,7 @@ class JS:
                                   stdout=subprocess.PIPE, text=True, bufsize=1)
 
     def run(self, deck, dump=False, antennas=None):
-        req = {'id': 0, 'deck': deck, 'dump': dump}
+        req = {'id': 0, 'deck': deck, 'dump': dump, 'mode': MODE}
         if antennas:
             req['antennas'] = antennas
         self.p.stdin.write(json.dumps(req) + '\n')
@@ -335,6 +336,7 @@ def main():
     ap.add_argument('--keep', default=os.path.join(ROOT, 'ref', 'fuzz_fail'))
     ap.add_argument('--r4', action='store_true', help='also measure float32 oracle noise')
     ap.add_argument('--ants', default='', help='comma list of antenna files (relative to antennas/) to draw Tx/Rx from')
+    ap.add_argument('--mode', default=None, help='absorption mode W, I, A or a (--absorption-mode)')
     ap.add_argument('--cards', action='store_true', help='with --rich: add the rarely used input cards')
     ap.add_argument('--rich', action='store_true', help='vary TIME/MONTH/LINEMAX, add OUTGRAPH and second runs')
     ap.add_argument('--rand-ants', default='', help='comma list of sample files to perturb into random antennas')
@@ -345,7 +347,8 @@ def main():
     a = ap.parse_args()
     methods = [int(x) for x in a.methods.split(',')]
     rng = random.Random(a.seed)
-    global RICH, CARDS
+    global RICH, CARDS, MODE
+    MODE = a.mode
     RICH = a.rich or a.cards
     CARDS = a.cards
     ants = [x for x in a.ants.split(',') if x]
@@ -366,7 +369,7 @@ def main():
     if a.state:
         return state_mode(a, decks)
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        refs = list(ex.map(lambda d: _safe(oracle_run, a.oracle, d, None, True), decks))
+        refs = list(ex.map(lambda d: _safe(oracle_run, a.oracle, d, None, True, a.mode), decks))
         r4s = list(ex.map(lambda d: _safe(oracle_run, 'r4', d), decks)) if a.r4 else None
     js = JS()
     stats = {}
@@ -410,7 +413,7 @@ def state_mode(a, decks):
     d = tempfile.mkdtemp(prefix='fuzzstate_')
     paths = [os.path.join(d, 'ref%05d.dump' % i) for i in range(len(decks))]
     with cf.ThreadPoolExecutor(a.jobs) as ex:
-        list(ex.map(lambda i: _safe(oracle_run, 'dbgv', decks[i], paths[i]), range(len(decks))))
+        list(ex.map(lambda i: _safe(oracle_run, 'dbgv', decks[i], paths[i], False, a.mode), range(len(decks))))
     js = JS()
     bad = 0
     worst = 0.0
