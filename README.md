@@ -53,6 +53,24 @@ const { vg } = runArea(voaText, 'my.voa', { data: loadData() });  // .vg1 … gr
   voacapl doesn't ship. ICEPAC and REC533 themselves aren't in voacapl
   either: there, those area models only change the deck format.
 
+## Tests
+
+```bash
+npm test        # ~15 s, no Fortran needed
+```
+
+`tests/golden/golden.json.gz` (1.8 MB) holds 128 inputs and what the Fortran
+produced for them:
+- 98 point-to-point decks (every METHOD, every shipped antenna, perturbed and
+  synthesised antennas, absorption modes, S/I, ZONES);
+- 17 area runs, 6 distance/time plots, 4 batch runs and 3 batch area runs.
+
+The tests compare every output file byte for byte. For 57 of the cases they
+also compare a SHA-256 digest of the full COMMON-block state at every
+checkpoint. Changing one constant in the noise model by 1 part in 10^8
+fails 17 of them. `npm run golden` (`tools/make_golden.py`) regenerates the
+file from the oracles in `ref/`.
+
 ## How parity is proven
 
 The reference is `jawatson/voacapl` @ `c12a98b` (in `ref/`, untracked;

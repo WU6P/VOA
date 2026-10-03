@@ -236,3 +236,18 @@
 - Proof: tools/fuzz_ciraf.py (kinds si, zones, area, model, abatch).
   Each case runs in a fresh /tmp/ciXXXX/run with a database sibling, with
   and without a dummy cirafp.max.
+
+## Golden tests (item 5, 2026-10-03)
+- tests/golden/golden.json.gz: 128 fixed-seed cases from the fuzz
+  generators, with the oracle outputs. 57 of them also store a digest of the
+  full state dump.
+- The digest replays the delta-encoded dump. At each checkpoint it hashes the
+  tag, then 'BLOCK NAME i bits' for every variable whose value really
+  changed, sorted. NaN equals NaN and -0 equals 0, because JS prints NaN at
+  every checkpoint while its toExponential drops the sign of -0. Python
+  (tools/make_golden.py) and JS (tests/golden_lib.mjs) compute it the same
+  way.
+- A case that sets C.ub (stack garbage in the Fortran) skips the state
+  digest, as the fuzzers do; its output text is still compared.
+- `node --test tests/` fails on Node 24 (a directory is not a test file), so
+  npm test globs 'tests/*.test.mjs'.
