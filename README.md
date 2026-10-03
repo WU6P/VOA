@@ -17,6 +17,17 @@ The page has two tabs:
 - **Area map**: an azimuthal-equidistant coverage map of REL, SNR, field
   strength, signal, MUF or SNRxx around the transmitter.
 
+For hams:
+- A station can be typed as a **Maidenhead grid** (`CM87xi`), a
+  **callsign** (`JA1XYZ`, `KH6LC`, `VE7CC`; hamcore's DXCC resolution, with
+  US/Canadian call-area centres) or `lat, lon`.
+- **Mode presets** set the required SNR, with its basis shown:
+  - CW 38 dB-Hz, fitted to RBN skimmer spots in `validate/`;
+  - SSB 48 dB-Hz;
+  - FT8 13 dB-Hz, WSJT-X's −21 dB in 2.5 kHz.
+- **Band chips** put a frequency in that mode's segment of each band.
+- The area map can run **all 24 hours** and play them as an animation.
+
 All computation happens in a Web Worker in the page; the server only hands
 out files.
 

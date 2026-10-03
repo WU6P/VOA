@@ -73,6 +73,20 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
 .legend canvas { width: 220px; height: 12px; border-radius: 3px; }
 .readout { font-size: 13px; min-height: 1.4em; font-variant-numeric: tabular-nums; }
 .note { font-size: 12.5px; color: var(--muted); }
+.locnote { font-size: 12.5px; color: var(--muted); min-height: 0; margin-top: -4px; }
+.locnote:empty { display: none; }
+.locnote.err { color: var(--warn); }
+.presets { display: grid; grid-template-columns: 62px minmax(0, 1fr); align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chips button { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px;
+  padding: 3px 9px; font: inherit; font-size: 12.5px; cursor: pointer; font-variant-numeric: tabular-nums; }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.chips button:disabled { opacity: .4; cursor: default; }
+label.check { display: flex; align-items: center; gap: 8px; color: var(--ink); }
+label.check input { width: auto; }
+#anim[hidden] { display: none; }
+#anim input[type=range] { flex: 1 1 160px; width: auto; min-width: 120px; padding: 0; }
+.tnum { font-variant-numeric: tabular-nums; min-width: 5.5em; }
 .key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; vertical-align: -1px; margin: 0 3px 0 8px; }
 </style>
 </head>
@@ -89,11 +103,15 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
 <section class="tab on" id="p2p" role="tabpanel" aria-labelledby="t-p2p">
   <form id="f-p2p" autocomplete="off">
     <fieldset><legend>Transmitter</legend>
+      <label>Grid, callsign or lat, lon<input name="tloc" placeholder="CM87, WU6P or 37.3, -121.9" autocapitalize="characters" spellcheck="false"></label>
+      <div class="locnote" data-for="tloc" role="status"></div>
       <label>Name<input name="tname" value="SAN JOSE CA"></label>
       <div class="row"><label>Latitude °<input name="tlat" type="number" step="any" value="37.34"></label>
       <label>Longitude ° (E+)<input name="tlon" type="number" step="any" value="-121.89"></label></div>
     </fieldset>
     <fieldset><legend>Receiver</legend>
+      <label>Grid, callsign or lat, lon<input name="rloc" placeholder="CM87, WU6P or 37.3, -121.9" autocapitalize="characters" spellcheck="false"></label>
+      <div class="locnote" data-for="rloc" role="status"></div>
       <label>Name<input name="rname" value="TOKYO"></label>
       <div class="row"><label>Latitude °<input name="rlat" type="number" step="any" value="35.68"></label>
       <label>Longitude ° (E+)<input name="rlon" type="number" step="any" value="139.69"></label></div>
@@ -104,6 +122,9 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
       <label>SSN<input name="ssn" type="number" min="0" max="300" value="100"></label></div>
     </fieldset>
     <fieldset><legend>Station</legend>
+      <div class="presets"><span>Mode</span><div class="chips" data-modes></div></div>
+      <div class="presets"><span>Bands, m</span><div class="chips" data-bands="multi"></div></div>
+      <p class="note modebasis" style="margin:0"></p>
       <label>Frequencies, MHz (up to 11)<input name="freqs" value="3.6 7.1 10.1 14.1 18.1 21.1 24.9 28.4"></label>
       <div class="row"><label>TX power, kW<input name="power" type="number" step="any" value="0.1"></label>
       <label>TX bearing °<input name="tbeam" type="number" step="any" value="0"></label></div>
@@ -141,6 +162,8 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
 <section class="tab" id="area" role="tabpanel" aria-labelledby="t-area">
   <form id="f-area" autocomplete="off">
     <fieldset><legend>Transmitter (map centre)</legend>
+      <label>Grid, callsign or lat, lon<input name="tloc" placeholder="CM87, WU6P or 37.3, -121.9" autocapitalize="characters" spellcheck="false"></label>
+      <div class="locnote" data-for="tloc" role="status"></div>
       <label>Name<input name="tname" value="SAN JOSE CA"></label>
       <div class="row"><label>Latitude °<input name="tlat" type="number" step="any" value="37.34"></label>
       <label>Longitude ° (E+)<input name="tlon" type="number" step="any" value="-121.89"></label></div>
@@ -153,8 +176,12 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
       <div class="row3"><label>Month<input name="month" type="number" min="1" max="12" value="10"></label>
       <label>SSN<input name="ssn" type="number" min="0" max="300" value="100"></label>
       <label>Hour UT<input name="hour" type="number" min="1" max="24" value="22"></label></div>
+      <div class="presets"><span>Mode</span><div class="chips" data-modes></div></div>
+      <div class="presets"><span>Band, m</span><div class="chips" data-bands="one"></div></div>
+      <p class="note modebasis" style="margin:0"></p>
       <div class="row"><label>Frequency, MHz<input name="freq" type="number" step="any" value="14.1"></label>
       <label>Range, km<select name="range"><option value="4000">4 000</option><option value="8000">8 000</option><option value="12000">12 000</option><option value="19000" selected>whole Earth</option></select></label></div>
+      <label class="check"><input type="checkbox" name="anim"> All 24 hours, as an animation</label>
       <label>Grid<select name="grid"><option value="21">21 × 21 (fast)</option><option value="41" selected>41 × 41</option><option value="61">61 × 61</option><option value="91">91 × 91 (slow)</option></select></label>
     </fieldset>
     <details><summary>System</summary>
@@ -178,6 +205,11 @@ canvas { width: 100%; height: auto; display: block; border-radius: 8px; border: 
         <option value="MUF">MUF, MHz</option><option value="SNRxx">SNR at 90% of days</option>
       </select>
       <button type="button" id="dl-vg" disabled>Download .vg</button><button type="button" id="dl-voa" disabled>Download .voa</button>
+    </div>
+    <div class="bar" id="anim" hidden>
+      <button type="button" id="play" aria-label="Play">▶</button>
+      <input type="range" id="hour" min="1" max="24" value="1" aria-label="Hour UT">
+      <span id="hourlbl" class="tnum"></span>
     </div>
     <div class="mapwrap"><canvas id="map" width="760" height="760" aria-label="Area coverage map"></canvas></div>
     <div class="legend" id="legend"></div>

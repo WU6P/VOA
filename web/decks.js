@@ -27,6 +27,29 @@ export const METHODS = [
   { v: 2, label: '2 — ionograms' },
 ];
 
+// Ham bands VOACAP covers (2-30 MHz), with a frequency in each mode's segment
+export const BANDS = [
+  { band: '80', cw: 3.530, ssb: 3.750, ft8: 3.573 },
+  { band: '60', cw: 5.3585, ssb: 5.3305, ft8: 5.357 },
+  { band: '40', cw: 7.030, ssb: 7.150, ft8: 7.074 },
+  { band: '30', cw: 10.115, ssb: null, ft8: 10.136 },
+  { band: '20', cw: 14.030, ssb: 14.250, ft8: 14.074 },
+  { band: '17', cw: 18.080, ssb: 18.140, ft8: 18.100 },
+  { band: '15', cw: 21.030, ssb: 21.300, ft8: 21.074 },
+  { band: '12', cw: 24.900, ssb: 24.950, ft8: 24.915 },
+  { band: '10', cw: 28.030, ssb: 28.400, ft8: 28.074 },
+];
+// Required SNR (VOACAP's REQ. SNR, dB in 1 Hz) per mode, and where it comes from
+export const MODES = [
+  { id: 'cw', label: 'CW', snr: 38, basis: '38 dB-Hz: what VOACAP needed to predict RBN skimmer spots of the NCDXF beacons (Sept 2026, validate/)' },
+  { id: 'ssb', label: 'SSB', snr: 48, basis: '48 dB-Hz = 14 dB in 2.4 kHz, a usable voice channel' },
+  { id: 'ft8', label: 'FT8', snr: 13, basis: "13 dB-Hz = −21 dB in 2.5 kHz, WSJT-X's decode limit" },
+];
+/** frequencies for the chosen bands in a mode's segment (bands with no segment are skipped) */
+export function bandFreqs(bands, mode) {
+  return BANDS.filter((b) => bands.includes(b.band) && b[mode] !== null).map((b) => b[mode]);
+}
+
 export function validate(p) {
   const errs = [];
   const rng = (v, lo, hi, what) => { if (!(Number.isFinite(v) && v >= lo && v <= hi)) errs.push(`${what} must be ${lo} … ${hi}`); };
@@ -78,6 +101,9 @@ const lonStr = (v) => Math.abs(v).toFixed(2) + (v >= 0 ? 'E' : 'W');
 
 /** Area-coverage input file (.voa), as the VOACAP area GUI writes it. */
 export function areaVoa(p) {
+  // one plot per hour in p.hours (up to 25), else the single p.hour
+  const hours = p.hours || [p.hour];
+  const each = (v) => hours.map(() => v);
   const pad9 = (a) => { const r = a.slice(); while (r.length < 9) r.push(0); return r; };
   const R = p.range;
   const L = [];
@@ -92,10 +118,10 @@ export function areaVoa(p) {
   L.push('Gridsize :' + String(p.grid).padStart(5) + '    0');
   L.push('Method   :' + String(p.method || 30).padStart(5));
   L.push('Coeffs   :' + (p.coeffs || 'CCIR'));
-  L.push('Months   :' + pad9([p.month]).map((m) => F(m, 7, 2)).join(''));
-  L.push('Ssns     :' + pad9([Math.round(p.ssn)]).map((v) => String(v).padStart(7)).join(''));
-  L.push('Hours    :' + pad9([p.hour]).map((v) => String(v).padStart(7)).join(''));
-  L.push('Freqs    :' + pad9([p.freq]).map((v) => F(v, 7, 3)).join(''));
+  L.push('Months   :' + pad9(each(p.month)).map((m) => F(m, 7, 2)).join(''));
+  L.push('Ssns     :' + pad9(each(Math.round(p.ssn))).map((v) => String(v).padStart(7)).join(''));
+  L.push('Hours    :' + pad9(hours).map((v) => String(v).padStart(7)).join(''));
+  L.push('Freqs    :' + pad9(each(p.freq)).map((v) => F(v, 7, 3)).join(''));
   L.push('System   :' + String(p.noise).padStart(5) + F(p.minAngle, 10, 3) + String(Math.round(p.reqRel)).padStart(5)
     + String(Math.round(p.reqSnr)).padStart(5) + F(3, 10, 3) + F(0.1, 10, 3));
   L.push('Fprob    : 1.00 1.00 1.00 0.00');

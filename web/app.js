@@ -1,4 +1,5 @@
-import { p2pDeck, areaVoa, parseVg, validate, NOISE, METHODS } from './decks.js';
+import { p2pDeck, areaVoa, parseVg, validate, NOISE, METHODS, BANDS, MODES, bandFreqs } from './decks.js';
+import { parseStation, setHamData, hasHamData } from './hamloc.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -7,8 +8,18 @@ const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
 let seq = 0;
 const pending = new Map();
-worker.onmessage = (e) => { const p = pending.get(e.data.id); if (p) { pending.delete(e.data.id); p(e.data); } };
-const call = (msg) => new Promise((res) => { const id = ++seq; pending.set(id, res); worker.postMessage({ ...msg, id }); });
+worker.onmessage = (e) => {
+  const p = pending.get(e.data.id);
+  if (!p) return;
+  if (e.data.frame) { if (p.onFrame) p.onFrame(e.data.frame); return; }   // progress, more to come
+  pending.delete(e.data.id);
+  p.res(e.data);
+};
+const call = (msg, onFrame = null) => new Promise((res) => {
+  const id = ++seq;
+  pending.set(id, { res, onFrame });
+  worker.postMessage({ ...msg, id });
+});
 
 // ------------------------------------------------------------ tabs
 for (const b of $$('nav button')) {
@@ -37,6 +48,84 @@ function common(f) {
     reqRel: num(f, 'reqRel'), reqSnr: num(f, 'reqSnr'), coeffs: f.elements.coeffs.value,
   };
 }
+// ------------------------------------------------------------ station locators
+// A grid, "lat, lon" or a callsign (hamcore's resolution, web/hamloc.js) fills
+// the latitude and longitude fields.  The callsign tables load on first use.
+let hamLoad = null;
+const loadHam = () => hamLoad || (hamLoad = Promise.all(['ham/dxcc.json', 'ham/itu.json']
+  .map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })))
+  .then(([d, i]) => setHamData(d, i)).catch((e) => { hamLoad = null; throw e; }));
+const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
+async function applyLocator(inp) {
+  const f = inp.form, pre = inp.name[0], note = $(`.locnote[data-for="${inp.name}"]`, f);
+  const txt = inp.value.trim();
+  note.classList.remove('err');
+  if (!txt) { note.textContent = ''; return true; }
+  let r = parseStation(txt);
+  if (r.error === 'callsign data not loaded') {
+    try { await loadHam(); } catch (e) { r = { error: 'could not load callsign data (' + e.message + ')' }; }
+    if (hasHamData()) r = parseStation(txt);
+  }
+  if (r.error) { note.textContent = r.error; note.classList.add('err'); return false; }
+  f.elements[pre + 'lat'].value = +r.lat.toFixed(4);
+  f.elements[pre + 'lon'].value = +r.lon.toFixed(4);
+  if (r.what !== 'position') f.elements[pre + 'name'].value = txt.toUpperCase().slice(0, 20);
+  note.textContent = `${r.what}: ${fmtLL(r.lat, r.lon)}`;
+  if (f.id === 'f-area') drawMap();
+  return true;
+}
+for (const inp of $$('input[name$="loc"]')) {
+  inp.addEventListener('change', () => applyLocator(inp));
+  inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyLocator(inp); } });
+}
+const applyLocators = async (f) => (await Promise.all($$('input[name$="loc"]', f).map(applyLocator))).every(Boolean);
+
+// ------------------------------------------------------------ mode and band presets
+function presets(f) {
+  const modesEl = $('[data-modes]', f), bandsEl = $('[data-bands]', f), basis = $('.modebasis', f);
+  const multi = bandsEl.dataset.bands === 'multi';
+  const freqEl = multi ? f.elements.freqs : f.elements.freq;
+  let mode = null, bands = new Set();
+  modesEl.innerHTML = MODES.map((m) => `<button type="button" data-mode="${m.id}" aria-pressed="false">${m.label}</button>`).join('');
+  bandsEl.innerHTML = BANDS.map((b) => `<button type="button" data-band="${b.band}" aria-pressed="false">${b.band}</button>`).join('');
+  const sync = () => {
+    for (const b of $$('[data-mode]', modesEl)) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+    for (const b of $$('[data-band]', bandsEl)) {
+      b.setAttribute('aria-pressed', String(bands.has(b.dataset.band)));
+      b.disabled = mode !== null && BANDS.find((x) => x.band === b.dataset.band)[mode] === null;
+    }
+    const m = MODES.find((x) => x.id === mode);
+    basis.textContent = m ? `Required SNR ${m.basis}.` : '';
+  };
+  const fill = () => {
+    const fr = bandFreqs([...bands], mode || 'cw');
+    if (multi) freqEl.value = fr.join(' ');
+    else if (fr.length) freqEl.value = fr[0];
+  };
+  modesEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-mode]');
+    if (!b) return;
+    mode = b.dataset.mode;
+    f.elements.reqSnr.value = MODES.find((x) => x.id === mode).snr;
+    for (const k of [...bands]) if (BANDS.find((x) => x.band === k)[mode] === null) bands.delete(k);
+    if (bands.size) fill();
+    sync();
+  });
+  bandsEl.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-band]');
+    if (!b || b.disabled) return;
+    const k = b.dataset.band;
+    if (multi) { if (bands.has(k)) bands.delete(k); else bands.add(k); } else bands = new Set([k]);
+    fill();
+    sync();
+  });
+  f.elements.reqSnr.addEventListener('input', () => { mode = null; sync(); });   // a typed SNR is custom
+  freqEl.addEventListener('input', () => { bands.clear(); sync(); });
+  sync();
+}
+presets($('#f-p2p'));
+presets($('#f-area'));
+
 function status(id, text, err = false) { const s = $(id); s.textContent = text; s.classList.toggle('err', err); }
 function download(name, text) {
   const a = document.createElement('a');
@@ -51,6 +140,7 @@ let lastOut = '', lastDeck = '';
 $('#f-p2p').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
+  if (!(await applyLocators(f))) return status('#s-p2p', 'Check the station location.', true);
   const p = { ...common(f), year: num(f, 'year'), rname: f.elements.rname.value, rlat: num(f, 'rlat'), rlon: num(f, 'rlon'),
     freqs: f.elements.freqs.value.split(/[\s,]+/).filter(Boolean).map(Number),
     method: parseInt(f.elements.method.value, 10), longPath: f.elements.path.value === 'L' };
@@ -138,29 +228,67 @@ function aeProject(lat0, lon0, lat, lon) {
 $('#f-area').addEventListener('submit', async (e) => {
   e.preventDefault();
   const f = e.target;
+  if (!(await applyLocators(f))) return status('#s-area', 'Check the station location.', true);
+  const anim = f.elements.anim.checked;
   const p = { ...common(f), hour: Math.round(num(f, 'hour')), freq: num(f, 'freq'),
     range: parseFloat(f.elements.range.value), grid: parseInt(f.elements.grid.value, 10), method: 30 };
+  if (anim) p.hours = Array.from({ length: 24 }, (_, i) => i + 1);
   const errs = validate(p);
-  if (!(p.hour >= 1 && p.hour <= 24)) errs.push('Hour must be 1 … 24');
+  if (!anim && !(p.hour >= 1 && p.hour <= 24)) errs.push('Hour must be 1 … 24');
   if (errs.length) return status('#s-area', errs.join('; '), true);
   const btn = $('button[type=submit]', f);
   btn.disabled = true;
-  status('#s-area', `Running ${p.grid * p.grid} grid points…`);
+  stopPlay();
+  frames = [];
+  const nplots = anim ? 24 : 1;
+  status('#s-area', `Running ${p.grid * p.grid} grid points${anim ? ' × 24 hours' : ''}…`);
   lastVoa = areaVoa(p);
-  const r = await call({ kind: 'area', voa: lastVoa, name: 'webarea.voa' });
+  areaP = p;
+  $('#anim').hidden = !anim;
+  const t0 = performance.now();
+  const r = await call({ kind: 'area', voa: lastVoa, name: 'webarea.voa' }, ([n, name, text]) => {
+    if (!text) return;
+    frames[n - 1] = { name, text, grid: parseVg(text), hour: anim ? p.hours[n - 1] : p.hour };
+    if (anim) {
+      status('#s-area', `Hour ${n} of 24 done (${((performance.now() - t0) / 1000).toFixed(0)} s)…`);
+      showFrame(n - 1);
+    }
+  });
   btn.disabled = false;
   if (r.error) return status('#s-area', 'VOACAP stopped: ' + r.error, true);
-  if (r.stopped || !r.vg[0] || !r.vg[0][1]) return status('#s-area', 'VOACAP stopped: ' + (r.stopped || 'no output'), true);
-  lastVg = r.vg[0][1];
+  if (r.stopped || !frames.length) return status('#s-area', 'VOACAP stopped: ' + (r.stopped || 'no output'), true);
   $('#dl-vg').disabled = false;
   $('#dl-voa').disabled = false;
-  grid = parseVg(lastVg);
-  areaP = p;
-  status('#s-area', `${grid.cells.length} points in ${(r.ms / 1000).toFixed(1)} s. ${grid.label.trim()}`);
-  drawMap();
+  showFrame(0);
+  status('#s-area', `${grid.cells.length} points${nplots > 1 ? ' × ' + frames.length + ' hours' : ''} in ${(r.ms / 1000).toFixed(1)} s. `
+    + (anim ? 'Press ▶ or drag the slider.' : grid.label.trim()));
 });
+
+// ------------------------------------------------------------ 24-hour animation
+let frames = [], cur = 0, timer = null;
+$('#f-area').elements.anim.addEventListener('change', (e) => { $('#f-area').elements.hour.disabled = e.target.checked; });
+function showFrame(k) {
+  if (!frames[k]) return;
+  cur = k;
+  grid = frames[k].grid;
+  lastVg = frames[k].text;
+  const sl = $('#hour');
+  sl.max = String(Math.max(1, frames.filter(Boolean).length));
+  sl.value = String(k + 1);
+  $('#hourlbl').textContent = `${String(frames[k].hour).padStart(2, '0')} UT`;
+  drawMap();
+}
+function stopPlay() { if (timer) { clearInterval(timer); timer = null; } $('#play').textContent = '▶'; $('#play').setAttribute('aria-label', 'Play'); }
+$('#play').addEventListener('click', () => {
+  if (timer) return stopPlay();
+  if (frames.length < 2) return;
+  $('#play').textContent = '⏸';
+  $('#play').setAttribute('aria-label', 'Pause');
+  timer = setInterval(() => showFrame((cur + 1) % frames.filter(Boolean).length), 700);
+});
+$('#hour').addEventListener('input', (e) => { stopPlay(); showFrame(parseInt(e.target.value, 10) - 1); });
 $('#param').addEventListener('change', drawMap);
-$('#dl-vg').addEventListener('click', () => lastVg && download('webarea.vg1', lastVg));
+$('#dl-vg').addEventListener('click', () => lastVg && download(frames[cur] ? frames[cur].name : 'webarea.vg1', lastVg));
 $('#dl-voa').addEventListener('click', () => lastVoa && download('webarea.voa', lastVoa));
 
 function css(v) { return getComputedStyle(document.documentElement).getPropertyValue(v).trim(); }

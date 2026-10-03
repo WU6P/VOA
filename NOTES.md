@@ -261,3 +261,17 @@
   change) or sit far above the MUF, below -250 dB.
 - Area .vg parsing must keep only nf=1 grid rows (170 chars). Area METHODs
   such as 25 print whole p2p tables into the .vg.
+
+## Ham inputs (item 8, 2026-10-03)
+- web/hamloc.js is a line-for-line port of hamcore/locate.py: locate_call,
+  maiden_to_latlon, parse_qth. web/ham/{dxcc,itu}.json are verbatim hamcore
+  copies (tools/sync_hamcore.py, hashes in web/ham/SOURCE). hamcore builds
+  its DXCC map from entity prefixes first, then `lookup`; logan's logcore.js
+  uses `lookup` only, so it is not the right file to copy.
+- tests/hamloc.test.mjs compares against hamcore's own answers for 2614 calls
+  (2500 real RBN calls plus the call-area-split cases). All identical.
+- A 24-hour area run is one .voa with 24 plots (Hours 1..24). runArea's
+  opts.onVg streams each .vgN to the page. Each plot is byte-identical to
+  the single-hour run (checked for all 24 hours).
+- tools/web_check.mjs drives the page in headless Chrome (CDP helpers from
+  ../clickthrough): locators, presets, a p2p run and the animation.

@@ -1,0 +1,99 @@
+// Functional check of the web page in headless Chrome (dev tool: uses the
+// CDP helpers from ../clickthrough).  Serves the repo on a free port, then
+// drives the locators, mode/band presets, a point-to-point run and a 24-hour
+// area animation, and checks what the page shows.
+//
+//     node tools/web_check.mjs
+import { Browser, sleep } from '../../clickthrough/lib/cdp.mjs';
+import { serveStatic } from '../../clickthrough/lib/serve.mjs';
+import { fileURLToPath } from 'node:url';
+import path from 'node:path';
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
+const srv = await serveStatic(root);
+const browser = await Browser.launch();
+const page = await browser.newPage();
+const errors = [];
+page.on((m) => {
+  if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') errors.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+});
+await page.send('Runtime.enable');
+await page.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 900, deviceScaleFactor: 1, mobile: false });
+await page.send('Page.navigate', { url: srv.url + '/web/' });
+const until = async (expr, ms = 60000) => {
+  for (let t = 0; t < ms; t += 200) { if (await page.eval(`return !!(${expr});`).catch(() => false)) return true; await sleep(200); }
+  throw new Error('timed out waiting for ' + expr);
+};
+let fails = 0;
+const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) fails++; };
+await until("document.querySelector('select[name=tant]') && document.querySelector('select[name=tant]').options.length > 10");
+
+// locators: callsign, grid, lat/lon, nonsense
+const setLoc = (form, name, v) => page.eval(`const i = document.querySelector('#${form} input[name=${name}]');
+  i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 600));
+  const f = i.form, p = '${name[0]}';
+  return { lat: f.elements[p + 'lat'].value, lon: f.elements[p + 'lon'].value, name: f.elements[p + 'name'].value,
+    note: document.querySelector('#${form} .locnote[data-for=${name}]').textContent,
+    err: document.querySelector('#${form} .locnote[data-for=${name}]').classList.contains('err') };`);
+let r = await setLoc('f-p2p', 'rloc', 'JA1XYZ');
+ok(!r.err && Math.abs(r.lat - 35.7) < 2 && Math.abs(r.lon - 139.7) < 3 && /Japan/.test(r.note) && r.name === 'JA1XYZ', `callsign JA1XYZ -> ${r.lat}, ${r.lon} "${r.note}"`);
+r = await setLoc('f-p2p', 'tloc', 'CM87xi');
+ok(!r.err && Math.abs(+r.lat - 37.35) < 0.1 && Math.abs(+r.lon + 122.04) < 0.1, `grid CM87xi -> ${r.lat}, ${r.lon} "${r.note}"`);
+r = await setLoc('f-p2p', 'tloc', '37.34, -121.89');
+ok(!r.err && +r.lat === 37.34 && +r.lon === -121.89, `lat,lon -> ${r.lat}, ${r.lon}`);
+r = await setLoc('f-p2p', 'rloc', 'not a place');
+ok(r.err, `nonsense rejected: "${r.note}"`);
+await setLoc('f-p2p', 'rloc', 'JA1XYZ');
+
+// presets: FT8 + 20/40/30 m
+r = await page.eval(`const f = document.querySelector('#f-p2p');
+  f.querySelector('[data-mode=ft8]').click();
+  for (const b of ['40', '30', '20']) f.querySelector('[data-band="' + b + '"]').click();
+  return { snr: f.elements.reqSnr.value, freqs: f.elements.freqs.value, basis: f.querySelector('.modebasis').textContent };`);
+ok(r.snr === '13' && r.freqs === '7.074 10.136 14.074' && /WSJT-X/.test(r.basis), `FT8 40/30/20 -> SNR ${r.snr}, freqs "${r.freqs}"`);
+r = await page.eval(`const f = document.querySelector('#f-p2p');
+  f.querySelector('[data-mode=ssb]').click();
+  return { snr: f.elements.reqSnr.value, freqs: f.elements.freqs.value, b30: f.querySelector('[data-band="30"]').disabled };`);
+ok(r.snr === '48' && r.freqs === '7.15 14.25' && r.b30, `SSB drops 30 m -> SNR ${r.snr}, freqs "${r.freqs}"`);
+
+// point-to-point run
+r = await page.eval(`document.querySelector('#f-p2p button[type=submit]').click(); return true;`);
+await until("/Done in/.test(document.querySelector('#s-p2p').textContent) || document.querySelector('#s-p2p').classList.contains('err')");
+r = await page.eval(`return { s: document.querySelector('#s-p2p').textContent, rows: document.querySelectorAll('#heat tbody tr').length,
+  out: document.querySelector('#out').textContent };`);
+const freqRow = (r.out.split('\n').find((l) => / FREQ$/.test(l)) || '');
+ok(r.rows === 24 && /JA1XYZ/.test(r.out) && /\b7\.[12]\s+14\.[23]\b/.test(freqRow), `p2p run: ${r.rows} hour rows, FREQ row "${freqRow.trim()}", "${r.s}"`);
+
+// area: 24-hour animation on a 21x21 grid
+await page.eval(`document.querySelector('#t-area').click(); return true;`);
+r = await page.eval(`const f = document.querySelector('#f-area');
+  f.querySelector('[data-mode=cw]').click(); f.querySelector('[data-band="20"]').click();
+  f.elements.grid.value = '21'; f.elements.anim.checked = true;
+  f.querySelector('button[type=submit]').click();
+  return { freq: f.elements.freq.value, snr: f.elements.reqSnr.value };`);
+ok(r.freq === '14.03' && r.snr === '38', `area CW 20 m -> ${r.freq} MHz, SNR ${r.snr}`);
+await until("/hours in/.test(document.querySelector('#s-area').textContent) || document.querySelector('#s-area').classList.contains('err')", 180000);
+r = await page.eval(`return { s: document.querySelector('#s-area').textContent, hidden: document.querySelector('#anim').hidden,
+  max: document.querySelector('#hour').max, lbl: document.querySelector('#hourlbl').textContent,
+  shown: getComputedStyle(document.querySelector('#anim')).display };`);
+ok(r.max === '24' && !r.hidden && r.shown !== 'none' && r.lbl === '01 UT', `animation: ${r.max} frames, label ${r.lbl}, "${r.s}"`);
+r = await page.eval(`const sl = document.querySelector('#hour'); sl.value = '13'; sl.dispatchEvent(new Event('input'));
+  const a = document.querySelector('#hourlbl').textContent;
+  document.querySelector('#play').click(); await new Promise(r => setTimeout(r, 1600));
+  const b = document.querySelector('#hourlbl').textContent; document.querySelector('#play').click();
+  const c = document.querySelector('#map').getContext('2d').getImageData(380, 200, 1, 1).data;
+  return { a, b, px: [...c] };`);
+ok(r.a === '13 UT' && r.b !== '13 UT', `slider -> ${r.a}, play advanced to ${r.b}`);
+r = await page.eval(`const f = document.querySelector('#f-area'); f.elements.anim.checked = false; f.elements.hour.value = '22';
+  f.querySelector('button[type=submit]').click(); await new Promise(r => setTimeout(r, 200));
+  return true;`);
+await until("/points in/.test(document.querySelector('#s-area').textContent) && !/hours/.test(document.querySelector('#s-area').textContent)", 60000);
+r = await page.eval(`return { hidden: document.querySelector('#anim').hidden, shown: getComputedStyle(document.querySelector('#anim')).display };`);
+ok(r.hidden && r.shown === 'none', 'single-hour run hides the animation bar');
+
+ok(errors.length === 0, 'no page errors' + (errors.length ? ': ' + errors.slice(0, 3).join(' | ') : ''));
+await browser.close();
+srv.close();
+console.log(fails ? `${fails} FAILED` : 'all passed');
+process.exit(fails ? 1 : 0);

@@ -145,6 +145,7 @@ export function runDeck(deckText, opts) {
  * <name>.vgN.  opts.inverse = `inv calc` (transmitter swept over the grid).
  * opts.meth: first letter of the method argument ('calc' -> 'c', 'map' -> 'm').
  * opts.areafreq: text of the run directory's areafreq.dat (frequency <= 0.5).
+ * opts.onVg(n, name, text): called as each .vgN is finished.
  * Returns { decks, vg: [{ name, text }], dump }.
  */
 export function runArea(voaText, filename, opts) {
@@ -202,6 +203,7 @@ function areaFile(C, voaText, filename, st, opts) {
     const name = base.slice(0, base.length - 2) + 'g' + String(n);   // name.voa -> name.vg1
     try {
       vg.push({ name, text: runFile(C, decks[n - 1]) });
+      if (opts.onVg) opts.onVg(n, name, vg[vg.length - 1].text);   // progress (the web page's animation)
     } catch (e) {
       if (!(e instanceof FortranStop)) throw e;
       C.stopped = e.message;                   // STOP inside ANTCALC: this .vgN is never opened

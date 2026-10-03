@@ -1,7 +1,8 @@
 // Runs the engine off the main thread.  Messages:
 //   {id, kind:'init'}                     -> {id, antennas:[[key, title]]}
 //   {id, kind:'p2p', deck}                -> {id, out, hours}
-//   {id, kind:'area', voa, name}          -> {id, decks, vg:[[name,text]], stopped}
+//   {id, kind:'area', voa, name}          -> {id, frame:[n,name,text]} per .vgN, then
+//                                            {id, decks, vg:[[name,text]], stopped}
 import { runDeck, runArea } from '../engine/voacap.js';
 import { hourCollector } from './decks.js';
 
@@ -34,7 +35,9 @@ self.onmessage = async (ev) => {
       self.postMessage({ id: m.id, out: r.out, hours: h.rows, ms: performance.now() - t0 });
     } else if (m.kind === 'area') {
       const t0 = performance.now();
-      const r = runArea(m.voa, m.name, { data: d });
+      // each finished .vgN goes back at once, so a 24-hour animation fills in as it runs
+      const r = runArea(m.voa, m.name, { data: d,
+        onVg: (n, name, text) => self.postMessage({ id: m.id, frame: [n, name, text] }) });
       self.postMessage({ id: m.id, decks: r.decks, vg: r.vg.map((v) => [v.name, v.text]), stopped: r.stopped,
         ms: performance.now() - t0 });
     }

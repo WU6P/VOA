@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { readFmt } from '../engine/fortran.js';
 import { runDeck, runArea } from '../engine/voacap.js';
 import { loadData } from '../engine/data_node.js';
-import { p2pDeck, areaVoa, parseVg, hourCollector, validate } from '../web/decks.js';
+import { p2pDeck, areaVoa, parseVg, hourCollector, validate, BANDS, MODES, bandFreqs } from '../web/decks.js';
 
 const data = loadData();
 const base = { tname: 'W6 TEST', rname: 'JA TEST', tlat: 37.4, tlon: -122.1, rlat: 35.7, rlon: 139.7,
@@ -49,6 +49,27 @@ t('area .voa runs through AREAMAP and parses', () => {
   assert.equal(g.nx, 7);
   assert.equal(g.cells.length, 49);
   for (const c of g.cells) assert.ok(c.v.REL >= 0 && c.v.REL <= 1 && Number.isFinite(c.v.SNR));
+});
+
+t('24-hour area .voa gives 24 plots, one per hour, streamed through onVg', () => {
+  const p = { ...base, hours: Array.from({ length: 24 }, (_, i) => i + 1), freq: 14.1, grid: 5, range: 6000 };
+  const seen = [];
+  const r = runArea(areaVoa(p), 'web.voa', { data, onVg: (n, name) => seen.push([n, name]) });
+  assert.equal(r.decks.length, 24);
+  r.decks.forEach((d, k) => assert.ok(d.includes(`TIME      ${String(k + 1).padStart(5)}${String(k + 1).padStart(5)}`), 'hour ' + (k + 1)));
+  assert.deepEqual(seen.map((x) => x[0]), Array.from({ length: 24 }, (_, i) => i + 1));
+  assert.equal(seen[23][1], 'web.vg24');
+  // the single-hour plot for hour 7 is the same as the 7th plot of the day
+  const one = runArea(areaVoa({ ...p, hours: undefined, hour: 7 }), 'web.voa', { data });
+  assert.equal(one.vg[0].text, r.vg[6].text);
+});
+
+t('band and mode presets', () => {
+  assert.deepEqual(bandFreqs(['40', '30', '20'], 'ft8'), [7.074, 10.136, 14.074]);
+  assert.deepEqual(bandFreqs(['30'], 'ssb'), []);                     // no phone on 30 m
+  assert.deepEqual(MODES.map((m) => [m.id, m.snr]), [['cw', 38], ['ssb', 48], ['ft8', 13]]);
+  for (const b of BANDS) for (const m of ['cw', 'ssb', 'ft8']) if (b[m] !== null) assert.ok(b[m] >= 2 && b[m] <= 30);
+  assert.deepEqual(validate({ ...base, freqs: bandFreqs(BANDS.map((b) => b.band), 'cw') }), []);
 });
 
 t('validation', () => {
