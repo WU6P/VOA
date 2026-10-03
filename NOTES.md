@@ -178,3 +178,24 @@
   zeroing HPFLX of bad modes (a COMMON write) and SELTXR picking the first
   HPFLX >= 70 mode (keeping a stale LTXRGM if none).  Implemented as flags
   in the original functions; all four modes exact-state identical.
+
+## Remaining features (item 2, 2026-10-03)
+- REDAILY: MONTH 10.15 = daily foF2 from fof2daly.asc (9 harmonic sets;
+  the r8 .bin is just list-directed REAL*8 of the ASCII, built from ASCII).
+- RUNFREQS (FREL(1) < 0): mode is DATA 1 and never changes, so the sweep is
+  2-10, 11-20, 21-30 MHz.
+- METHOD 23 split output (LINBYP < 0 -> units 71-88) is dead code: DECRED
+  only sets LINBYP to 0 or 1.
+- LU16 (AUXOUT, negative OUTGRAPH methods) is never OPENed: gfortran writes
+  fort.16 in the cwd.  Now compared by the fuzz.
+- Distance/time plots (HFMUFS2): OUTTOP prints one page only; HFMUFS2 counts
+  frequencies into /cnfreqs/ and leaves /TON/ NF stale (LUFFY reads NF);
+  DAZEL mode 1 floors ARG at 0 (DAZEL1 at 0.0001); OUTBOD4 writes NHP without
+  IABS.  The .dst records (recl 108/96) only fit REAL*4: the r8 oracle
+  variant ref/out_plot widens them to 212/188 bytes (harness-only change);
+  .out, .idx and .dst are compared byte for byte (tools/fuzz_plot.py).
+- Batch: run-directory paths are cut at 50 characters (lcount(...,50)) and
+  VOACAP.DEF is looked up at run_dir minus 3 chars + 'database', so under
+  --run-dir the defaults are never copied.  formfeed='\n\f' under
+  -fno-backslash into CHARACTER*1 is a backslash: batch output pages start
+  with '\'.  BATCH_S matches 'EXECUTE   ' in columns 1-10 only.

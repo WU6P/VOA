@@ -27,9 +27,9 @@ def run(variant, deck_text, dump=None, full=False, mode=None):
         outp = os.path.join(d, 'voacapx.out')
         out = open(outp, encoding='latin-1').read() if os.path.exists(outp) else None
         if full:
-            f99 = os.path.join(d, 'fort.99')
-            return {'out': out, 'rc': p.returncode,
-                    'fort99': open(f99, encoding='latin-1').read() if os.path.exists(f99) else ''}
+            rd = lambda n: open(os.path.join(d, n), encoding='latin-1').read() if os.path.exists(os.path.join(d, n)) else ''
+            # fort.99 = INFORM debug unit; fort.16 = LU16 (AUXOUT / negative OUTGRAPH)
+            return {'out': out, 'rc': p.returncode, 'fort99': rd('fort.99'), 'fort16': rd('fort.16')}
         if out is None:
             raise RuntimeError('oracle produced no output: %s %s' % (p.stdout, p.stderr))
         return out

@@ -225,6 +225,14 @@ def extra_cards(rng, L):
         add.append('FREEFORM  ' + rng.choice(['ON', 'OFF']))
     if rng.random() < 0.1:
         add.append('FPROB     OFF')
+    r = rng.random()
+    if r < 0.15:                                      # FREQUENCY variants
+        fr = {0: [-1.0] + [0.0] * 10,                 # FREL(1) < 0: 2-30 MHz sweep (RUNFREQS)
+              1: [0.0] * 11,                          # all zero: FRQCOM complement each hour
+              2: [0.0] + sorted(round(rng.uniform(2, 30), 2) for _ in range(5)) + [0.0] * 5}[int(r / 0.05)]
+        for k, ln in enumerate(L):
+            if ln.startswith('FREQUENCY'):
+                L[k] = 'FREQUENCY ' + ''.join(f(x, 5, 2) for x in fr)
     if rng.random() < 0.1:
         add.append('COMMENT   GROUP %d' % rng.randint(1, 99))
     if rng.random() < 0.1:
@@ -232,7 +240,7 @@ def extra_cards(rng, L):
     if rng.random() < 0.05:
         add.append('EDP       %5d' % rng.randint(1, 3) + 'OFF')
     if rng.random() < 0.05:
-        add.append(rng.choice(['AUXIN     OFF', 'AUXOUT    OFF']))
+        add.append(rng.choice(['AUXIN     OFF', 'AUXOUT    OFF', 'AUXOUT    ON', 'AUXOUT    ON', 'AUXIN     ON']))
     if rng.random() < 0.05:
         add.append('(BLANK)   ')
     if rng.random() < 0.04:                           # blank coordinates -> built-in default circuit
@@ -263,6 +271,8 @@ def enrich(rng, L, methods):
     if rng.random() < 0.5:
         nm = rng.randint(1, 4)
         months = rng.sample(range(1, 13), nm)
+        if CARDS and rng.random() < 0.3:           # daily coefficients: month.day
+            months = [m + rng.randint(1, 28) / 100. for m in months]
         year = rng.choice([1994, 2007, 2026, 2026, 2089] if CARDS else [1994, 2007, 2026])
         setcard('MONTH', 'MONTH     %5d' % year + ''.join(f(m, 5, 2) for m in months))
         setcard('SUNSPOT', 'SUNSPOT   ' + ''.join(f(rng.choice([0, 25, 80, 160]), 5, 0) for _ in months))
@@ -272,7 +282,7 @@ def enrich(rng, L, methods):
         extra_cards(rng, L)
     if rng.random() < 0.35:
         k = rng.randint(1, 5)
-        req = [rng.choice(GRAPH_METHODS) for _ in range(k)] + [0] * (12 - k)
+        req = [rng.choice(GRAPH_METHODS) * (-1 if CARDS and rng.random() < 0.3 else 1) for _ in range(k)] + [0] * (12 - k)
         L.insert(len(L) - 1, 'OUTGRAPH  ' + ''.join('%5d' % m for m in req))
 
 
@@ -385,8 +395,8 @@ def main():
         else:
             # voacapx.out, the INFORM debug file fort.99, and whether the run
             # died with a libgfortran runtime error (exit 2)
-            rtext = '%s\n<<fort.99>>\n%s\n<<crash %s>>' % (ref['out'], mask_f99(ref['fort99']), ref['rc'] == 2)
-            gtext = '%s\n<<fort.99>>\n%s\n<<crash %s>>' % (got['out'], mask_f99(got.get('fort99', '')), bool(got.get('crashed')))
+            rtext = '%s\n<<fort.99>>\n%s\n<<fort.16>>\n%s\n<<crash %s>>' % (ref['out'], mask_f99(ref['fort99']), ref['fort16'], ref['rc'] == 2)
+            gtext = '%s\n<<fort.99>>\n%s\n<<fort.16>>\n%s\n<<crash %s>>' % (got['out'], mask_f99(got.get('fort99', '')), got.get('fort16', ''), bool(got.get('crashed')))
             res = classify(rtext, gtext)
         if res != 'identical' and got.get('ub'):
             res = 'ub-differs'                    # Fortran read uninitialised memory

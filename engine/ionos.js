@@ -2,7 +2,7 @@
 // Ports of voacapw/{redmap,geom,magvar,magfin,noisy,sang,geotim,cngtim,
 // virtim,timvar,ef1var,versy,f2var,esind,ionset,setout}.for
 // Array index convention: Fortran A(i,j) with dims (d1,..) -> A[i + d1*(j-1)].
-import { ftrunc, sign, fmax, fmin } from './fortran.js';
+import { ftrunc, sign, fmax, fmin, powc } from './fortran.js';
 
 // ------------------------------------------------------------------ REDMAP
 // Load the monthly coefficient set and interpolate in sunspot number.
@@ -667,5 +667,39 @@ export function setout(C) {
       if (IT > 0 && IT - 25 <= 0) { O.LINBOT[IT] = 1; NBOD += 1; }
     }
     O.LINBOT[26] = NBOD;
+  }
+}
+
+// ------------------------------------------------------------------ REDAILY
+// Daily foF2 coefficients (MONTH card with a day, e.g. 10.15): F2COF from the
+// 9 harmonic sets of fof2daly.asc, for day-of-year and sunspot number.
+const MONN = [0, 1, 32, 60, 91, 121, 152, 182, 213, 244, 274, 305, 335, 366];
+export function redaily(C, SSN, MONTH, IDAY) {
+  const F2COF = C.S.ONE.F2COF;
+  const X = C.data.coeffs.daily;
+  const PI2 = 6.283185307;
+  const DJR = (MONN[MONTH] + IDAY - 16) * PI2 / 365.0;
+  for (let I = 1; I <= 13; I++) for (let J = 1; J <= 76; J++) F2COF[I + 13 * (J - 1)] = 0.0;
+  const c = new Float64Array(10);
+  c[1] = 1.;
+  c[2] = Math.cos(DJR);
+  c[3] = Math.sin(DJR);
+  const C2 = powc(c[2], 2);
+  const S2 = powc(c[3], 2);
+  c[4] = C2 - S2;
+  c[5] = 2.0 * c[3] * c[2];
+  c[6] = c[2] * (4.0 * C2 - 3.0);
+  c[7] = c[3] * (3.0 - 4.0 * S2);
+  c[8] = 1.0 + 8.0 * C2 * (C2 - 1.);
+  c[9] = c[5] * (4.0 * C2 - 2.0);
+  const TFLUX = 63.7493 + 0.7274 * SSN + 0.000895 * SSN * SSN;
+  for (let K = 1; K <= 9; K++) {
+    const XS = X[K - 1];
+    for (let I = 1; I <= 13; I++) {
+      for (let J = 1; J <= 76; J++) {
+        const o = I + 13 * (J - 1);
+        F2COF[o] = F2COF[o] + (XS[o - 1] + XS[o - 1 + 988] * TFLUX) * c[K];
+      }
+    }
   }
 }

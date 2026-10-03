@@ -11,7 +11,7 @@ rl.on('line', (line) => {
   try {
     const d = antennas ? { ...data, antennas: { ...data.antennas, ...antennas } } : data;
     const r = runDeck(deck, { data: d, dump: !!dump, absorptionMode: mode || undefined });
-    res = { id, out: r.out, dump: r.dump, fort99: r.fort99, crashed: r.crashed, ub: r.ub };
+    res = { id, out: r.out, dump: r.dump, fort99: r.fort99, fort16: r.fort16, crashed: r.crashed, ub: r.ub };
   } catch (e) {
     res = { id, error: String(e && e.stack || e) };
   }

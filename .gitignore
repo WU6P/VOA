@@ -6,3 +6,5 @@ __pycache__/
 validate/rbn/
 validate/data/
 validate/__pycache__/
+tools/_plotjs.mjs
+tools/_batchjs.mjs

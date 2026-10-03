@@ -59,6 +59,8 @@ def make_voa(rng, ants):
     ngrid = rng.choice([2, 3, 3, 4, 5])
     nmon = rng.choice([1, 1, 2, 3])
     months = [float(rng.randint(1, 12)) for _ in range(nmon)]
+    if rng.random() < 0.2:                         # daily coefficients (month.day)
+        months = [m + rng.randint(1, 28) / 100. for m in months]
     ssns = [rng.choice([0, 10, 50, 100, 150, 200]) for _ in range(nmon)]
     hours = [rng.randint(1, 24) for _ in range(nmon)]
     freqs = [round(rng.uniform(2.0, 29.9), 3) for _ in range(nmon)]

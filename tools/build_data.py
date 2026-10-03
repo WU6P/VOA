@@ -94,6 +94,23 @@ def fof2(path):
     return months
 
 
+def daily(path):
+    """fof2daly.asc: 9 sets of XF2COF(13,76,2), each a title line then
+    list-directed values (fof2binw.f reads them with READ(21,*))."""
+    lines = open(path, encoding='latin-1').read().replace('\r', '').split('\n')
+    i = 1
+    sets = []
+    for k in range(9):
+        i += 1                                     # 'Nth set of coefficients'
+        vals = []
+        while len(vals) < 13 * 76 * 2:
+            vals += [float(x.replace('D', 'E').replace('d', 'e')) for x in lines[i].replace(',', ' ').split()]
+            i += 1
+        assert len(vals) == 13 * 76 * 2, (k, len(vals))
+        sets.append(vals)
+    return sets
+
+
 def antennas():
     base = os.path.join(SRC, 'antennas')
     out = {}
@@ -110,6 +127,7 @@ def main():
     coeff = {'months': [coeff_month(os.path.join(SRC, 'coeffs', 'coeff%02d.asc' % m), m) for m in range(1, 13)],
              'fof2': {'CCIR': fof2(os.path.join(SRC, 'coeffs', 'fof2CCIR.asc')),
                       'URSI': fof2(os.path.join(SRC, 'coeffs', 'fof2URSI.asc'))},
+             'daily': daily(os.path.join(SRC, 'coeffs', 'fof2daly.asc')),
              'source': 'voacapl c12a98b itshfbc/coeffs (ITS HFWIN32 16.1207)'}
     with open(os.path.join(ROOT, 'data', 'coeffs.json'), 'w') as fh:
         json.dump(coeff, fh, separators=(',', ':'))

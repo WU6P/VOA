@@ -16,6 +16,8 @@ import * as OUT from './output.js';
 import * as OUT2 from './output2.js';
 import * as A from './area.js';
 import { areamap } from './area.js';
+import { hfmufs2, dstBytes } from './plots.js';
+import { batchDecks, specialBatchDecks } from './batch.js';
 
 export class NotPorted extends Error {}
 class StopRun extends Error {}
@@ -96,7 +98,8 @@ function runFile(C, deckText) {
   S.CNORTH_POLE.G_MAGNETIC_LAT = C.poleLat;
   S.CNORTH_POLE.G_MAGNETIC_LON = C.poleLon;
   try {
-    hfmufs(C);
+    if (C.plot) hfmufs2(C, R, decred, listin, setvars, end);
+    else hfmufs(C);
   } catch (e) {
     if (e instanceof FortranRuntimeError) C.crashed = e.message;   // process aborts (exit 2)
     else if (e instanceof FortranStop) C.stopped = e.message;      // STOP: output so far is kept
@@ -106,9 +109,17 @@ function runFile(C, deckText) {
 }
 
 const fort99 = (C) => (C.units[99] ? C.units[99].lines.join('\n') + '\n' : '');
+// LU16 is never OPENed by voacapl, so gfortran writes it to fort.16
+const fort16 = (C) => {
+  const u = C.units[C.S.FILES.LU16];
+  return u && u.lines.length ? u.lines.join('\n') + '\n' : '';
+};
 
 export function runDeck(deckText, opts) {
   const C = newSession(opts);
+  // opts.plot: 'distance' (output file voacapd.out) or 'time' (voacapt.out)
+  if (opts.plot) C.plot = { ndistance: opts.plot === 'distance' ? 51 : 1, ntime: opts.plot === 'time' ? 1 : 0,
+    idistance: 0, ihr: 0, nfreqs: 0, idx: [], dst: [] };
   let out = null, stopped = null;
   try {
     out = runFile(C, deckText);
@@ -117,7 +128,8 @@ export function runDeck(deckText, opts) {
     if (!(e instanceof FortranStop)) throw e;
     stopped = e.message;                  // STOP inside ANTCALC: voacapx.out never opened
   }
-  return { out, stopped, crashed: C.crashed || null, fort99: fort99(C), ub: [...C.ub],
+  const plot = C.plot ? { idx: C.plot.idx.join('\n') + '\n', dst: dstBytes(C.plot, C.plot.ndistance !== 1 ? 212 : 188) } : null;
+  return { out, plot, stopped, crashed: C.crashed || null, fort99: fort99(C), fort16: fort16(C), ub: [...C.ub],
     dump: C.dumpLines ? C.dumpLines.join('\n') + '\n' : null, state: C.S };
 }
 
@@ -193,8 +205,14 @@ const R = {
   outmuf: (C) => OUT2.outmuf(C),
   outgph: (C) => OUT2.outgph(C),
   outant: (C) => OUT2.outant(C),
-  runfreqs: notPorted('RUNFREQS'),
-  redaily: notPorted('REDAILY'),
+  // RUNFREQS (FREL(1) < 0): three passes over 2-10, 11-20, 21-30 MHz
+  runfreqs: (C, ifr) => {
+    const F = C.S.FRQ.FREL, if1 = [0, 2, 11, 21], if2 = [0, 10, 20, 30];
+    for (let i = 1; i <= 11; i++) F[i] = 0.;
+    let i = 0;
+    for (let f = if1[ifr]; f <= if2[ifr]; f++) F[++i] = f;
+  },
+  redaily: (C, ssn, month, iday) => I.redaily(C, ssn, month, iday),
 };
 export function register(routines) { Object.assign(R, routines); }
 
@@ -322,14 +340,18 @@ function outgraph(C) {
   for (let i = 1; i <= 12; i++) {
     ION.METHOD = K.KTOUT[i];
     if (ION.METHOD === ITEMP || ION.METHOD === 0) continue;
-    if (ION.METHOD < 0) throw new NotPorted('OUTGRAPH to the alternate output file (negative method)');
-    if (ION.METHOD >= 30) continue;
+    // a negative method sends this graph to the other output unit (LU6 <-> LU16)
+    let METNEG = 0;
+    const swap = () => { S.FILES.LUO = S.FILES.LUO === S.FILES.LU6 ? S.FILES.LU16 : S.FILES.LU6; };
+    if (ION.METHOD < 0) { METNEG = 1; ION.METHOD = -ION.METHOD; swap(); }
+    if (ION.METHOD >= 30) { if (METNEG > 0) swap(); continue; }
     M.ITOUT = M.JTOUT[ION.METHOD];
     M.ITRUN = M.JTRUN[ION.METHOD];
     // LUF-based graphs only if this run computed LUFs (ITRUN 7 or 8)
     const lufOK = M.ITRUN !== 8 || JTEMP === 7 || JTEMP === 8;
     if (M.ITOUT === 3) { if (lufOK) R.outmuf(C); }
     else if (M.ITOUT === 4) { if (lufOK) R.outgph(C); }
+    if (METNEG > 0) swap();                          // label 490: restore the unit
   }
   ION.METHOD = ITEMP;
   M.ITRUN = JTEMP;
@@ -339,3 +361,27 @@ function outgraph(C) {
 function end(C) {
   C.write("(1H ,'*****END OF RUN*****',5X,'VOACAP ',a8)", C.versn);
 }
+
+/**
+ * Batch runs (voacapl ... batch): mode 'B' takes { asc, cir } (voacapw.asc +
+ * voacap.cir), mode 'S' takes { deck } (an ordinary deck, one circuit per
+ * EXECUTE).  Every circuit runs in the same process and the output file is
+ * opened for APPEND, so the result is the concatenation.  voacapl builds the
+ * VOACAP.DEF path from the run directory minus 3 characters, which only works
+ * for its default itshfbc/run layout; opts.voacapDef = null mirrors --run-dir.
+ */
+export function runBatch(input, opts) {
+  const decks = input.mode === 'B' ? batchDecks(input.asc, input.cir, opts.voacapDef ?? null)
+    : specialBatchDecks(input.deck);
+  const C = newSession(opts);
+  C.listing = input.mode;
+  // formfeed='\n\f' under -fno-backslash, into a CHARACTER*1: a backslash
+  C.formfeed = '\\';
+  let out = '';
+  for (const deck of decks) {
+    out += runFile(C, deck);
+    if (C.crashed || C.stopped) break;
+  }
+  return { decks, out, stopped: C.stopped || null, crashed: C.crashed || null };
+}
+

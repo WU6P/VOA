@@ -3,6 +3,7 @@
 // columns 8-15 of a shared buffer; this port does exactly the same and feeds
 // the strings to the Fortran-format interpreter in fortran.js.
 import { fmt, nint, fmax, fmin } from './fortran.js';
+import { outbod3, outbod4 } from './plots.js';
 
 const FF = '\f';   // DATA MFORM /'<FF>'/ in OUTTOP: a literal form feed
 
@@ -15,7 +16,8 @@ export function outlin(C) {
   const O = C.S.OUTPRT;
   const LINADD = O.LINBOT[26];
   if (!(LINADD + O.LINES < O.LINMAX)) {
-    if (C.S.ION.METHOD === 23 && O.LINBYP < 0) throw new Error('METHOD 23 split output not ported');
+    // (METHOD 23 with LINBYP < 0 would split the output over units 71-88, but
+    // DECRED only ever sets LINBYP to 0 or 1: dead code in voacapl)
     outtop(C);
   }
   outbod(C);
@@ -24,6 +26,11 @@ export function outlin(C) {
 // ------------------------------------------------------------------ OUTTOP
 export function outtop(C) {
   const S = C.S, O = S.OUTPRT, D = S.DON, A = S.ALPHA, AN = S.CANTENNA, P = S.PANTENNA;
+  // distance/time plots print one page header: first point of the first hour
+  if (C.plot) {
+    if (C.plot.ndistance !== 1 && (C.plot.idistance !== 1 || C.plot.ihr !== 1)) return;
+    if (C.plot.ntime !== 0 && C.plot.ihr !== 1) return;
+  }
   O.JOUT = S.FILES.LUO;
   let KNT = 0;
   O.LPAGES = O.LPAGES + 1;
@@ -100,6 +107,8 @@ const ND = 11, IMUF = 12, NDASH = '  - ';
 export function outbod(C) {
   const S = C.S, O = S.OUTPRT, K = S.CONTRL, F = S.FRQ, M = S.MUFS, SO = S.SON, A = S.ALPHA;
   let IFREQ = 1;
+  if (C.plot && C.plot.ndistance !== 1) return outbod3(C);      // plots vs distance
+  if (C.plot && C.plot.ntime !== 0) return outbod4(C);          // plots vs time
   const IT = S.TIME.IT;
   put(C, "(/,' ',1X,F4.1,12F5.1,' FREQ',4X,3(F4.1,1X))", S.TIME.GMT, M.ALLMUF[IT],
     ...Array.from({ length: ND }, (_, k) => F.FREL[k + 1]));

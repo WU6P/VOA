@@ -299,7 +299,7 @@ export function hfarea(C) {
   I.redmap(C, D.SSN, S.SSP.MONTH);
   C.dumpck('REDMAP', S.SSP.MONTH, 0, 0);
   S.CDAY.IDAY = S.CDAILY.IDAILY[1];
-  if (S.CDAY.IDAY !== 0) throw new Error('daily (URSI) area coverage not ported');
+  if (S.CDAY.IDAY !== 0) I.redaily(C, D.SSN, S.SSP.MONTH, S.CDAY.IDAY);
   let nf;
   for (nf = 1; nf <= 11; nf++) if (F.FREL[nf] === 0.) break;
   S.TON.NF = nf - 1;
