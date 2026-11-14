@@ -1,12 +1,13 @@
-// Functional check of the web page in headless Chrome (dev tool: uses the
-// CDP helpers from ../clickthrough).  Serves the repo on a free port, then
+// Functional check of the web page in headless Chrome (the CDP helpers in
+// tools/lib/ are vendored from ../clickthrough; Chrome is found on macOS and
+// Linux, or set CHROME=/path/to/chrome).  Serves the repo on a free port, then
 // drives the locators, mode/band presets, a point-to-point run and a 24-hour
 // area animation, and checks what the page shows.
 //
 //     node tools/web_check.mjs
 //     node tools/web_check.mjs --url file://$PWD/dist/voacap.html[?inpage=1]
-import { Browser, sleep } from '../../clickthrough/lib/cdp.mjs';
-import { serveStatic } from '../../clickthrough/lib/serve.mjs';
+import { Browser, sleep } from './lib/cdp.mjs';
+import { serveStatic } from './lib/serve.mjs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
@@ -33,6 +34,17 @@ let fails = 0;
 const ok = (cond, what) => { console.log((cond ? 'ok   ' : 'FAIL ') + what); if (!cond) fails++; };
 await until("document.querySelector('select[name=tant]') && document.querySelector('select[name=tant]').options.length > 10");
 
+const single = /voacap\.html/.test(target || ''), inpage = /inpage=1/.test(target || '');
+
+// this month by default; the offline link (not in the one-file copy); the accuracy note
+let r = await page.eval(`return { m: document.querySelector('#f-p2p').elements.month.value, am: document.querySelector('#f-area').elements.month.value,
+  y: document.querySelector('#f-p2p').elements.year.value, link: !!document.querySelector('header a[href*="releases/download/offline/voacap.html"]'),
+  head: document.querySelector('header p').textContent, acc: document.querySelector('#accuracy').textContent };`);
+const now = new Date();
+ok(r.m === String(now.getUTCMonth() + 1) && r.am === r.m && r.y === String(now.getUTCFullYear()), `default month/year = this month (${r.m}/${r.y})`);
+ok(single ? !r.link && /one-file copy/.test(r.head) : r.link, single ? 'one-file copy says so, no download link' : 'download-as-one-file link');
+ok(/AUC of 0\.77/.test(r.acc) && /0\.86/.test(r.acc), 'accuracy note on the page');
+
 // locators: callsign, grid, lat/lon, nonsense
 const setLoc = (form, name, v) => page.eval(`const i = document.querySelector('#${form} input[name=${name}]');
   i.value = ${JSON.stringify(v)}; i.dispatchEvent(new Event('change')); await new Promise(r => setTimeout(r, 600));
@@ -40,7 +52,7 @@ const setLoc = (form, name, v) => page.eval(`const i = document.querySelector('#
   return { lat: f.elements[p + 'lat'].value, lon: f.elements[p + 'lon'].value, name: f.elements[p + 'name'].value,
     note: document.querySelector('#${form} .locnote[data-for=${name}]').textContent,
     err: document.querySelector('#${form} .locnote[data-for=${name}]').classList.contains('err') };`);
-let r = await setLoc('f-p2p', 'rloc', 'JA1XYZ');
+r = await setLoc('f-p2p', 'rloc', 'JA1XYZ');
 ok(!r.err && Math.abs(r.lat - 35.7) < 2 && Math.abs(r.lon - 139.7) < 3 && /Japan/.test(r.note) && r.name === 'JA1XYZ', `callsign JA1XYZ -> ${r.lat}, ${r.lon} "${r.note}"`);
 r = await setLoc('f-p2p', 'tloc', 'CM87xi');
 ok(!r.err && Math.abs(+r.lat - 37.35) < 0.1 && Math.abs(+r.lon + 122.04) < 0.1, `grid CM87xi -> ${r.lat}, ${r.lon} "${r.note}"`);
@@ -49,6 +61,19 @@ ok(!r.err && +r.lat === 37.34 && +r.lon === -121.89, `lat,lon -> ${r.lat}, ${r.l
 r = await setLoc('f-p2p', 'rloc', 'not a place');
 ok(r.err, `nonsense rejected: "${r.note}"`);
 await setLoc('f-p2p', 'rloc', 'JA1XYZ');
+
+// a latitude typed after a locator survives the submit (the locator is not re-applied)
+r = await page.eval(`const f = document.querySelector('#f-p2p');
+  f.elements.tlat.value = '37.9'; f.elements.reqSnr.value = '';
+  f.querySelector('button[type=submit]').click(); await new Promise(r => setTimeout(r, 400));
+  const s = document.querySelector('#s-p2p');
+  const out = { tlat: f.elements.tlat.value, s: s.textContent, err: s.classList.contains('err') };
+  f.elements.reqSnr.value = '48'; f.elements.tlat.value = '37.34';
+  return out;`);
+ok(r.tlat === '37.9' && r.err && /SNR/.test(r.s), `edited latitude kept (${r.tlat}); empty SNR rejected: "${r.s}"`);
+r = await setLoc('f-p2p', 'tloc', 'CM87xi12');
+ok(!r.err && /grid CM87xi12/.test(r.note) && Math.abs(+r.lat - 37.35) < 0.05, `8-char grid -> ${r.lat}, ${r.lon} "${r.note}"`);
+await setLoc('f-p2p', 'tloc', '37.34, -121.89');
 
 // presets: FT8 + 20/40/30 m
 r = await page.eval(`const f = document.querySelector('#f-p2p');
@@ -95,6 +120,27 @@ r = await page.eval(`const f = document.querySelector('#f-area'); f.elements.ani
 await until("/points in/.test(document.querySelector('#s-area').textContent) && !/hours/.test(document.querySelector('#s-area').textContent)", 60000);
 r = await page.eval(`return { hidden: document.querySelector('#anim').hidden, shown: getComputedStyle(document.querySelector('#anim')).display };`);
 ok(r.hidden && r.shown === 'none', 'single-hour run hides the animation bar');
+
+// Cancel a slow 24-hour run after its first hour (not in the in-page engine: it blocks the page while it runs)
+if (!inpage) {
+  await page.eval(`const f = document.querySelector('#f-area'); f.elements.grid.value = '91'; f.elements.anim.checked = true;
+    f.querySelector('button[type=submit]').click(); return true;`);
+  await until("!document.querySelector('#cancel-area').hidden && /Hour [1-9]/.test(document.querySelector('#s-area').textContent)", 120000);
+  r = await page.eval(`document.querySelector('#cancel-area').click(); await new Promise(r => setTimeout(r, 300));
+    return { s: document.querySelector('#s-area').textContent, btn: document.querySelector('#f-area button[type=submit]').disabled,
+      cancel: document.querySelector('#cancel-area').hidden, max: document.querySelector('#hour').max,
+      shown: getComputedStyle(document.querySelector('#cancel-area')).display };`);
+  ok(/Cancelled after \d+ of 24 hours/.test(r.s) && !r.btn && r.cancel && r.shown === 'none' && +r.max >= 1 && +r.max < 24,
+    `cancel: "${r.s}", ${r.max} hours kept`);
+  // the fresh worker still runs: a quick single-hour map, then a point-to-point run
+  await page.eval(`const f = document.querySelector('#f-area'); f.elements.grid.value = '21'; f.elements.anim.checked = false;
+    f.querySelector('button[type=submit]').click(); return true;`);
+  await until("/points in/.test(document.querySelector('#s-area').textContent)", 60000);
+  await page.eval(`document.querySelector('#f-p2p button[type=submit]').click(); return true;`);
+  await until("/Done in/.test(document.querySelector('#s-p2p').textContent) || document.querySelector('#s-p2p').classList.contains('err')");
+  r = await page.eval(`return [document.querySelector('#s-area').textContent, document.querySelector('#s-p2p').textContent];`);
+  ok(/points in/.test(r[0]) && /Done in/.test(r[1]), `after cancel the engine still runs: "${r[0].slice(0, 40)}", "${r[1]}"`);
+}
 
 // links that pre-fill the forms
 await page.send('Page.navigate', { url: (target || srv.url + '/web/').split('?')[0]

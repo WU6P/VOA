@@ -104,13 +104,15 @@ export function build() {
   const workerShim = `
 function __makeWorker() {
   const src = document.getElementById('voa-worker').textContent;
-  let w = null, inpage = null, failed = false, queue = [];
-  const api = { onmessage: null, postMessage(m) { if (inpage) inpage(m); else { queue.push(m); if (w) w.postMessage(m); } } };
+  let w = null, inpage = null, failed = false, queue = [], dead = false;
+  const api = { onmessage: null, onerror: null,
+    postMessage(m) { if (dead) return; if (inpage) inpage(m); else { queue.push(m); if (w) w.postMessage(m); } },
+    terminate() { dead = true; queue = []; if (w) w.terminate(); w = null; } };   // the page's Cancel
   const fallback = () => {
-    if (inpage) return;
-    const fakeSelf = { onmessage: null, postMessage: (d) => setTimeout(() => api.onmessage && api.onmessage({ data: d }), 0) };
+    if (inpage || dead) return;
+    const fakeSelf = { onmessage: null, postMessage: (d) => setTimeout(() => !dead && api.onmessage && api.onmessage({ data: d }), 0) };
     new Function('self', src)(fakeSelf);
-    inpage = (m) => setTimeout(() => fakeSelf.onmessage({ data: m }), 0);
+    inpage = (m) => setTimeout(() => !dead && fakeSelf.onmessage({ data: m }), 0);
     const q = queue; queue = []; for (const m of q) inpage(m);
   };
   if (/[?&]inpage=1/.test(location.search)) { fallback(); return api; }   // force the in-page engine (tests)
@@ -126,6 +128,10 @@ function __makeWorker() {
     patches: { 'web/app.js': [["new Worker(new URL('./worker.js', import.meta.url), { type: 'module' })", '__makeWorker()']] },
   });
   let html = read('web/index.html');
+  // the "download it as one file" link, in the file itself
+  const link = /<!--offline-link-->[\s\S]*?<!--\/offline-link-->/;
+  if (!link.test(html)) fail('index.html: offline-link markers moved');
+  html = html.replace(link, 'This is the one-file copy: it needs no server and no network.');
   const tag = '<script type="module" src="app.js"></script>';
   if (!html.includes(tag)) fail('index.html: app.js script tag moved');
   const safe = (s) => { if (/<\/script/i.test(s)) fail('a script contains </script'); return s; };

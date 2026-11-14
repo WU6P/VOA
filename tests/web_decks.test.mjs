@@ -76,5 +76,21 @@ t('validation', () => {
   assert.deepEqual(validate(base), []);
   assert.ok(validate({ ...base, freqs: [1.5] }).length);
   assert.ok(validate({ ...base, tlat: 95 }).length);
+  // empty form fields arrive as NaN; the deck would print NaN and VOACAP would
+  // stop after echoing the input
+  for (const k of ['reqSnr', 'minAngle', 'reqRel', 'noise', 'year']) assert.ok(validate({ ...base, [k]: NaN }).length, k);
+  for (const k of ['reqSnr', 'minAngle', 'reqRel', 'noise']) {
+    const h = hourCollector();
+    runDeck(p2pDeck({ ...base, [k]: NaN }), { data, onHour: h.onHour });
+    assert.equal(h.rows.length, 0, k);
+  }
+  assert.ok(validate({ ...base, freq: 14.1, hour: NaN, freqs: undefined }).length);
+  assert.deepEqual(validate({ ...base, freq: 14.1, hours: [1, 24], freqs: undefined }), []);
+  // the edges validate() allows still give a full prediction
+  for (const [k, v] of [['minAngle', 0], ['minAngle', 80], ['reqRel', 100], ['reqSnr', -50], ['reqSnr', 150]]) {
+    const h = hourCollector();
+    runDeck(p2pDeck({ ...base, [k]: v }), { data, onHour: h.onHour });
+    assert.equal(h.rows.length, 24, `${k}=${v}`);
+  }
 });
 console.log(`${n} passed`);

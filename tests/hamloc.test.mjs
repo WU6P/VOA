@@ -38,3 +38,17 @@ test('parseStation resolves callsigns and rejects nonsense', () => {
   assert.ok(parseStation('95, 10').error);
   assert.ok(parseStation('').error);
 });
+
+test('8-character grids are grids, not callsigns', () => {
+  // CM87xi spans 122.0833-122.0000 W, 37.3333-37.375 N; extended square 12 is
+  // its 2nd column (of 10) and 3rd row
+  const r = parseStation('CM87xi12');
+  assert.ok(!r.error && /^grid CM87xi12/.test(r.what), r.what);
+  assert.ok(Math.abs(r.lon - (-122 - 1 / 12 + 1 * (2 / 240) + 1 / 240)) < 1e-12, String(r.lon));
+  assert.ok(Math.abs(r.lat - (37 + 8 / 24 + 2 * (1 / 240) + 0.5 / 240)) < 1e-12, String(r.lat));
+  // averaging all 100 extended squares gives the 6-character centre
+  let la = 0, lo = 0;
+  for (let i = 0; i < 10; i++) for (let j = 0; j < 10; j++) { const q = parseStation(`FN31pr${i}${j}`); la += q.lat; lo += q.lon; }
+  const c = maidenToLatLon('FN31pr');
+  assert.ok(Math.abs(la / 100 - c[0]) < 1e-9 && Math.abs(lo / 100 - c[1]) < 1e-9);
+});

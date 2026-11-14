@@ -5,21 +5,42 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
 // ------------------------------------------------------------ worker RPC
-const worker = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
-let seq = 0;
+let seq = 0, workerDead = null;
 const pending = new Map();
-worker.onmessage = (e) => {
-  const p = pending.get(e.data.id);
-  if (!p) return;
-  if (e.data.frame) { if (p.onFrame) p.onFrame(e.data.frame); return; }   // progress, more to come
-  pending.delete(e.data.id);
-  p.res(e.data);
-};
+function makeWorker() {
+  const w = new Worker(new URL('./worker.js', import.meta.url), { type: 'module' });
+  w.onmessage = (e) => {
+    if (w !== worker) return;                  // a cancelled worker's last words
+    const p = pending.get(e.data.id);
+    if (!p) return;
+    if (e.data.frame) { if (p.onFrame) p.onFrame(e.data.frame); return; }   // progress, more to come
+    pending.delete(e.data.id);
+    p.res(e.data);
+  };
+  // a worker that fails to load or dies would otherwise leave every call (and
+  // its disabled button) waiting forever: answer them, and all later ones, with the error
+  w.onerror = (e) => {
+    if (e.preventDefault) e.preventDefault();
+    if (w !== worker) return;
+    workerDead = 'the engine worker failed' + (e && e.message ? ': ' + e.message : '') + '. Reload the page.';
+    for (const [id, p] of pending) { pending.delete(id); p.res({ id, error: workerDead }); }
+  };
+  return w;
+}
+let worker = makeWorker();
 const call = (msg, onFrame = null) => new Promise((res) => {
   const id = ++seq;
+  if (workerDead) { res({ id, error: workerDead }); return; }
   pending.set(id, { res, onFrame });
   worker.postMessage({ ...msg, id });
 });
+/** Stop whatever the engine is doing: the run in progress answers {cancelled}, and a fresh worker takes over. */
+function cancelRuns() {
+  worker.terminate();
+  worker = makeWorker();
+  workerDead = null;
+  for (const [id, p] of pending) { pending.delete(id); p.res({ id, cancelled: true }); }
+}
 
 // ------------------------------------------------------------ tabs
 for (const b of $$('nav button')) {
@@ -56,10 +77,12 @@ const loadHam = () => hamLoad || (hamLoad = Promise.all(['ham/dxcc.json', 'ham/i
   .map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })))
   .then(([d, i]) => setHamData(d, i)).catch((e) => { hamLoad = null; throw e; }));
 const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
-async function applyLocator(inp) {
+async function applyLocator(inp, force = true) {
   const f = inp.form, pre = inp.name[0], note = $(`.locnote[data-for="${inp.name}"]`, f);
   const txt = inp.value.trim();
+  if (!force && txt && txt === inp.dataset.applied) return true;   // already applied: keep later lat/lon/name edits
   note.classList.remove('err');
+  delete inp.dataset.applied;
   if (!txt) { note.textContent = ''; return true; }
   let r = parseStation(txt);
   if (r.error === 'callsign data not loaded') {
@@ -71,6 +94,7 @@ async function applyLocator(inp) {
   f.elements[pre + 'lon'].value = +r.lon.toFixed(4);
   if (r.what !== 'position') f.elements[pre + 'name'].value = txt.toUpperCase().slice(0, 20);
   note.textContent = `${r.what}: ${fmtLL(r.lat, r.lon)}`;
+  inp.dataset.applied = txt;
   if (f.id === 'f-area') drawMap();
   return true;
 }
@@ -78,7 +102,7 @@ for (const inp of $$('input[name$="loc"]')) {
   inp.addEventListener('change', () => applyLocator(inp));
   inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); applyLocator(inp); } });
 }
-const applyLocators = async (f) => (await Promise.all($$('input[name$="loc"]', f).map(applyLocator))).every(Boolean);
+const applyLocators = async (f) => (await Promise.all($$('input[name$="loc"]', f).map((i) => applyLocator(i, false)))).every(Boolean);
 
 // ------------------------------------------------------------ mode and band presets
 function presets(f) {
@@ -126,6 +150,15 @@ function presets(f) {
 presets($('#f-p2p'));
 presets($('#f-area'));
 
+// this month (UT) by default; a ?month=&year= link still overrides it
+{
+  const now = new Date();
+  for (const f of [$('#f-p2p'), $('#f-area')]) {
+    f.elements.month.value = now.getUTCMonth() + 1;
+    if (f.elements.year) f.elements.year.value = now.getUTCFullYear();
+  }
+}
+
 function status(id, text, err = false) { const s = $(id); s.textContent = text; s.classList.toggle('err', err); }
 function download(name, text) {
   const a = document.createElement('a');
@@ -152,6 +185,7 @@ $('#f-p2p').addEventListener('submit', async (e) => {
   lastDeck = p2pDeck(p);
   const r = await call({ kind: 'p2p', deck: lastDeck });
   btn.disabled = false;
+  if (r.cancelled) return status('#s-p2p', 'Cancelled.');
   if (r.error) return status('#s-p2p', 'VOACAP stopped: ' + r.error, true);
   lastOut = r.out;
   $('#dl-out').disabled = false;
@@ -174,7 +208,9 @@ function relColor(v) {          // 0 → muted red, 1 → green, through amber
   const dark = th === 'dark' || (th !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   return `hsl(${h} ${dark ? 45 : 60}% ${dark ? 30 + 8 * t : 88 - 22 * t}%)`;
 }
+let heatRows = null;
 function heat(rows) {
+  heatRows = rows;
   const box = $('#heatbox');
   if (!rows || !rows.length) { box.hidden = true; return; }
   box.hidden = false;
@@ -235,35 +271,44 @@ $('#f-area').addEventListener('submit', async (e) => {
     range: parseFloat(f.elements.range.value), grid: parseInt(f.elements.grid.value, 10), method: 30 };
   if (anim) p.hours = Array.from({ length: 24 }, (_, i) => i + 1);
   const errs = validate(p);
-  if (!anim && !(p.hour >= 1 && p.hour <= 24)) errs.push('Hour must be 1 … 24');
   if (errs.length) return status('#s-area', errs.join('; '), true);
-  const btn = $('button[type=submit]', f);
+  const btn = $('button[type=submit]', f), stop = $('#cancel-area');
   btn.disabled = true;
+  stop.hidden = false;
   stopPlay();
-  frames = [];
-  const nplots = anim ? 24 : 1;
   status('#s-area', `Running ${p.grid * p.grid} grid points${anim ? ' × 24 hours' : ''}…`);
-  lastVoa = areaVoa(p);
-  areaP = p;
-  $('#anim').hidden = !anim;
+  // the previous run stays on show (and playable) until this one's first plot arrives
+  const voa = areaVoa(p), fr = [];
   const t0 = performance.now();
-  const r = await call({ kind: 'area', voa: lastVoa, name: 'webarea.voa' }, ([n, name, text]) => {
+  const r = await call({ kind: 'area', voa, name: 'webarea.voa' }, ([n, name, text]) => {
     if (!text) return;
-    frames[n - 1] = { name, text, grid: parseVg(text), hour: anim ? p.hours[n - 1] : p.hour };
+    fr[n - 1] = { name, text, grid: parseVg(text), hour: anim ? p.hours[n - 1] : p.hour, p };
+    if (frames !== fr) {
+      stopPlay();
+      frames = fr;
+      lastVoa = voa;
+      $('#anim').hidden = !anim;
+      $('#dl-vg').disabled = false;
+      $('#dl-voa').disabled = false;
+    }
     if (anim) {
       status('#s-area', `Hour ${n} of 24 done (${((performance.now() - t0) / 1000).toFixed(0)} s)…`);
       showFrame(n - 1);
     }
   });
   btn.disabled = false;
+  stop.hidden = true;
+  if (r.cancelled) {
+    if (frames !== fr) return status('#s-area', 'Cancelled.');
+    return status('#s-area', anim ? `Cancelled after ${fr.length} of 24 hours. Press ▶ or drag the slider.` : 'Cancelled.');
+  }
   if (r.error) return status('#s-area', 'VOACAP stopped: ' + r.error, true);
-  if (r.stopped || !frames.length) return status('#s-area', 'VOACAP stopped: ' + (r.stopped || 'no output'), true);
-  $('#dl-vg').disabled = false;
-  $('#dl-voa').disabled = false;
+  if (r.stopped || !fr.length) return status('#s-area', 'VOACAP stopped: ' + (r.stopped || 'no output'), true);
   showFrame(0);
-  status('#s-area', `${grid.cells.length} points${nplots > 1 ? ' × ' + frames.length + ' hours' : ''} in ${(r.ms / 1000).toFixed(1)} s. `
+  status('#s-area', `${grid.cells.length} points${anim ? ' × ' + fr.length + ' hours' : ''} in ${(r.ms / 1000).toFixed(1)} s. `
     + (anim ? 'Press ▶ or drag the slider.' : grid.label.trim()));
 });
+$('#cancel-area').addEventListener('click', cancelRuns);
 
 // ------------------------------------------------------------ 24-hour animation
 let frames = [], cur = 0, timer = null;
@@ -272,6 +317,7 @@ function showFrame(k) {
   if (!frames[k]) return;
   cur = k;
   grid = frames[k].grid;
+  areaP = frames[k].p;        // the grid on show and its centre/range change together
   lastVg = frames[k].text;
   const sl = $('#hour');
   sl.max = String(Math.max(1, frames.filter(Boolean).length));
@@ -381,7 +427,8 @@ function readout(ev) {
   const Y = (1 - (ev.clientY - b.top) / b.height * 2) * R;
   const ix = Math.round((X + R) / step) + 1, iy = Math.round((Y + R) / step) + 1;
   const c = grid.cells.find((q) => q.ix === ix && q.iy === iy);
-  if (!c) { $('#readout').textContent = ''; return; }
+  const off = c && Math.hypot(-R + (ix - 1) * step, -R + (iy - 1) * step) > Math.PI * RE;   // not drawn (see drawMap)
+  if (!c || off) { $('#readout').textContent = ''; return; }
   const v = c.v;
   const lon = c.lon > 180 ? c.lon - 360 : c.lon;
   $('#readout').textContent = `${c.lat.toFixed(1)}°, ${lon.toFixed(1)}°: REL ${(100 * v.REL).toFixed(0)}%, `
@@ -389,15 +436,18 @@ function readout(ev) {
 }
 $('#map').addEventListener('pointermove', readout);
 $('#map').addEventListener('pointerdown', readout);
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawMap);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => { drawMap(); if (heatRows) heat(heatRows); });
 
 // ------------------------------------------------------------ antennas
-call({ kind: 'init' }).then((r) => {
-  if (r.error) { status('#s-p2p', 'Could not load data: ' + r.error, true); return; }
-  const opts = r.antennas.map(([k, t]) => `<option value="${k}">${k}${t ? ' — ' + t.replace(/</g, '&lt;').slice(0, 48) : ''}</option>`).join('');
-  for (const s of $$('select[data-ant]')) { s.innerHTML = opts; s.value = s.dataset.ant; }
-  drawMap();
-});
+(function init() {
+  call({ kind: 'init' }).then((r) => {
+    if (r.cancelled) { init(); return; }
+    if (r.error) { status('#s-p2p', 'Could not load data: ' + r.error, true); return; }
+    const opts = r.antennas.map(([k, t]) => `<option value="${k}">${k}${t ? ' — ' + t.replace(/</g, '&lt;').slice(0, 48) : ''}</option>`).join('');
+    for (const s of $$('select[data-ant]')) { s.innerHTML = opts; s.value = s.dataset.ant; }
+    drawMap();
+  });
+})();
 
 // restore the last tab (after everything above is initialised)
 try { const t = localStorage.getItem('voa-tab'); if (t && $('#' + t)) $('#' + t).click(); } catch { /* ignore */ }

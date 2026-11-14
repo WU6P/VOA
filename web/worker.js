@@ -9,10 +9,8 @@ import { hourCollector } from './decks.js';
 let data = null;
 async function load() {
   if (data) return data;
-  const [coeffs, antennas] = await Promise.all([
-    fetch('../data/coeffs.json').then((r) => r.json()),
-    fetch('../data/antennas.json').then((r) => r.json()),
-  ]);
+  const get = (u) => fetch(u).then((r) => { if (!r.ok) throw new Error(`${u}: HTTP ${r.status}`); return r.json(); });
+  const [coeffs, antennas] = await Promise.all([get('../data/coeffs.json'), get('../data/antennas.json')]);
   data = { coeffs, antennas };
   return data;
 }

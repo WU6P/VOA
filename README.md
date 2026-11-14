@@ -20,7 +20,7 @@ The page has two tabs:
   strength, signal, MUF or SNRxx around the transmitter.
 
 For hams:
-- A station can be typed as a **Maidenhead grid** (`CM87xi`), a
+- A station can be typed as a **Maidenhead grid** (`CM87`, `CM87xi`, `CM87xi12`), a
   **callsign** (`JA1XYZ`, `KH6LC`, `VE7CC`; hamcore's DXCC resolution, with
   US/Canadian call-area centres) or `lat, lon`.
 - **Mode presets** set the required SNR, with its basis shown:
@@ -29,11 +29,18 @@ For hams:
   - FT8 13 dB-Hz, WSJT-X's −21 dB in 2.5 kHz.
 - **Band chips** put a frequency in that mode's segment of each band.
 - The area map can run **all 24 hours** and play them as an animation.
+  **Cancel** stops a slow run and keeps the hours already done.
+- The month defaults to this month. The page footer says how far VOACAP's
+  predictions can be trusted, from the RBN study in `validate/`: it ranks
+  *when* a path opens better than *where*, and its REL is overconfident.
 
 All computation happens in a Web Worker in the page; the server only hands
 out files.
 
 ## Offline, in one file
+
+**Download:** https://github.com/WU6P/VOA/releases/download/offline/voacap.html
+(the page links to it too). CI rebuilds it on every push to main.
 
 ```bash
 npm run single      # -> dist/voacap.html (3.7 MB)
@@ -84,7 +91,13 @@ const { vg } = runArea(voaText, 'my.voa', { data: loadData() });  // .vg1 … gr
 
 ```bash
 npm test        # ~15 s, no Fortran needed
+node tools/web_check.mjs                                       # the page, in headless Chrome
+node tools/web_check.mjs --url "file://$PWD/dist/voacap.html"  # the one-file build
 ```
+
+`.github/workflows/ci.yml` runs all of these on every push and pull request
+(Chrome is found on macOS and Linux, or set `CHROME=`), then publishes the
+one-file build to the `offline` release.
 
 `tests/golden/golden.json.gz` (1.8 MB) holds 128 inputs and what the Fortran
 produced for them:

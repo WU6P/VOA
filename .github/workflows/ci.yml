@@ -1,0 +1,62 @@
+# Every push and pull request: the golden tests (no Fortran needed), the
+# one-file build, and the browser check of the page and of that file.
+# On main (which is also what GitHub Pages serves) the one-file build then
+# replaces the asset of the "offline" release, which the page links to.
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: golden tests
+        run: npm test
+      - name: one-file build
+        run: npm run single
+      - name: browser check (served page, one file, one file with the in-page engine)
+        run: |
+          node tools/web_check.mjs
+          node tools/web_check.mjs --url "file://$PWD/dist/voacap.html"
+          node tools/web_check.mjs --url "file://$PWD/dist/voacap.html?inpage=1"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voacap-html
+          path: dist/voacap.html
+          if-no-files-found: error
+
+  offline-release:
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: voacap-html
+      - name: replace the offline release asset
+        run: |
+          notes="VOACAP in JS as one HTML file: the engine, coefficients, antennas, coastlines and callsign tables inline. Open it from a phone's Files app or a laptop with no network. Built from ${GITHUB_SHA::7} by the test workflow."
+          gh release view offline >/dev/null 2>&1 \
+            || gh release create offline --target "$GITHUB_SHA" --title "Offline single file" --notes "$notes"
+          gh release upload offline voacap.html --clobber
+          gh release edit offline --notes "$notes"

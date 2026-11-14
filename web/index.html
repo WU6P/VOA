@@ -34,7 +34,8 @@ nav button { border: 1px solid var(--line); border-bottom: none; background: tra
 nav button[aria-selected="true"] { background: var(--panel); color: var(--ink); font-weight: 600; }
 main { max-width: 1280px; margin: 0 auto; padding: 0 16px 24px; }
 footer { max-width: 1280px; margin: 0 auto; padding: 0 16px 40px; }
-footer details { font-size: 13px; color: var(--muted); max-width: 760px; }
+footer details { font-size: 13px; color: var(--muted); max-width: 760px; margin-bottom: 8px; }
+header a, footer a { color: var(--accent); }
 footer summary { cursor: pointer; color: var(--ink); }
 footer p { margin: 6px 0; line-height: 1.5; }
 .tab { display: none; background: var(--panel); border: 1px solid var(--line); border-radius: 0 10px 10px 10px; padding: 16px; }
@@ -52,6 +53,7 @@ input, select { width: 100%; padding: 6px 8px; border: 1px solid var(--line); bo
 details summary { cursor: pointer; color: var(--muted); font-size: 13px; }
 .go { background: var(--accent); color: var(--accent-ink); border: none; border-radius: 8px; padding: 10px; font: inherit; font-weight: 600; cursor: pointer; }
 .go:disabled { opacity: .6; cursor: progress; }
+.go.stop { background: transparent; color: var(--warn); border: 1px solid var(--warn); }
 .status { font-size: 13px; color: var(--muted); min-height: 1.4em; }
 .status.err { color: var(--warn); }
 .results { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
@@ -93,7 +95,8 @@ label.check input { width: auto; }
 <body>
 <header>
   <h1>VOACAP in JS</h1>
-  <p>HF propagation prediction. The original IONCAP/VOACAP Fortran, ported and checked bit for bit against it. Runs offline in this page.</p>
+  <p>HF propagation prediction. The original IONCAP/VOACAP Fortran, ported and checked bit for bit against it. Runs offline in this page.
+  <!--offline-link--><a href="https://github.com/WU6P/VOA/releases/download/offline/voacap.html" download>Download it as one file</a> to use with no network.<!--/offline-link--></p>
 </header>
 <nav role="tablist">
   <button role="tab" id="t-p2p" aria-selected="true" aria-controls="p2p">Point to point</button>
@@ -195,6 +198,7 @@ label.check input { width: auto; }
       </fieldset>
     </details>
     <button class="go" type="submit">Draw map</button>
+    <button class="go stop" type="button" id="cancel-area" hidden>Cancel</button>
     <div class="status" id="s-area" role="status"></div>
   </form>
   <div class="results">
@@ -219,6 +223,21 @@ label.check input { width: auto; }
 </section>
 </main>
 <footer>
+  <details id="accuracy"><summary>Accuracy: VOACAP vs what was actually heard</summary>
+    <p>Bit-identical to the Fortran says nothing about the physics, so the predictions were
+    scored against a month of reality: the 18 NCDXF beacons as heard by 126 Reverse Beacon
+    Network skimmers in September 2026 (CW, 100 W, 20–10 m; scores on skimmers held out of
+    the fit).</p>
+    <p><b>Where:</b> VOACAP ranks which receiver hears which beacon with an AUC of 0.77.
+    Last month's spot rates by band, hour and distance do better, 0.86. For "will I get
+    through to <i>there</i>", recent RBN history is the better guide.</p>
+    <p><b>When:</b> VOACAP is better at picking the hours a path is open (0.68 vs 0.60), and
+    on 10 m, where everything hinges on the MUF, it beats the table (0.83 vs 0.72).</p>
+    <p><b>Read REL as a ranking, not a probability.</b> Where VOACAP said 75–90%, the
+    beacon was heard on only about a third of the days. Its SNR barely correlates with
+    the SNR the skimmers reported (r below 0.1).
+    <a href="https://github.com/WU6P/VOA/blob/main/validate/README.md">Method and full tables</a>.</p>
+  </details>
   <details id="precision"><summary>Precision: this page vs the VOACAP you download</summary>
     <p>This port computes in 64-bit floating point and matches voacapl built with
     <code>-fdefault-real-8</code> bit for bit. The voacapl you download computes in

@@ -57,8 +57,17 @@ export function validate(p) {
   rng(p.tlon, -180, 180, 'TX longitude');
   if (p.rlat !== undefined) { rng(p.rlat, -90, 90, 'RX latitude'); rng(p.rlon, -180, 180, 'RX longitude'); }
   rng(p.month, 1, 12, 'Month');
+  if (p.year !== undefined) rng(p.year, 1900, 2100, 'Year');
   rng(p.ssn, 0, 300, 'SSN');
   rng(p.power, 0.0001, 9999, 'TX power (kW)');
+  // an empty field is NaN: the deck then prints "NaN" and VOACAP stops after
+  // echoing the input, with no prediction and no error
+  rng(p.noise, 100, 200, 'Man-made noise (−dBW)');
+  rng(p.minAngle, 0, 80, 'Min angle (°)');
+  rng(p.reqRel, 0, 100, 'Req. REL (%)');
+  rng(p.reqSnr, -50, 150, 'Req. SNR (dB-Hz)');
+  if (p.hours) { for (const h of p.hours) rng(h, 1, 24, 'Hour UT'); }
+  else if (p.hour !== undefined) rng(p.hour, 1, 24, 'Hour UT');
   if (p.freqs) {
     if (!p.freqs.length || p.freqs.length > 11) errs.push('give 1 … 11 frequencies');
     for (const f of p.freqs) rng(f, 2, 30, 'Frequency (MHz)');

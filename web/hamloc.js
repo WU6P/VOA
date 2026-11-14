@@ -155,6 +155,9 @@ export function maidenToLatLon(grid) {
 
 const LATLON = /^\s*(-?\d+(?:\.\d+)?)[,\s]+(-?\d+(?:\.\d+)?)\s*$/;
 const GRID = /^[A-Ra-r]{2}\d{2}([A-Xa-x]{2})?$/;
+// 8-character (extended square) grids: not in hamcore's parse_qth, but without
+// this they look like callsigns and "CM87xi12" lands in Cuba (prefix CM)
+const GRID8 = /^[A-Ra-r]{2}\d{2}[A-Xa-x]{2}\d{2}$/;
 
 /**
  * What a ham types for a station: "CM87", "CM87xi", "37.3, -121.9" or a
@@ -172,6 +175,12 @@ export function parseStation(text) {
   if (GRID.test(s)) {
     const [lat, lon] = maidenToLatLon(s);
     return { lat, lon, what: `grid ${s.slice(0, 2).toUpperCase()}${s.slice(2, 4)}${s.slice(4).toLowerCase()} (centre)` };
+  }
+  if (GRID8.test(s)) {
+    const [lat6, lon6] = maidenToLatLon(s.slice(0, 6));          // centre of the 6-character square
+    const lon = lon6 - 1 / 24 + (s.charCodeAt(6) - 48) * (2 / 240) + 1 / 240;
+    const lat = lat6 - 0.5 / 24 + (s.charCodeAt(7) - 48) * (1 / 240) + 0.5 / 240;
+    return { lat, lon, what: `grid ${s.slice(0, 2).toUpperCase()}${s.slice(2, 4)}${s.slice(4, 6).toLowerCase()}${s.slice(6)} (centre)` };
   }
   if (/^[A-Za-z0-9/]+$/.test(s) && /\d/.test(s) && /[A-Za-z]/.test(s)) {
     if (!DXCC) return { error: 'callsign data not loaded' };
