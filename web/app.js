@@ -73,9 +73,9 @@ function common(f) {
 // A grid, "lat, lon" or a callsign (hamcore's resolution, web/hamloc.js) fills
 // the latitude and longitude fields.  The callsign tables load on first use.
 let hamLoad = null;
-const loadHam = () => hamLoad || (hamLoad = Promise.all(['ham/dxcc.json', 'ham/itu.json']
+const loadHam = () => hamLoad || (hamLoad = Promise.all(['ham/dxcc.json', 'ham/itu.json', 'ham/cty.json']
   .map((u) => fetch(u).then((r) => { if (!r.ok) throw new Error(u + ': ' + r.status); return r.json(); })))
-  .then(([d, i]) => setHamData(d, i)).catch((e) => { hamLoad = null; throw e; }));
+  .then(([d, i, c]) => setHamData(d, i, c)).catch((e) => { hamLoad = null; throw e; }));
 const fmtLL = (lat, lon) => `${Math.abs(lat).toFixed(2)}°${lat >= 0 ? 'N' : 'S'} ${Math.abs(lon).toFixed(2)}°${lon >= 0 ? 'E' : 'W'}`;
 async function applyLocator(inp, force = true) {
   const f = inp.form, pre = inp.name[0], note = $(`.locnote[data-for="${inp.name}"]`, f);

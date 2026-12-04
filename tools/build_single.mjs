@@ -99,7 +99,7 @@ export function workerSource() {
 
 export function build() {
   const worker = workerSource();
-  const pageData = `{ "land.json": ${read('web/land.json')}, "ham/dxcc.json": ${read('web/ham/dxcc.json')}, "ham/itu.json": ${read('web/ham/itu.json')} }`;
+  const pageData = `{ "land.json": ${read('web/land.json')}, "ham/dxcc.json": ${read('web/ham/dxcc.json')}, "ham/itu.json": ${read('web/ham/itu.json')}, "ham/cty.json": ${read('web/ham/cty.json')} }`;
   // the engine in a Blob worker, or in the page when that is refused
   const workerShim = `
 function __makeWorker() {

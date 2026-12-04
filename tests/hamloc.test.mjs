@@ -1,21 +1,41 @@
-// web/hamloc.js must answer exactly what hamcore/locate.py answers
+// web/hamloc.js must answer exactly what hamcore answers: cty.locate_call
+// (the page) and locate.locate_call (its fallback)
 // (tests/hamloc_golden.json, written by tools/sync_hamcore.py).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { setHamData, locateCall, maidenToLatLon, parseStation } from '../web/hamloc.js';
+import { setHamData, locateCall, locateCallDxcc, maidenToLatLon, parseStation } from '../web/hamloc.js';
 
 const rd = (p) => JSON.parse(readFileSync(new URL(p, import.meta.url), 'utf8'));
 const G = rd('./hamloc_golden.json');
-setHamData(rd('../web/ham/dxcc.json'), rd('../web/ham/itu.json'));
+setHamData(rd('../web/ham/dxcc.json'), rd('../web/ham/itu.json'), rd('../web/ham/cty.json'));
 
-test(`locate_call: ${G.calls.length} callsigns match hamcore ${G.hamcore}`, () => {
+const same = (list, fn) => {
   const bad = [];
-  for (const [call, want] of G.calls) {
-    const got = locateCall(call);
+  for (const [call, want] of list) {
+    const got = fn(call);
     if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${call}: hamcore ${JSON.stringify(want)} js ${JSON.stringify(got)}`);
   }
-  assert.deepEqual(bad.slice(0, 10), []);
+  return bad;
+};
+
+test(`cty.locate_call: ${G.calls.length} callsigns match hamcore ${G.hamcore} (cty.dat ${G.cty})`, () => {
+  assert.deepEqual(same(G.calls, locateCall).slice(0, 10), []);
+  assert.ok(G.calls.filter(([, r]) => r.src === 'cty').length > G.calls.length * 0.9);
+});
+
+test(`locate.locate_call fallback: ${G.calls_dxcc.length} callsigns match hamcore`, () => {
+  assert.deepEqual(same(G.calls_dxcc, locateCallDxcc).slice(0, 10), []);
+});
+
+test('cty.dat splits the ARRL table folds into a parent', () => {
+  const e = (c) => locateCall(c).entity;
+  assert.equal(e('NP4A'), 'Puerto Rico');
+  assert.equal(e('T42A'), 'Cuba');
+  assert.equal(e('KG6ABC'), 'United States of America');
+  assert.equal(e('VK9XX'), 'Christmas I.');
+  assert.equal(locateCall('VE2IM').cq, 2);
+  assert.match(parseStation('NP4A').what, /Puerto Rico/);
 });
 
 test('maiden_to_latlon matches hamcore', () => {

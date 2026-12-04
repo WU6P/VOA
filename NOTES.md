@@ -270,6 +270,18 @@
   uses `lookup` only, so it is not the right file to copy.
 - tests/hamloc.test.mjs compares against hamcore's own answers for 2614 calls
   (2500 real RBN calls plus the call-area-split cases). All identical.
+- 2026-12-03, hamcore 1.1.0: locateCall now ports hamcore cty.locate_call
+  (AD1C cty.dat first: call-area and island splits, WAE countries, exact
+  calls, KG4 + 3 letters = USA); the old locate_call stays as locateCallDxcc,
+  the fallback for the 3 golden calls cty.dat cannot place. web/ham/cty.json
+  (542 KB) is loaded with the other tables and inlined in the one-file build
+  (3.7 -> 4.2 MB). The golden file holds both answers for 2646 calls; both
+  match hamcore exactly. Against the old answers 132 calls change: KG calls
+  out of Guantanamo, NP4/WP3 to Puerto Rico, T4 to Cuba, UK home nations,
+  bare R-digit calls now placed, IT9 in Sicily and TA1 in European Turkey
+  (WAE coordinates), and three Hawaii calls whose holders now live on the
+  mainland (cty.dat exact entries; the page locates a station today, so
+  exact entries are always used).
 - A 24-hour area run is one .voa with 24 plots (Hours 1..24). runArea's
   opts.onVg streams each .vgN to the page. Each plot is byte-identical to
   the single-hour run (checked for all 24 hours).

@@ -1,11 +1,14 @@
 // Station location from a Maidenhead grid, "lat, lon" or a callsign.
-// A line-for-line port of hamcore/locate.py (locate_call, maiden_to_latlon,
-// parse_qth) over hamcore's own dxcc.json / itu.json (web/ham/, copied by
-// tools/sync_hamcore.py).  tests/hamloc.test.mjs checks it against hamcore.
-let DXCC = null, ITU = null, ENTITY_REC = null;
+// A line-for-line port of hamcore: cty.locate_call (AD1C's cty.dat first, the
+// country file contest loggers use), locate.locate_call (the dxcc.json / ITU
+// fallback), maiden_to_latlon and parse_qth, over hamcore's own cty.json /
+// dxcc.json / itu.json (web/ham/, copied by tools/sync_hamcore.py).
+// tests/hamloc.test.mjs checks it against hamcore.
+let DXCC = null, ITU = null, ENTITY_REC = null, CTY = null;
 
-/** dxcc = hamcore data/dxcc.json, itu = data/itu.json */
-export function setHamData(dxcc, itu) {
+/** dxcc = hamcore data/dxcc.json, itu = data/itu.json, cty = data/cty.json */
+export function setHamData(dxcc, itu, cty = null) {
+  CTY = cty;
   DXCC = {};
   for (const rec of dxcc.entities || []) {
     for (const pf of rec.prefixes || []) if (!(pf.toUpperCase() in DXCC)) DXCC[pf.toUpperCase()] = rec;
@@ -118,8 +121,87 @@ function refineDomestic(call, entity, lat, lon) {
   return [lat, lon, false];
 }
 
-/** hamcore locate_call: {entity, lat, lon, cont, src: 'dxcc'|'itu'|'none'} */
-export function locateCall(call) {
+// ---------------------------------------------------------------- cty.dat
+// mirror of hamcore/cty.py: call-area and island splits, WAE countries,
+// per-prefix zones, ~23,000 exact calls
+const CTY_MAINLAND = new Set(['United States', 'Canada']);
+const CTY_SKIP = new Set(['P', 'M', 'MM', 'AM', 'QRP', 'A', 'R', 'B', 'LH', 'J', 'LGT']);
+const CTY_AREA = /^(\d?[A-Z]{1,2})\d/;
+const KG4_US = /^KG4[A-Z]{3}$/;
+const EXACT_WINDOW_DAYS = 365;
+
+function ctyRec(row) {
+  const r = Object.assign({}, CTY.entities[row[0]]);
+  if (row.length > 1 && row[1] !== null) r.cq = row[1];
+  if (row.length > 2 && row[2] !== null) r.itu = row[2];
+  if (row.length > 3 && row[3] !== null) r.cont = row[3];
+  return r;
+}
+function ctyLookup(base) {
+  if (KG4_US.test(base)) base = 'K4' + base.slice(3);
+  for (let n = base.length; n > 0; n--) {
+    const row = CTY.prefix[base.slice(0, n)];
+    if (row !== undefined) return ctyRec(row);
+  }
+  return null;
+}
+function ctyKeepExact(call, exact) {
+  // old log: drop only entries that move a call TO the US/VE mainland
+  if (exact) return true;
+  const e = CTY.entities[CTY.exact[call][0]].name;
+  if (!CTY_MAINLAND.has(e)) return true;
+  const p = ctyLookup(call);
+  return p === null || p.name === e;
+}
+export function ctyExactFor(qsoDate) {
+  if (!qsoDate || !CTY || !CTY.version) return true;
+  const m = /^(\d{4})(\d{2})(\d{2})/.exec(String(qsoDate));
+  if (!m) return true;
+  const [vy, vm, vd] = CTY.version.split('-').map(Number);
+  const days = (Date.UTC(vy, vm - 1, vd) - Date.UTC(+m[1], +m[2] - 1, +m[3])) / 86400000;
+  return days <= EXACT_WINDOW_DAYS;
+}
+export function ctyResolve(call, exact = true) {
+  if (!CTY) return null;
+  call = (call || '').toUpperCase().trim();
+  if (!call) return null;
+  const has = (c) => Object.prototype.hasOwnProperty.call(CTY.exact, c);
+  if (has(call) && ctyKeepExact(call, exact)) return ctyRec(CTY.exact[call]);
+  const parts = call.split('/').filter(p => p);
+  if (parts.length === 1) return ctyLookup(call);
+  const cand = parts.filter(p => !CTY_SKIP.has(p));
+  if (!cand.length) return ctyLookup(parts[0]);
+  let hi = 0;
+  for (let i = 1; i < cand.length; i++) if (cand[i].length > cand[hi].length) hi = i;
+  const home = cand[hi];
+  const isNum = (p) => /^\d+$/.test(p);
+  const digits = cand.filter(isNum);
+  const others = cand.filter((p, i) => i !== hi && !isNum(p));
+  if (others.length) {
+    let lo = others[0];
+    for (const o of others) if (o.length < lo.length) lo = o;
+    const r = ctyLookup(lo);
+    if (r) return r;
+  }
+  if (digits.length) {
+    const moved = home.replace(CTY_AREA, (_, a) => a + digits[0]);
+    const r = ctyLookup(moved);
+    if (r) return r;
+  }
+  if (has(home) && ctyKeepExact(home, exact)) return ctyRec(CTY.exact[home]);
+  return ctyLookup(home);
+}
+/** hamcore cty.locate_call: cty.dat first, {entity, lat, lon, cont,
+ *  src: 'cty', cq, itu}; calls cty.dat cannot place go to locate_call */
+export function locateCall(call, exact = true) {
+  const r = ctyResolve(call, exact);
+  if (r === null) return locateCallDxcc(call);
+  const [lat, lon] = refineDomestic(call, r.dxcc, r.lat, r.lon);
+  return { entity: r.dxcc, lat, lon, cont: r.cont, src: 'cty', cq: r.cq, itu: r.itu };
+}
+
+/** hamcore locate.locate_call: {entity, lat, lon, cont, src: 'dxcc'|'itu'|'none'} */
+export function locateCallDxcc(call) {
   const [rec, confident] = dxccMatch(call);
   const fromDxcc = (r) => {
     const [lat, lon] = refineDomestic(call, r.entity, r.lat ?? null, r.lon ?? null);

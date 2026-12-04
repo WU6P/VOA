@@ -21,7 +21,8 @@ The page has two tabs:
 
 For hams:
 - A station can be typed as a **Maidenhead grid** (`CM87`, `CM87xi`, `CM87xi12`), a
-  **callsign** (`JA1XYZ`, `KH6LC`, `VE7CC`; hamcore's DXCC resolution, with
+  **callsign** (`JA1XYZ`, `KH6LC`, `VE7CC`; hamcore's resolution: AD1C's
+  cty.dat first, so `NP4A` is Puerto Rico and `IT9A` is in Sicily, with
   US/Canadian call-area centres) or `lat, lon`.
 - **Mode presets** set the required SNR, with its basis shown:
   - CW 38 dB-Hz, fitted to RBN skimmer spots in `validate/`;
@@ -43,7 +44,7 @@ out files.
 (the page links to it too). CI rebuilds it on every push to main.
 
 ```bash
-npm run single      # -> dist/voacap.html (3.7 MB)
+npm run single      # -> dist/voacap.html (4.2 MB)
 ```
 
 This builds the whole page as one HTML file: the engine, coefficients,
