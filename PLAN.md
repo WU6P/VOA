@@ -16,7 +16,7 @@ original Fortran by differential testing on thousands of random circuits.
 | `out_r4` | upstream flags, REAL*4 | the program as users run it |
 | `out_r8` | `-fdefault-real-8 -fdefault-double-8 -ffp-contract=off` | the JS port must match this |
 | `out_dbg` | r8 + generated `DUMPST` checkpoints | localise divergence to a routine/variable |
-| `out_r8v` / `out_dbgv` | r8 / dbg linked against V8's fdlibm (`ref/v8math`) | **exact** (rtol=0) comparison with node |
+| `out_r8v` / `out_dbgv` | r8 / dbg linked against V8's fdlibm (`ref/v8math`, no FMA contraction, pow included) | **exact** (rtol=0) comparison with the engine, which uses the same functions (`engine/libm.js`) |
 
 r4-vs-r8 differences measure the original's own float32 rounding noise; the
 port is only required to be closer to r8 than r4 is.

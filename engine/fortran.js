@@ -1,3 +1,4 @@
+import * as libm from './libm.js';
 // Fortran formatted I/O, reproducing gfortran (built with -fno-sign-zero).
 //
 //   fmt(spec, ...items)        -> array of output records (strings)
@@ -187,7 +188,7 @@ export function fmtE(x, w, d, e, scientific) {
   if (x === 0) { n = 0n; ex = scientific ? 0 : 0; }
   else {
     // find decimal exponent: x = 0.ddd * 10^ex (E) or d.ddd*10^ex (ES)
-    ex = Math.floor(Math.log10(Math.abs(x))) + 1;  // so 10^(ex-1) <= |x| < 10^ex
+    ex = Math.floor(libm.log10(Math.abs(x))) + 1;  // so 10^(ex-1) <= |x| < 10^ex
     for (let pass = 0; pass < 3; pass++) {
       n = scaledRoundPow10(x, sig - ex);
       if (n >= 10n ** BigInt(sig)) { ex += 1; continue; }
@@ -410,7 +411,7 @@ export const ftrunc = (x) => sat(Math.trunc(x));                 // INT(), IFIX(
 export const sign = (a, b) => (b >= 0 ? Math.abs(a) : -Math.abs(a));
 export const mod = (a, b) => a % b;                              // MOD (sign of a), reals and ints
 export const idiv = (a, b) => Math.trunc(a / b);                 // integer division
-export const alog10 = Math.log10;
+export const alog10 = libm.log10;
 
 // REAL ** INTEGER as gfortran evaluates it (__builtin_powi: binary
 // exponentiation by repeated multiplication), not Math.pow.

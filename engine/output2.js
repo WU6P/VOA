@@ -7,6 +7,7 @@ import { fmt, ftrunc, nint, fmax, fmin, aif } from './fortran.js';
 import { outtop } from './output.js';
 import { lecden } from './muf.js';
 import { genion } from './modes.js';
+import * as libm from './libm.js';
 
 function put(C, spec, ...items) {
   C.units[C.S.FILES.LUO].lines.push(...fmt(spec, ...items));
@@ -83,7 +84,7 @@ export function nommuf(C) {
     const DMAX = 225. * Math.sqrt(ES.HS[K]);
     const HOP = D.GCDKM / DMAX + 1.;
     const PSI = 0.5 * D.GCD / HOP;
-    const TDEL = (Math.cos(PSI) - RZ / (RZ + ES.HS[K])) / Math.sin(PSI);
+    const TDEL = (libm.cos(PSI) - RZ / (RZ + ES.HS[K])) / libm.sin(PSI);
     const CDEL = 1. / Math.sqrt(1. + TDEL * TDEL);
     const SPHE = RZ * CDEL / (RZ + ES.HS[K]);
     const SECP = 1. / Math.sqrt(1. - SPHE * SPHE);

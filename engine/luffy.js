@@ -9,6 +9,7 @@ import {
 } from './modes.js';
 import { gmloss, seltxr, lngpat } from './longpath.js';
 import { relbil, serprb, mpath } from './relbil.js';
+import * as libm from './libm.js';
 
 // ------------------------------------------------------------------ FRQCOM
 // FREA is whichever array the caller passes (FREL from HFMUFS, FREA from LUFFY)
@@ -384,12 +385,12 @@ export function luffy(C, IPFLAG) {
       if (Delpow >= 0. && D.GCDKM < 10000.) {
         O.MDL[IF] = 'M';
         const disint = (D.GCDKM - 7000.) / 3000.;
-        const delx = Delpow > 375. ? Math.pow(10., 37.5) : Math.pow(10., Delpow / 10.);
-        const Smooth = SSpld + 10. * Math.log10(disint * (delx - 1.) + 1.);
+        const delx = Delpow > 375. ? libm.pow(10., 37.5) : libm.pow(10., Delpow / 10.);
+        const Smooth = SSpld + 10. * libm.log10(disint * (delx - 1.) + 1.);
         AM.SIGPOW[1] = Smooth + AM.TLLOW[1];
         AM.TLOSS[1] = pwrdb(C, freq) - AM.SIGPOW[1];
         AM.SN[1] = AM.SIGPOW[1] - A.RCNSE - AM.EFF[1];
-        AM.FLDST[1] = 107.2 + pwrdb(C, freq) + 20. * Math.log10(freq) - AM.TLOSS[1] - AM.RGAIN[1];
+        AM.FLDST[1] = 107.2 + pwrdb(C, freq) + 20. * libm.log10(freq) - AM.TLOSS[1] - AM.RGAIN[1];
         AM.NMMOD = 1;
         genois(C);
         relbil(C, IF, freq);

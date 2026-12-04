@@ -3,6 +3,7 @@
 // DELTA<=0 path (efficiency polynomial for monopoles), so it is kept in the
 // per-run context (C.ionX), starting at 0 like Fortran static storage.
 import { nint, powc, ftrunc, fmax, fmin } from './fortran.js';
+import * as libm from './libm.js';
 
 export function ioninit(index, parm) {
   const r = { asig: parm[4], aeps: parm[3], and: 0, anl: 0, anh: 0, aex: [0, 0, 0, 0, 0] };
@@ -29,7 +30,7 @@ export function cisi(X) {
   let CI, SI;
   if (X - 1. < 0) {
     const SQ = X * X;
-    CI = .5772156649 + Math.log(X);
+    CI = .5772156649 + libm.log(X);
     let TERM = -1. * SQ / 4.;
     let G = 4.;
     for (;;) {
@@ -50,7 +51,7 @@ export function cisi(X) {
     return [CI, SI];
   }
   const X2 = X * X;
-  const T = Math.cos(X), S = Math.sin(X);
+  const T = libm.cos(X), S = libm.sin(X);
   let G = ((((X2 + 48.196927) * X2 + 482.485984) * X2 + 1114.978885) * X2 + 449.690326) * X2;
   G = ((((X2 + 42.252855) * X2 + 302.757865) * X2 + 352.018498) * X2 + 21.821899) / G;
   let F = ((((X2 + 40.021433) * X2 + 322.624911) * X2 + 570.236280) * X2 + 157.105423) * X;
@@ -65,13 +66,13 @@ export function iongain(C, kop, toaz, ysig, yeps, ynd, ynl, ynh, tex, DELTA, FMC
   let [RAIN, EFF] = iongain2(C, kop, toaz, ysig, yeps, ynd, ynl, ynh, tex, DELTA, FMC);
   if (kop === 3 || kop === 4) {
     const [RAIN_90] = iongain2(C, kop, 0., ysig, yeps, ynd, ynl, ynh, tex, 1.570796, FMC);
-    const gmorph = powc(Math.sin(DELTA), 4);
+    const gmorph = powc(libm.sin(DELTA), 4);
     RAIN = RAIN_90 * gmorph + RAIN * (1. - gmorph);
   }
   return [RAIN, EFF];
 }
 
-const COT = (x) => 1. / Math.tan(x);
+const COT = (x) => 1. / libm.tan(x);
 
 function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
   const K = C.S.CON, PI = K.PI, PIO2 = K.PIO2;
@@ -90,32 +91,32 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
   else {
     const RELTA = DELTA;
     C.ionX = 18000. * SIGMA / FMC;
-    const T = Math.cos(RELTA), Q = Math.sin(RELTA);
+    const T = libm.cos(RELTA), Q = libm.sin(RELTA);
     const R = Q * Q, S = R * R;
     const ERT = ER - T * T;
     const RHO = Math.sqrt((ERT) * (ERT) + C.ionX * C.ionX);
     const RHO12 = Math.sqrt(RHO);
-    const ALPHA = -Math.atan(C.ionX / ERT);
+    const ALPHA = -libm.atan(C.ionX / ERT);
     let U = (ER * ER + C.ionX * C.ionX);
     const V = Math.sqrt(U);
-    const ASXV = Math.asin(C.ionX / V);
-    let CV = Math.sqrt(RHO * RHO + U * U * S - 2. * RHO * U * R * Math.cos(ALPHA + 2. * ASXV))
-      / (RHO + U * R + 2. * RHO12 * V * Q * Math.cos(ALPHA * .5 + ASXV));
+    const ASXV = libm.asin(C.ionX / V);
+    let CV = Math.sqrt(RHO * RHO + U * U * S - 2. * RHO * U * R * libm.cos(ALPHA + 2. * ASXV))
+      / (RHO + U * R + 2. * RHO12 * V * Q * libm.cos(ALPHA * .5 + ASXV));
     RAIN = 0.;
-    let A = 2. * RHO12 * Q * V * Math.sin(ALPHA * .5 + ASXV);
+    let A = 2. * RHO12 * Q * V * libm.sin(ALPHA * .5 + ASXV);
     const WAVE = 299.7925 / FMC;
     let B = RHO - U * R;
     let PSIV;
-    if (B < 0) PSIV = Math.atan(A / B) + 3.141593;
+    if (B < 0) PSIV = libm.atan(A / B) + 3.141593;
     else if (B === 0) PSIV = A < 0 ? -1.570796 : A === 0 ? 0. : 1.570796;
-    else PSIV = Math.atan(A / B);
+    else PSIV = libm.atan(A / B);
     SOK = EX[1];
     const RETA = BETA * .017453293;
-    let PSIH = Math.atan(2. * RHO12 * Q * Math.sin(ALPHA * .5) / (RHO - R));
-    const SB = Math.sin(RETA), CB = Math.cos(RETA);
+    let PSIH = libm.atan(2. * RHO12 * Q * libm.sin(ALPHA * .5) / (RHO - R));
+    const SB = libm.sin(RETA), CB = libm.cos(RETA);
     C.ionX = 1.;
-    let CH = Math.sqrt(RHO * RHO + S - 2. * RHO * R * Math.cos(ALPHA))
-      / (RHO + R + 2. * RHO12 * Q * Math.cos(ALPHA * .5));
+    let CH = Math.sqrt(RHO * RHO + S - 2. * RHO * R * libm.cos(ALPHA))
+      / (RHO + R + 2. * RHO12 * Q * libm.cos(ALPHA * .5));
     if (Math.abs(CV - CH) <= .001) CV = CH;
     let EL1, FAC;
     if (EL < 0) { EL1 = Math.abs(EL); FAC = 3.1416 * EL1; }
@@ -126,36 +127,36 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
     let RHI = PHI * .017453293;
     switch (KOP) {
       case 1: {
-        const U1 = 1. - T * Math.sin(RHI + RETA);
-        const U2 = 1. - T * Math.sin(RHI - RETA);
-        RAIN = 3.2 * powc(Math.cos(RHI) * Math.sin(FAC * U1) * Math.sin(FAC * U2) / (U1 * U2), 2)
-          * (powc(CB - Math.sin(RHI) * T, 2) * (CH * CH + 1. - 2. * CH * Math.cos(PSIH - 2. * HWAVE * Q))
-            + SB * SB * (CV * CV + 1. - 2. * CV * Math.cos(PSIV - 2. * HWAVE * Q)) * R);
+        const U1 = 1. - T * libm.sin(RHI + RETA);
+        const U2 = 1. - T * libm.sin(RHI - RETA);
+        RAIN = 3.2 * powc(libm.cos(RHI) * libm.sin(FAC * U1) * libm.sin(FAC * U2) / (U1 * U2), 2)
+          * (powc(CB - libm.sin(RHI) * T, 2) * (CH * CH + 1. - 2. * CH * libm.cos(PSIH - 2. * HWAVE * Q))
+            + SB * SB * (CV * CV + 1. - 2. * CV * libm.cos(PSIV - 2. * HWAVE * Q)) * R);
         lab = 385; break;
       }
       case 10: {
         const HT = EX[1];
         SOK = 0.;
         const SS = EX[2];
-        const E = Math.sin(RHI), F = Math.cos(RHI);
+        const E = libm.sin(RHI), F = libm.cos(RHI);
         const D = Math.sqrt(SS * SS + HT * HT);
         const SG = HT / D, CG = SS / D;
         const HTWAVE = 6.283185308 * HT / WAVE;
         const YH = PSIH - 2. * HWAVE * Q;
         const YV = PSIV - 2. * HWAVE * Q;
-        const U1 = 1. - T * Math.sin(RETA + RHI);
-        const U2 = 1. - T * Math.sin(RHI - RETA);
-        const ELFAC = F * Math.sin(FAC * U1) * Math.sin(FAC * U2) / (U1 * U2);
+        const U1 = 1. - T * libm.sin(RETA + RHI);
+        const U2 = 1. - T * libm.sin(RHI - RETA);
+        const ELFAC = F * libm.sin(FAC * U1) * libm.sin(FAC * U2) / (U1 * U2);
         const ELFAC2 = ELFAC * ELFAC;
         const Y = 6.283185308 / WAVE * (SS - D * (Q * SG + T * CG * CB));
         const Z = Y - 2. * HTWAVE * Q;
-        const H1x = 1. + Math.cos(Y) - CH * (Math.cos(YH) * (1. + Math.cos(Z)) - Math.sin(YH) * Math.sin(Z));
-        const H2 = -Math.sin(Y) - CH * (-Math.sin(YH) * (1. + Math.cos(Z)) - Math.cos(YH) * Math.sin(Z));
+        const H1x = 1. + libm.cos(Y) - CH * (libm.cos(YH) * (1. + libm.cos(Z)) - libm.sin(YH) * libm.sin(Z));
+        const H2 = -libm.sin(Y) - CH * (-libm.sin(YH) * (1. + libm.cos(Z)) - libm.cos(YH) * libm.sin(Z));
         const HK = H1x * H1x + H2 * H2;
         const BRK = CB - E * T;
         const HRAIN = ELFAC2 * BRK * BRK * HK;
-        const V1 = 1. + Math.cos(Y) - CV * (Math.cos(YV) * (1. + Math.cos(Z)) - Math.sin(YV) * Math.sin(Z));
-        const V2 = -Math.sin(Y) - CV * (-Math.sin(YV) * (1. + Math.cos(Z)) - Math.cos(YV) * Math.sin(Z));
+        const V1 = 1. + libm.cos(Y) - CV * (libm.cos(YV) * (1. + libm.cos(Z)) - libm.sin(YV) * libm.sin(Z));
+        const V2 = -libm.sin(Y) - CV * (-libm.sin(YV) * (1. + libm.cos(Z)) - libm.cos(YV) * libm.sin(Z));
         const VK = V1 * V1 + V2 * V2;
         const BRV = SB * SB * R;
         const VRAIN = ELFAC2 * BRV * VK;
@@ -167,32 +168,32 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         const TWAVE = HWAVE * .15916;
         if (TWAVE - .20 < 0) {
           EFF = TWAVE * (6.335 + TWAVE * (67.95 - TWAVE * (693. - 1600. * TWAVE)));
-          EFF = 20. * Math.log10(EFF);
+          EFF = 20. * libm.log10(EFF);
         } else EFF = 0.0;
         const HAC2 = HWAVE + HWAVE;
         const HAC4 = HAC2 + HAC2;
         const [W5, W6] = cisi(HAC2);
         const [W7, W8] = cisi(HAC4);
-        const CIN2 = .577215 + Math.log(HAC2) - W5;
-        const CIN4 = .577215 + Math.log(HAC4) - W7;
-        const RA = 30. * (-.5 * Math.cos(HAC2) * CIN4 + (1. + Math.cos(HAC2)) * CIN2
-          + Math.sin(HAC2) * (.5 * W8 - W6));
+        const CIN2 = .577215 + libm.log(HAC2) - W5;
+        const CIN4 = .577215 + libm.log(HAC4) - W7;
+        const RA = 30. * (-.5 * libm.cos(HAC2) * CIN4 + (1. + libm.cos(HAC2)) * CIN2
+          + libm.sin(HAC2) * (.5 * W8 - W6));
         U = T * SB;
-        const HK = 1. + CH * CH - 2. * CH * Math.cos(PSIH - 2. * HWAVE * Q);
-        const Cc = 1. - Math.cos(FAC2 * U) * Math.cos(FAC2) - U * Math.sin(FAC2 * U)
-          - 0.5 * Math.sin(FAC2) * Math.sin(FAC2) * (1. - U * U);
+        const HK = 1. + CH * CH - 2. * CH * libm.cos(PSIH - 2. * HWAVE * Q);
+        const Cc = 1. - libm.cos(FAC2 * U) * libm.cos(FAC2) - U * libm.sin(FAC2 * U)
+          - 0.5 * libm.sin(FAC2) * libm.sin(FAC2) * (1. - U * U);
         const HQ = Q * HWAVE;
-        const CHQ = Math.cos(HQ), SHQ = Math.sin(HQ);
-        const CFAC2 = Math.cos(FAC2), SFAC2 = Math.sin(FAC2);
-        A = CFAC2 * CHQ - Q * SFAC2 * SHQ - Math.cos(HWAVE + FAC2);
-        B = Q * SFAC2 * CHQ + CFAC2 * SHQ - Q * Math.sin(HWAVE + FAC2);
+        const CHQ = libm.cos(HQ), SHQ = libm.sin(HQ);
+        const CFAC2 = libm.cos(FAC2), SFAC2 = libm.sin(FAC2);
+        A = CFAC2 * CHQ - Q * SFAC2 * SHQ - libm.cos(HWAVE + FAC2);
+        B = Q * SFAC2 * CHQ + CFAC2 * SHQ - Q * libm.sin(HWAVE + FAC2);
         let BPRIM = 0.0;
-        if (A !== 0.) BPRIM = Math.atan(B / A);
+        if (A !== 0.) BPRIM = libm.atan(B / A);
         const SPHIP = 1. - U * U;
         let G2 = 0.0;
         if (SPHIP !== 0.) G2 = HK * powc(2. * Cc * CB / SPHIP, 2);
         let F1 = 0.0;
-        if (T !== 0.) F1 = (A * A + B * B) * (1. - 2. * CV * Math.cos(PSIV - 2. * BPRIM) + CV * CV) / (T * T);
+        if (T !== 0.) F1 = (A * A + B * B) * (1. - 2. * CV * libm.cos(PSIV - 2. * BPRIM) + CV * CV) / (T * T);
         RAIN = 30. * (G2 + F1) / RA;
         C.ionX = 1.;
         lab = 385; break;
@@ -204,26 +205,26 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         let G = (HT - H1) / EL1;
         if (KOP === 9) G = 0.5 * G;
         const P = Math.sqrt(1. - G * G);
-        const E = Math.sin(RHI);
-        RHI = Math.asin(E / P);
-        const SISUM = Math.sin(RHI + RETA), SIDIF = Math.sin(RETA - RHI);
-        const COSUM = Math.cos(RHI + RETA), CODIF = Math.cos(RHI - RETA);
+        const E = libm.sin(RHI);
+        RHI = libm.asin(E / P);
+        const SISUM = libm.sin(RHI + RETA), SIDIF = libm.sin(RETA - RHI);
+        const COSUM = libm.cos(RHI + RETA), CODIF = libm.cos(RHI - RETA);
         const COPSI1 = Q * G + T * P * CODIF, COPSI2 = Q * G + T * P * COSUM;
         const COPSI3 = -Q * G + T * P * CODIF, COPSI4 = -Q * G + T * P * COSUM;
         const COPSI5 = T * G + Q * P * CODIF, COPSI6 = T * G + Q * P * COSUM;
         const COPSI7 = -T * G + Q * P * CODIF, COPSI8 = -T * G + Q * P * COSUM;
         const U1 = 1. - COPSI1, U2 = 1. - COPSI2, U3 = 1. - COPSI3, U4 = 1. - COPSI4;
-        let W1 = Math.cos(PSIH - 2. * HWAVE * Q);
-        let W2 = Math.sin(PSIH - 2. * HWAVE * Q);
-        let W3 = Math.cos(PSIV - 2. * HWAVE * Q);
-        let W4 = Math.sin(PSIV - 2. * HWAVE * Q);
+        let W1 = libm.cos(PSIH - 2. * HWAVE * Q);
+        let W2 = libm.sin(PSIH - 2. * HWAVE * Q);
+        let W3 = libm.cos(PSIV - 2. * HWAVE * Q);
+        let W4 = libm.sin(PSIV - 2. * HWAVE * Q);
         const FAC2 = FAC * 2.;
         if (KOP - 9 < 0) {
           const Y1 = U1 * SISUM, Y2 = U2 * SIDIF, Y3 = U3 * SISUM, Y4 = U4 * SIDIF;
-          const Z1 = Math.cos(FAC2 * U1) - 1., Z2 = Math.cos(FAC2 * U2) - 1.;
-          const Z3 = Math.cos(FAC2 * U3) - 1., Z4 = Math.cos(FAC2 * U4) - 1.;
-          const V1 = Math.sin(FAC2 * U1), V2 = Math.sin(FAC2 * U2);
-          const V3 = Math.sin(FAC2 * U3), V4 = Math.sin(FAC2 * U4);
+          const Z1 = libm.cos(FAC2 * U1) - 1., Z2 = libm.cos(FAC2 * U2) - 1.;
+          const Z3 = libm.cos(FAC2 * U3) - 1., Z4 = libm.cos(FAC2 * U4) - 1.;
+          const V1 = libm.sin(FAC2 * U1), V2 = libm.sin(FAC2 * U2);
+          const V3 = libm.sin(FAC2 * U3), V4 = libm.sin(FAC2 * U4);
           const UC27 = U2 * COPSI7, UC18 = U1 * COPSI8, UC45 = U4 * COPSI5, UC36 = U3 * COPSI6;
           RAIN = .025 * (P * P * (powc((Y2 * Z1 - Y1 * Z2) / (U1 * U2) - CH / (U3 * U4)
             * (Y4 * (W1 * Z3 + W2 * V3) - Y3 * (W1 * Z4 + W2 * V4)), 2)
@@ -236,20 +237,20 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
           RAIN = 2. * RAIN;
           C.ionX = 1.;
         } else {
-          const A6 = 1. + Math.cos(FAC2 * (U1 + U2)) - Math.cos(FAC2 * U1) - Math.cos(FAC2 * U2);
-          const B6 = -Math.sin(FAC2 * (U1 + U2)) + Math.sin(FAC2 * U1) + Math.sin(FAC2 * U2);
-          const A7 = 1. + Math.cos(FAC2 * (U3 + U4)) - Math.cos(FAC2 * U3) - Math.cos(FAC2 * U4);
-          const B7 = -Math.sin(FAC2 * (U3 + U4)) + Math.sin(FAC2 * U3) + Math.sin(FAC2 * U4);
+          const A6 = 1. + libm.cos(FAC2 * (U1 + U2)) - libm.cos(FAC2 * U1) - libm.cos(FAC2 * U2);
+          const B6 = -libm.sin(FAC2 * (U1 + U2)) + libm.sin(FAC2 * U1) + libm.sin(FAC2 * U2);
+          const A7 = 1. + libm.cos(FAC2 * (U3 + U4)) - libm.cos(FAC2 * U3) - libm.cos(FAC2 * U4);
+          const B7 = -libm.sin(FAC2 * (U3 + U4)) + libm.sin(FAC2 * U3) + libm.sin(FAC2 * U4);
           const X7 = COPSI8 / U2 - COPSI7 / U1;
           const Y7 = COPSI5 / U3 - COPSI6 / U4;
           const X8 = SIDIF / U1 - SISUM / U2;
           const Y8 = SIDIF / U3 - SISUM / U4;
           PSIV = PSIV - PI;
           PSIH = PSIH + PI;
-          W1 = Math.cos(PSIH - 2. * HWAVE * Q);
-          W2 = Math.sin(PSIH - 2. * HWAVE * Q);
-          W3 = Math.cos(PSIV - 2. * HWAVE * Q);
-          W4 = Math.sin(PSIV - 2. * HWAVE * Q);
+          W1 = libm.cos(PSIH - 2. * HWAVE * Q);
+          W2 = libm.sin(PSIH - 2. * HWAVE * Q);
+          W3 = libm.cos(PSIV - 2. * HWAVE * Q);
+          W4 = libm.sin(PSIV - 2. * HWAVE * Q);
           const F7 = X7 * A6 + Y7 * CV * (A7 * W3 - B7 * W4);
           const G7 = X7 * B6 + Y7 * CV * (A7 * W4 + B7 * W3);
           const F8 = X8 * A6 + Y8 * CH * (A7 * W1 - B7 * W2);
@@ -268,26 +269,26 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         let DZ = EX[3] / WAVE; if (EX[3] <= 0.) DZ = Math.abs(EX[3]);
         let DX = EX[4] / WAVE; if (EX[4] <= 0.) DX = Math.abs(EX[4]);
         const CHI = CH, PSIHI = PSIH;
-        CH = -CHI * Math.cos(PSIHI);
-        PSIH = -CHI * Math.sin(PSIHI);
+        CH = -CHI * libm.cos(PSIHI);
+        PSIH = -CHI * libm.sin(PSIHI);
         let EP, NEP;
         if (PHI % 2. !== 0) { EP = 1.; NEP = 1; } else { EP = 0.; NEP = 0; }
         const NN = ftrunc((PHI - EP) / 2.);
         const M = ftrunc(EX[1]);
         const CVI = CV, PSIVI = PSIV;
-        CV = -CVI * Math.cos(PSIVI);
-        PSIV = -CVI * Math.sin(PSIVI);
+        CV = -CVI * libm.cos(PSIVI);
+        PSIV = -CVI * libm.sin(PSIVI);
         const FAC1 = FAC;
         const FAC3 = PI * DY;
         const DENOM = 1. - SB * SB * T * T;
-        const SEL = Math.cos(FAC1 * SB * T) - Math.cos(FAC1);
+        const SEL = libm.cos(FAC1 * SB * T) - libm.cos(FAC1);
         const SV = SB * Q;
-        const SZ = Math.sin(2. * PI * DX * CB * T);
+        const SZ = libm.sin(2. * PI * DX * CB * T);
         let SX = EP;
         const FAC4 = T * SB;
         for (let I = 1; I <= NN; I++) {
           const FN = 2 * I - 1 + NEP;
-          SX = SX + 2.0 * Math.cos(FN * FAC3 * FAC4);
+          SX = SX + 2.0 * libm.cos(FN * FAC3 * FAC4);
         }
         const FAC6 = (SEL * SX * SZ) / DENOM;
         let HREAL = 0., HIMG = 0., VREAL = 0., VIMG = 0.;
@@ -295,8 +296,8 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         for (let J = 1; J <= M; J++) {
           const FM = J - 1;
           const ARG = 2.0 * PI * Q * (H1 + FM * DZ);
-          CA[J] = Math.cos(ARG);
-          SA[J] = Math.sin(ARG);
+          CA[J] = libm.cos(ARG);
+          SA[J] = libm.sin(ARG);
         }
         for (let J = 1; J <= M; J++) {
           HREAL = HREAL + 1.0 * (CA[J] * (1. + CH) + PSIH * SA[J]);
@@ -310,7 +311,7 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         const EV = FAC6 * SV * Math.sqrt(VREAL * VREAL + VIMG * VIMG);
         const VALUE = Math.sqrt(EH * EH + EV * EV);
         if (VALUE <= .00001) { RAIN = floor; lab = 610; break; }
-        RAIN = 20. * Math.log10(VALUE);
+        RAIN = 20. * libm.log10(VALUE);
         SOK = 0.0;
         lab = 610; break;
       }
@@ -321,13 +322,13 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         const SS = SB * SB;
         const Cc = T * T;
         const ci_kl = W2, si_kl = W3, ci_2kl = W, si_2kl = W1;
-        const cin_kl = .577 + Math.log(2. * FAC) - ci_kl;
-        const cin_2kl = .577 + Math.log(4. * FAC) - ci_2kl;
+        const cin_kl = .577 + libm.log(2. * FAC) - ci_kl;
+        const cin_2kl = .577 + libm.log(4. * FAC) - ci_2kl;
         const sin2kl = 1.;
         const xR = 30. * ((1. - G * G) * cin_2kl + 4. * G * G * cin_kl + 2. * G * (si_2kl - 2. * si_kl)) / sin2kl;
-        const xKv = CV * CV + 1. - 2. * CV * Math.cos(PSIV - 2. * HWAVE * Q);
-        const xKh = CH * CH + 1. - 2. * CH * Math.cos(PSIH - 2. * HWAVE * Q);
-        const xt1 = Math.cos(FAC * SB * T) - Math.cos(FAC);
+        const xKv = CV * CV + 1. - 2. * CV * libm.cos(PSIV - 2. * HWAVE * Q);
+        const xKh = CH * CH + 1. - 2. * CH * libm.cos(PSIH - 2. * HWAVE * Q);
+        const xt1 = libm.cos(FAC * SB * T) - libm.cos(FAC);
         const xb1 = 1. - SS * Cc;
         const xt2 = (xKv * SS * R + xKh * CB * CB) / sin2kl;
         RAIN = 120. / xR * powc(xt1 / xb1, 2) * xt2;
@@ -346,14 +347,14 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
         const [W, W1] = cisi(Z);
         const [W2, W3] = cisi(D);
         HWAVE = 6.283 * C.ionX;
-        let RA = 30. * (-.5 * Math.cos(D) * (.577215 + Math.log(Z) - W)
-          + (1. + Math.cos(D)) * (.577215 + Math.log(D) - W2) + Math.sin(D) * (.5 * W1 - W3));
+        let RA = 30. * (-.5 * libm.cos(D) * (.577215 + libm.log(Z) - W)
+          + (1. + libm.cos(D)) * (.577215 + libm.log(D) - W2) + libm.sin(D) * (.5 * W1 - W3));
         if (EL1 - 0.2 < 0) RA = 400. * EL1 * EL1 * RINTW / 16.;
-        let DENOM = Math.cos(HWAVE * Q) - Math.cos(HWAVE);
+        let DENOM = libm.cos(HWAVE * Q) - libm.cos(HWAVE);
         if (DENOM === 0.) DENOM = 0.00000001;
-        const BPRIM = Math.atan((Math.sin(HWAVE * Q) - Q * Math.sin(HWAVE)) / DENOM);
-        RAIN = 30. * (powc((Math.cos(HWAVE * Q) - Math.cos(HWAVE)) / (T * Math.cos(BPRIM)), 2)
-          * (CV * CV + 1. - 2. * CV * Math.cos(PSIV - 2. * BPRIM))) / RA;
+        const BPRIM = libm.atan((libm.sin(HWAVE * Q) - Q * libm.sin(HWAVE)) / DENOM);
+        RAIN = 30. * (powc((libm.cos(HWAVE * Q) - libm.cos(HWAVE)) / (T * libm.cos(BPRIM)), 2)
+          * (CV * CV + 1. - 2. * CV * libm.cos(PSIV - 2. * BPRIM))) / RA;
         lab = 385; break;
       }
       default: throw new Error('IONGAIN bad KOP ' + KOP);
@@ -361,7 +362,7 @@ function iongain2(C, KOP, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELTA, FMC) {
   }
   if (lab === 385) {
     RAIN = fmax(RAIN, 0.00001);
-    RAIN = 10. * Math.log10(RAIN);
+    RAIN = 10. * libm.log10(RAIN);
   }
   // label 610: efficiency
   const k = [0, 620, 625, 615, 615, 625, 615, 620, 630, 620, 620, 615][KOP];

@@ -6,6 +6,7 @@ import * as I from './ionos.js';
 import * as MU from './muf.js';
 import * as LF from './luffy.js';
 import { dazel0 } from './antenna.js';
+import * as libm from './libm.js';
 
 const lcount = (s, max) => {
   for (let i = fmin(max, s.length); i >= 1; i--) if (s[i - 1] !== ' ') return i;
@@ -38,7 +39,7 @@ export function chardeg(card, latlon) {
     else if (ICH >= '0' && ICH <= '9') {
       const N = ICH.charCodeAt(0) - 48;
       if (IDEL < 1) {
-        if (IDEC !== 0) { DEG = DEG + N / Math.pow(10., IDEC); IDEC = IDEC + 1; }
+        if (IDEC !== 0) { DEG = DEG + N / libm.pow(10., IDEC); IDEC = IDEC + 1; }
         else DEG = DEG * 10. + N;
       } else if (IDEL === 1) { MIN = MIN * 10 + N; if (MIN >= 60) IERR = -6; }
       else { ISEC = ISEC * 10 + N; if (ISEC >= 60) IERR = -7; }
@@ -484,7 +485,7 @@ function gridxy(C, IX, IY) {
     Z.ZTLAT = G.PLAT;
     Z.ZTLON = G.PLON;
     if (X !== 0. || Y !== 0.) {
-      Z.ZTAZ = 90. - Math.atan2(Y, X) / .0174533;
+      Z.ZTAZ = 90. - libm.atan2(Y, X) / .0174533;
       if (Z.ZTAZ < 0.) Z.ZTAZ = Z.ZTAZ + 360.;
       Z.ZDGC = Math.sqrt(X * X + Y * Y);
       Z.ZTHT = 0.;
@@ -505,14 +506,14 @@ function dazel1(C) {
   const TAZR = Z.ZTAZ * DTOR;
   let GC = Z.ZDGC / RERTH;
   const COLAT = PI / 2.0 - TLATR;
-  const COSCO = Math.cos(COLAT), SINCO = Math.sin(COLAT);
-  const COSGC = Math.cos(GC), SINGC = Math.sin(GC);
-  const COSB = COSCO * COSGC + SINCO * SINGC * Math.cos(TAZR);
+  const COSCO = libm.cos(COLAT), SINCO = libm.sin(COLAT);
+  const COSGC = libm.cos(GC), SINGC = libm.sin(GC);
+  const COSB = COSCO * COSGC + SINCO * SINGC * libm.cos(TAZR);
   let ARG = fmax(0.0, (1.0 - COSB * COSB));
-  const B = Math.atan2(Math.sqrt(ARG), COSB);
-  const ARC = (COSGC - COSCO * COSB) / (SINCO * Math.sin(B));
+  const B = libm.atan2(Math.sqrt(ARG), COSB);
+  const ARC = (COSGC - COSCO * COSB) / (SINCO * libm.sin(B));
   ARG = fmax(0.0, (1.0 - ARC * ARC));
-  const RDLON = Math.atan2(Math.sqrt(ARG), ARC);
+  const RDLON = libm.atan2(Math.sqrt(ARG), ARC);
   Z.ZRLAT = (PI / 2.0 - Math.abs(B)) * RTOD;
   const DRLAT = Z.ZRLAT;
   Z.ZRLAT = sign(DRLAT, COSB);
@@ -520,24 +521,24 @@ function dazel1(C) {
   if (Z.ZTAZ > 180) Z.ZRLON = Z.ZTLON - (Math.abs(RDLON) * RTOD);
   const THTS = Z.ZTHT * 1.0E-3, RHTS = Z.ZRHT * 1.0E-3;
   const DELHT = RHTS - THTS;
-  let SGC = Math.sin(0.5 * GC);
+  let SGC = libm.sin(0.5 * GC);
   const D = Math.sqrt(DELHT * DELHT + 4.0 * (RERTH + THTS) * (RERTH + RHTS) * SGC * SGC);
   let AHT, BHT;
   if (DELHT >= 0) { AHT = RHTS; BHT = THTS; } else { AHT = THTS; BHT = RHTS; }
   let SAELV = 0.5 * (D * D + Math.abs(DELHT) * (RERTH + AHT + RERTH + BHT)) / (D * (RERTH + AHT));
   ARG = fmax(0.0001, (1.0 - SAELV * SAELV));
-  let AELV = Math.atan2(SAELV, Math.sqrt(ARG));
+  let AELV = libm.atan2(SAELV, Math.sqrt(ARG));
   const BELV = (AELV - GC) * RTOD;
   AELV = -AELV * RTOD;
   const R4THD = RERTH * 4.0 / 3.0;
   GC = 0.75 * GC;
-  SGC = Math.sin(0.5 * GC);
+  SGC = libm.sin(0.5 * GC);
   const P = 2.0 * SGC * SGC;
   const AALT = R4THD + AHT, BALT = R4THD + BHT;
   const DA = Math.sqrt(DELHT * DELHT + 2.0 * AALT * BALT * P);
   SAELV = 0.5 * (DA * DA + Math.abs(DELHT) * (AALT + BALT)) / (DA * AALT);
   ARG = fmax(0.0001, (1.0 - SAELV * SAELV));
-  let ATAKOF = Math.atan(SAELV / Math.sqrt(ARG));
+  let ATAKOF = libm.atan(SAELV / Math.sqrt(ARG));
   const BTAKOF = (ATAKOF - GC) * RTOD;
   ATAKOF = -ATAKOF * RTOD;
   if (DELHT - 0.0 < 0) { Z.ZTELV = AELV; Z.ZRELV = BELV; Z.ZTAKOF = ATAKOF; Z.ZRAKOF = BTAKOF; }

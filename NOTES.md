@@ -67,13 +67,51 @@
   3.0 in exact arithmetic when both ends use the inserted over-the-MUF mode
   (GDFLX=GCDKM/XHOP); a 1-ulp acos difference in GCD flipped NHP 3 -> 2.
 - Fix: oracle variants r8v/dbgv link V8's src/base/ieee754.cc (same version
-  as node).  It must be compiled with clang DEFAULT fp-contract (FMA
-  fusion), as node builds it: with -ffp-contract=off ~0.5% of results are
-  1 ulp off; with defaults 220k/220k random inputs match Math.* exactly.
-  Math.pow is NOT V8's legacy::pow but the platform libm pow (100% match).
+  as node).  (Until 2026-12-03 it was compiled with clang's default FMA
+  fusion to match node's Math.* on this Mac, and pow was left to the
+  platform libm. That only held on arm64 macOS: see "Same bits on every
+  platform" below. Now it is built with -ffp-contract=off and the engine
+  uses engine/libm.js.)
 - GCC folds sin(x)/cos(x) pairs into cexpi -> cexp(0+ix) on Darwin, which
   bypasses sin/cos overrides; cexp is overridden too.
 - Result: full COMMON state bit-identical (rtol=0) on random circuits.
+
+## Same bits on every platform: engine/libm.js (2026-12-03)
+- The first GitHub CI run ever (ubuntu x86-64) failed 56 golden deck tests
+  with "state digest differs"; all 137 passed on the Mac. Reproduced in
+  docker: Linux x86-64 46 deck failures, Linux arm64 29, also with the Mac's
+  exact node version. A Math.* trace of one failing deck found 1-ulp
+  differences in log, log10, atan and pow only.
+- Cause: Math.* is not specified to the last bit. node builds V8's
+  ieee754.cc with clang's default FMA contraction on arm64 macOS (292 fused
+  multiply-adds in the object file) and without FMA on x86-64, and its
+  Math.pow is the platform libm's pow. The golden files held the arm64-macOS
+  bits.
+- Fix: engine/libm.js is a line-for-line JS port of ieee754.cc (sin, cos,
+  tan, asin, acos, atan, atan2, exp, log, log10, legacy::pow). JavaScript
+  never fuses, so it equals the C built with -ffp-contract=off. The oracle's
+  ref/v8math is now built that way (tools/v8math/build.sh refuses an object
+  with FMA instructions), libm_override.c also overrides pow, and every
+  Math.<fn> call in engine/ goes through libm.js (797 call sites; a test
+  fails if one comes back).
+- Checks: JS port vs the C on 1.43M inputs (ranges, multiples of pi/2 and
+  the large-argument reduction, |x| near 1, exp/pow thresholds, subnormals,
+  specials): 0 differences; the JS port gives the same bits on macOS arm64,
+  Linux x86-64 and Linux arm64. tests/libm.test.mjs keeps 25,906 of these
+  as bit vectors (tools/v8math/libm_golden.py), so it needs no compiler.
+  Mutations: reassociating one kernel_cos expression or changing a pow shift
+  fails it.
+- Golden regenerated from the rebuilt oracles: inputs identical, 58 of 128
+  cases changed, only state digests (52) and .dst plot bytes (6); no printed
+  output changed. npm test 137/137 on macOS arm64, Linux x86-64 and Linux
+  arm64 (docker node:24).
+- Cost: libm.js is 2-10 ns slower per call than native Math (pow ~57 ns);
+  the engine over the golden decks and area runs is ~4% slower (15.5 s vs
+  14.9 s).
+- deck-066's state digest from the dbg oracle differs between oracle runs
+  (seen before this change too; probably an uninitialised Fortran local in
+  the dump). The JS engine is deterministic; if a regeneration ever fails
+  only deck-066, regenerate again.
 
 ## Operator association trap: `**2` inside products
 - Fortran `A*B**2` is `A*(B*B)`; writing it as `A*B*B` in JS gives

@@ -8,6 +8,7 @@ import { fmt, ftrunc, sign, fmax } from './fortran.js';
 import * as I from './ionos.js';
 import * as MU from './muf.js';
 import * as LF from './luffy.js';
+import * as libm from './libm.js';
 
 // ------------------------------------------------------------------ DAZEL
 // DAZEL(MODE) on COMMON /AZEL/ (voacapw/dazel.for).  Mode 1 shares the
@@ -43,46 +44,46 @@ export function dazel(C, MODE) {
       }
       if (DELAT - 0.0 <= 0) { Z.ZTAZ = 180.0; Z.ZRAZ = 0.0; } else { Z.ZTAZ = 0.0; Z.ZRAZ = 180.0; }
       GC = ADLAT * DTOR;
-      const SGC = Math.sin(0.5 * GC);
+      const SGC = libm.sin(0.5 * GC);
       D = Math.sqrt(DELHT * DELHT + 4.0 * (RERTH + THTS) * (RERTH + RHTS) * SGC * SGC);
       Z.ZD = D;
     } else {
       let WLAT, ELAT;
       if (DELON - 0.0 <= 0) { WLAT = RLATS * DTOR; ELAT = TLATS * DTOR; }
       else { WLAT = TLATS * DTOR; ELAT = RLATS * DTOR; }
-      let SDLAT = Math.sin(0.5 * ADLAT * DTOR);
-      const SDLON = Math.sin(0.5 * ADLON * DTOR);
-      const SADLN = Math.sin(ADLON * DTOR);
-      const CWLAT = Math.cos(WLAT), CELAT = Math.cos(ELAT);
+      let SDLAT = libm.sin(0.5 * ADLAT * DTOR);
+      const SDLON = libm.sin(0.5 * ADLON * DTOR);
+      const SADLN = libm.sin(ADLON * DTOR);
+      const CWLAT = libm.cos(WLAT), CELAT = libm.cos(ELAT);
       const P = 2.0 * (SDLAT * SDLAT + SDLON * SDLON * CWLAT * CELAT);
       const SGC = Math.sqrt(P * (2.0 - P));
-      SDLAT = Math.sin(ELAT - WLAT);
-      const CWAZ = (2.0 * CELAT * Math.sin(WLAT) * SDLON * SDLON + SDLAT) / SGC;
+      SDLAT = libm.sin(ELAT - WLAT);
+      const CWAZ = (2.0 * CELAT * libm.sin(WLAT) * SDLON * SDLON + SDLAT) / SGC;
       const SWAZ = SADLN * CELAT / SGC;
-      const WAZ = Math.atan2(SWAZ, CWAZ) * RTOD;
-      const CEAZ = (2.0 * CWLAT * Math.sin(ELAT) * SDLON * SDLON - SDLAT) / SGC;
+      const WAZ = libm.atan2(SWAZ, CWAZ) * RTOD;
+      const CEAZ = (2.0 * CWLAT * libm.sin(ELAT) * SDLON * SDLON - SDLAT) / SGC;
       const SEAZ = SADLN * CWLAT / SGC;
-      let EAZ = Math.atan2(SEAZ, CEAZ) * RTOD;
+      let EAZ = libm.atan2(SEAZ, CEAZ) * RTOD;
       EAZ = 360.0 - EAZ;
       if (DELON <= 0.0) { Z.ZTAZ = EAZ; Z.ZRAZ = WAZ; } else { Z.ZTAZ = WAZ; Z.ZRAZ = EAZ; }
       D = Math.sqrt(DELHT * DELHT + 2.0 * (RERTH + THTS) * (RERTH + RHTS) * P);
       Z.ZD = D;
       const CGC = 1.0 - P;
-      GC = Math.atan2(SGC, CGC);
+      GC = libm.atan2(SGC, CGC);
     }
     Z.ZDGC = GC * RERTH;                                   // label 140
   } else {
     const TLATR = Z.ZTLAT * DTOR, TAZR = Z.ZTAZ * DTOR;
     GC = Z.ZDGC / RERTH;
     const COLAT = PI / 2.0 - TLATR;
-    const COSCO = Math.cos(COLAT), SINCO = Math.sin(COLAT);
-    const COSGC = Math.cos(GC), SINGC = Math.sin(GC);
-    const COSB = COSCO * COSGC + SINCO * SINGC * Math.cos(TAZR);
+    const COSCO = libm.cos(COLAT), SINCO = libm.sin(COLAT);
+    const COSGC = libm.cos(GC), SINGC = libm.sin(GC);
+    const COSB = COSCO * COSGC + SINCO * SINGC * libm.cos(TAZR);
     let ARG = fmax(0.0, (1.0 - COSB * COSB));
-    const B = Math.atan2(Math.sqrt(ARG), COSB);
-    const ARC = (COSGC - COSCO * COSB) / (SINCO * Math.sin(B));
+    const B = libm.atan2(Math.sqrt(ARG), COSB);
+    const ARC = (COSGC - COSCO * COSB) / (SINCO * libm.sin(B));
     ARG = fmax(0.0, (1.0 - ARC * ARC));
-    const RDLON = Math.atan2(Math.sqrt(ARG), ARC);
+    const RDLON = libm.atan2(Math.sqrt(ARG), ARC);
     Z.ZRLAT = (PI / 2.0 - Math.abs(B)) * RTOD;
     const DRLAT = Z.ZRLAT;
     Z.ZRLAT = sign(DRLAT, COSB);
@@ -91,7 +92,7 @@ export function dazel(C, MODE) {
     THTS = Z.ZTHT * 1.0E-3;
     RHTS = Z.ZRHT * 1.0E-3;
     DELHT = RHTS - THTS;
-    const SGC = Math.sin(0.5 * GC);
+    const SGC = libm.sin(0.5 * GC);
     D = Math.sqrt(DELHT * DELHT + 4.0 * (RERTH + THTS) * (RERTH + RHTS) * SGC * SGC);
   }
   // label 142: elevation and take-off angles (shared by both modes)
@@ -99,18 +100,18 @@ export function dazel(C, MODE) {
   if (DELHT >= 0) { AHT = RHTS; BHT = THTS; } else { AHT = THTS; BHT = RHTS; }
   let SAELV = 0.5 * (D * D + Math.abs(DELHT) * (RERTH + AHT + RERTH + BHT)) / (D * (RERTH + AHT));
   let ARG = fmax(0.0, (1.0 - SAELV * SAELV));
-  let AELV = Math.atan2(SAELV, Math.sqrt(ARG));
+  let AELV = libm.atan2(SAELV, Math.sqrt(ARG));
   const BELV = (AELV - GC) * RTOD;
   AELV = -AELV * RTOD;
   const R4THD = RERTH * 4.0 / 3.0;
   GC = 0.75 * GC;
-  const SGC = Math.sin(0.5 * GC);
+  const SGC = libm.sin(0.5 * GC);
   const P = 2.0 * SGC * SGC;
   const AALT = R4THD + AHT, BALT = R4THD + BHT;
   const DA = Math.sqrt(DELHT * DELHT + 2.0 * AALT * BALT * P);
   SAELV = 0.5 * (DA * DA + Math.abs(DELHT) * (AALT + BALT)) / (DA * AALT);
   ARG = fmax(0.0, (1.0 - SAELV * SAELV));
-  let ATAKOF = Math.atan(SAELV / Math.sqrt(ARG));
+  let ATAKOF = libm.atan(SAELV / Math.sqrt(ARG));
   const BTAKOF = (ATAKOF - GC) * RTOD;
   ATAKOF = -ATAKOF * RTOD;
   if (DELHT - 0.0 < 0) { Z.ZTELV = AELV; Z.ZRELV = BELV; Z.ZTAKOF = ATAKOF; Z.ZRAKOF = BTAKOF; }

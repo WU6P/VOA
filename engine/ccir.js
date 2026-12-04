@@ -6,6 +6,7 @@
 // REAL DO loops (DO 4030 U=0,90) are reproduced with a precomputed trip
 // count and repeated addition, as Fortran defines them.
 import { nint, ftrunc, sign, powc, fmax, fmin } from './fortran.js';
+import * as libm from './libm.js';
 
 // 0-based Fortran arrays live 1-based in state: A(i), lower bound 0 -> A[i+1]
 const z1 = (i) => i + 1;
@@ -22,12 +23,12 @@ function* rdo(a, b, step) {
 function trigfun(S, uust) {
   const T = S.TRIG, q1 = S.GENERAL.Q1;
   for (const z of rdo(0, 90, uust)) {
-    T.A[z1(ftrunc(z))] = Math.sin(z * q1);
-    T.B[z1(ftrunc(z))] = Math.cos(z * q1);
+    T.A[z1(ftrunc(z))] = libm.sin(z * q1);
+    T.B[z1(ftrunc(z))] = libm.cos(z * q1);
   }
-  T.A[z1(90)] = Math.sin(90.05 * q1);
-  T.B[z1(90)] = Math.cos(90.105 * q1);
-  T.B[z1(0)] = Math.cos(.005);
+  T.A[z1(90)] = libm.sin(90.05 * q1);
+  T.B[z1(90)] = libm.cos(90.105 * q1);
+  T.B[z1(0)] = libm.cos(.005);
 }
 
 // ------------------------------------------------------------------ SETMAXGAIN & co
@@ -99,7 +100,7 @@ function surfim(S, yy) {
   if (U.RO <= 0) { detar = U.COSTH; detai = U.SINTH; }
   else {
     const srag1 = yy / U.RNUMB;
-    const srag2 = Math.log(2 * yy / U.GAMMA);
+    const srag2 = libm.log(2 * yy / U.GAMMA);
     const srag = srag1 * srag2;
     const sraq = srag * srag;
     const dnm = U.EPQ + sraq + 2 * srag * U.SINTH;
@@ -108,7 +109,7 @@ function surfim(S, yy) {
     detar = U.COSTH - etanr / dnm;
     detai = U.SINTH - etani / dnm;
   }
-  return [Math.sqrt(powc(detar, 2) + powc(detai, 2)), Math.atan(detai / detar)];
+  return [Math.sqrt(powc(detar, 2) + powc(detai, 2)), libm.atan(detai / detar)];
 }
 function bessel(xx) {
   if (xx <= 3.0) {
@@ -124,7 +125,7 @@ function bessel(xx) {
   const qq = xx - 2.35619 + 0.12499 * x3x + .00005 * powc(x3x, 2) - .00637 * powc(x3x, 3);
   const zz = .00074 * powc(x3x, 4) + .00079 * powc(x3x, 5) - .00029 * powc(x3x, 6);
   const tt = qq + zz;
-  return ff * Math.cos(tt) / Math.sqrt(xx);
+  return ff * libm.cos(tt) / Math.sqrt(xx);
 }
 
 // ------------------------------------------------------------------ PARABOL / CURCAL / LOGPARM
@@ -158,7 +159,7 @@ function logparm(S, iant, nel, rlnel, rl1, hnel, h1, dc, z0) {
   L.H[1] = h1;
   const rlr = rl1 / rlnel;
   const exl = 1.0 / (nel - 1.0);
-  const tau = Math.pow(rlr, exl);
+  const tau = libm.pow(rlr, exl);
   const rld = rlnel - rl1;
   U.SINTH = (hnel - h1) / dc;
   U.COSTH = Math.sqrt(1 - powc(U.SINTH, 2));
@@ -169,12 +170,12 @@ function logparm(S, iant, nel, rlnel, rl1, hnel, h1, dc, z0) {
     const db1 = dl1 * U.SINTH;
     const dc1 = db1 - rl1;
     const tg23 = U.SINTH / U.COSTH;
-    const alfa23 = Math.atan(tg23);
+    const alfa23 = libm.atan(tg23);
     const tg3 = dc1 / da1;
-    const alfa3 = Math.atan(tg3);
+    const alfa3 = libm.atan(tg3);
     const alfa2 = alfa23 - alfa3;
     sigma = (1 - tau) / (4 * (U.SINTH - tg3 * U.COSTH));
-    const theta = Math.sin(alfa3) * U.COSTH / Math.sin(alfa2);
+    const theta = libm.sin(alfa3) * U.COSTH / libm.sin(alfa2);
     L.H[nel] = L.RL[nel] * (1 + theta);
     const h0 = h1 - rl1 * (1 + theta);
     for (let i = nel - 1; i >= 1; i--) {
@@ -234,7 +235,7 @@ function logparm(S, iant, nel, rlnel, rl1, hnel, h1, dc, z0) {
     const i = L.IEK[k];
     const rinm = ria[i] / riamax;
     L.FI[i] = L.FI[i] - fimin;
-    L.RIM[i] = rinm / Math.sin(G.BETA * L.RL[i]);
+    L.RIM[i] = rinm / libm.sin(G.BETA * L.RL[i]);
   }
 }
 
@@ -252,14 +253,14 @@ function parmprec(S, iant, iperf) {
       w1[iu] = 0; w2[iu] = 0;
       if (iant >= 4) {
         const pfrh = pfra * X.H1;
-        w1[iu] = Math.cos(pfrh);
-        w2[iu] = Math.sin(pfrh);
+        w1[iu] = libm.cos(pfrh);
+        w2[iu] = libm.sin(pfrh);
       } else {
         for (let il = 0; il <= nint(X.R3 - 1); il++) {
           const rik = il / 2.0;
           const h11 = (X.H1 + rik) * pfra;
-          w2[iu] = w2[iu] + Math.sin(h11);
-          w1[iu] = w1[iu] + Math.cos(h11);
+          w2[iu] = w2[iu] + libm.sin(h11);
+          w1[iu] = w1[iu] + libm.cos(h11);
         }
       }
       if (iperf !== 0) {
@@ -280,8 +281,8 @@ function parmprec(S, iant, iperf) {
       if (iant === 6) delta = delta / 2.0;
       for (let k = 1; k <= CC.NAT; k++) {
         const i = L.IEK[k];
-        au[i] = Math.sin(delta * L.H[i]);
-        bu[i] = Math.cos(delta * L.H[i]);
+        au[i] = libm.sin(delta * L.H[i]);
+        bu[i] = libm.cos(delta * L.H[i]);
         if (iperf !== 0) {
           if (iant === 6) { WW.WW1[ww(iu, i)] = 2 * bu[i]; WW.WW2[ww(iu, i)] = 0; }
           else {
@@ -308,8 +309,8 @@ function parmprec(S, iant, iperf) {
         W.W3[z1(iu)] = t1; W.W4[z1(iu)] = t2; W.W5[z1(iu)] = t3; W.W6[z1(iu)] = t4;
       }
     } else if (iant === 10) {
-      const a1h = Math.sin(X.H1 * a0);
-      const b1h = Math.cos(X.H1 * a0);
+      const a1h = libm.sin(X.H1 * a0);
+      const b1h = libm.cos(X.H1 * a0);
       if (iperf !== 0) {
         W.W9[z1(iu)] = Math.abs((b1h - CC.BH1) / b0);
         W.W10[z1(iu)] = 1;
@@ -335,14 +336,14 @@ function parmprec(S, iant, iperf) {
             const w0j1 = bessel(qy);
             const q0x = q0j1 * dx0;
             const w0y = w0j1 * dy0;
-            const f4 = 4 * (CC.BH1 * Math.cos(alf - x0) - Math.cos(alf - sx)) * q0x;
-            const s4 = 4 * (CC.BH1 * Math.sin(alf - x0) - Math.sin(alf - sx)) * q0x;
+            const f4 = 4 * (CC.BH1 * libm.cos(alf - x0) - libm.cos(alf - sx)) * q0x;
+            const s4 = 4 * (CC.BH1 * libm.sin(alf - x0) - libm.sin(alf - sx)) * q0x;
             if (jj !== 30) {
-              sa = sa + f4 + 2 * (CC.BH1 * Math.cos(bta - y0) - Math.cos(bta - sy)) * w0y;
-              sb = sb + s4 + 2 * (CC.BH1 * Math.sin(bta - y0) - Math.sin(bta - sy)) * w0y;
+              sa = sa + f4 + 2 * (CC.BH1 * libm.cos(bta - y0) - libm.cos(bta - sy)) * w0y;
+              sb = sb + s4 + 2 * (CC.BH1 * libm.sin(bta - y0) - libm.sin(bta - sy)) * w0y;
             } else {
-              sa = hh / 3.0 * (sa + f4 + (CC.BH1 * Math.cos(bta - y0) - Math.cos(bta - sy)) * w0y);
-              sb = hh / 3.0 * (sb + s4 + (CC.BH1 * Math.sin(bta - y0) - Math.sin(bta - sy)) * w0y);
+              sa = hh / 3.0 * (sa + f4 + (CC.BH1 * libm.cos(bta - y0) - libm.cos(bta - sy)) * w0y);
+              sb = hh / 3.0 * (sb + s4 + (CC.BH1 * libm.sin(bta - y0) - libm.sin(bta - sy)) * w0y);
             }
           }
           W.W10[z1(iu)] = fteta0 !== 0. ? Math.sqrt(powc(1 + sa / fteta0, 2) + powc(sb / fteta0, 2)) : 0.;
@@ -377,8 +378,8 @@ export function gainrel(S, iant, u, v) {
     let u1 = 0, u2 = 0;
     for (let il = 0; il <= n; il++) {
       const u12 = pfrb * il;
-      u2 = u2 + Math.sin(u12);
-      u1 = u1 + Math.cos(u12);
+      u2 = u2 + libm.sin(u12);
+      u1 = u1 + libm.cos(u12);
     }
     return Math.sqrt(u1 * u1 + u2 * u2);
   };
@@ -389,7 +390,7 @@ export function gainrel(S, iant, u, v) {
     return Math.sqrt(Math.abs(w7 + w8));
   };
   if (iant === 1) {
-    const b2 = Math.cos(X.P11 * a11) - X.CP11;
+    const b2 = libm.cos(X.P11 * a11) - X.CP11;
     const w0 = Math.abs(1 - a11 * a11);
     const zz1 = b2 / w0;
     const fx = X.FR1 * b0;
@@ -397,7 +398,7 @@ export function gainrel(S, iant, u, v) {
     X.Q2 = 1 - 1 / Math.sqrt(fy);
     kv = ftrunc(v % 360.0);
     let z2;
-    if (kv < 90 || kv > 270) z2 = Math.sqrt(Math.abs(1 + powc(X.Q2, 2) - 2 * X.Q2 * Math.cos(X.P11S * b0 * b1)));
+    if (kv < 90 || kv > 270) z2 = Math.sqrt(Math.abs(1 + powc(X.Q2, 2) - 2 * X.Q2 * libm.cos(X.P11S * b0 * b1)));
     else z2 = 1 - X.Q2;
     const pfb = X.PFR * b0;
     const pfrb = pfb * (a1 - X.SL);
@@ -405,25 +406,25 @@ export function gainrel(S, iant, u, v) {
     z9 = zz1 * z2 * z3 * z4f();
   } else if (iant === 2) {
     const pfb = X.PFR * b0;
-    const b2 = Math.cos(X.P11 * a11) - X.CP11;
+    const b2 = libm.cos(X.P11 * a11) - X.CP11;
     const w0 = Math.abs(1 - a11 * a11);
     const zz1 = b2 / w0;
-    const z2 = Math.sqrt(Math.abs(1 + powc(X.Q2, 2) + 2 * X.Q2 * Math.cos(X.P11 - X.P11 * b0 * b1)));
+    const z2 = Math.sqrt(Math.abs(1 + powc(X.Q2, 2) + 2 * X.Q2 * libm.cos(X.P11 - X.P11 * b0 * b1)));
     const pfrb = pfb * (a1 - X.SL);
     const z3 = arraySum(pfrb, ftrunc(X.R2 - 1));
     z9 = zz1 * z2 * z3 * z4f();
   } else if (iant === 3) {
-    const b2 = Math.cos(X.PFR * a11) - X.CPFR;
+    const b2 = libm.cos(X.PFR * a11) - X.CPFR;
     const w0 = Math.abs(1 - a11 * a11);
     const zz1 = b2 / w0;
-    const z2 = Math.sqrt(Math.abs(1 + powc(X.Q2, 2) + 2 * X.Q2 * Math.cos(X.P11 - X.P11 * b0 * b1)));
+    const z2 = Math.sqrt(Math.abs(1 + powc(X.Q2, 2) + 2 * X.Q2 * libm.cos(X.P11 - X.P11 * b0 * b1)));
     const pfb = X.PFR * b0 * 2;
     const pfrb = pfb * (a1 - X.SL);
     const z3 = arraySum(pfrb, ftrunc(X.R2 / 2.0 - 1));
     z9 = zz1 * z2 * z3 * z4f();
   } else if (iant === 4) {
     const pfb = X.PFR * b0;
-    const b2 = Math.cos(X.P11 * a11) - X.CP11;
+    const b2 = libm.cos(X.P11 * a11) - X.CP11;
     const w0 = Math.abs(1 - a11 * a11);
     const zz1 = b2 / w0;
     const pfra = pfb * b1;
@@ -439,9 +440,9 @@ export function gainrel(S, iant, u, v) {
     for (let k = 1; k <= CC.NAT; k++) {
       const i = L.IEK[k];
       const fg = G.BETA * L.RL[i];
-      const ft = (Math.cos(fg * b0 * a1) - Math.cos(fg)) / df;
-      const aw = Math.sin(U.GAMMA * L.X[i] + L.FI[i] * G.Q1);
-      const bw = Math.cos(U.GAMMA * L.X[i] + L.FI[i] * G.Q1);
+      const ft = (libm.cos(fg * b0 * a1) - libm.cos(fg)) / df;
+      const aw = libm.sin(U.GAMMA * L.X[i] + L.FI[i] * G.Q1);
+      const bw = libm.cos(U.GAMMA * L.X[i] + L.FI[i] * G.Q1);
       const wr = aw * WW.WW1[ww(iu, i)] - bw * WW.WW2[ww(iu, i)];
       const wi = bw * WW.WW1[ww(iu, i)] + aw * WW.WW2[ww(iu, i)];
       str = str + L.RIM[i] * ft * wr;
@@ -461,9 +462,9 @@ export function gainrel(S, iant, u, v) {
     for (let k = 1; k <= CC.NAT; k++) {
       const i = L.IEK[k];
       const fg = G.BETA * L.RL[i];
-      const ft = (Math.cos(fg * a0) - Math.cos(fg)) / b0;
-      const aw = Math.sin(U.GAMMA * L.Y[i] + L.FI[i] * G.Q1);
-      const bw = Math.cos(U.GAMMA * L.Y[i] + L.FI[i] * G.Q1);
+      const ft = (libm.cos(fg * a0) - libm.cos(fg)) / b0;
+      const aw = libm.sin(U.GAMMA * L.Y[i] + L.FI[i] * G.Q1);
+      const bw = libm.cos(U.GAMMA * L.Y[i] + L.FI[i] * G.Q1);
       const ur = bw * WW.WW1[ww(iu, i)] - aw * WW.WW2[ww(iu, i)];
       const ui = bw * WW.WW2[ww(iu, i)] + aw * WW.WW1[ww(iu, i)];
       const fti = L.RIM[i] * ft;
@@ -480,12 +481,12 @@ export function gainrel(S, iant, u, v) {
     const a4 = a2 / t5, b4 = b2 / t5, a5 = a3 / t6, b5 = b3 / t6;
     const a6 = a4 - a5, b6 = b4 + b5;
     const t7 = t5 + t6;
-    const c2 = Math.sin(X.SL * t5), d2 = Math.cos(X.SL * t5);
-    const c3 = Math.sin(X.SL * t6), d3 = Math.cos(X.SL * t6);
-    const c4 = Math.sin(X.SL * t7), d4 = Math.cos(X.SL * t7);
+    const c2 = libm.sin(X.SL * t5), d2 = libm.cos(X.SL * t5);
+    const c3 = libm.sin(X.SL * t6), d3 = libm.cos(X.SL * t6);
+    const c4 = libm.sin(X.SL * t7), d4 = libm.cos(X.SL * t7);
     const r1 = 1 - d3 - d2 + d4;
     X.R2 = c4 - c3 - c2;                          // writes COMMON /cros/ r2 (sic)
-    const a7 = Math.sin(X.H1 * a0), b7 = Math.cos(X.H1 * a0);
+    const a7 = libm.sin(X.H1 * a0), b7 = libm.cos(X.H1 * a0);
     X.R3 = 1 + w(W.W5) * b7 + w(W.W6) * a7;       // and r3
     const r4 = w(W.W5) * a7 - w(W.W6) * b7;
     const h4 = r1 * X.R3 - X.R2 * r4;
@@ -502,13 +503,13 @@ export function gainrel(S, iant, u, v) {
     const bb1 = .707 * (b1 + a1);
     a11 = aa1 * b0;
     a12 = bb1 * b0;
-    const b2 = Math.cos(X.P11 * a11) - X.CP11;
+    const b2 = libm.cos(X.P11 * a11) - X.CP11;
     let w0 = Math.abs(1 - a11 * a11);
     const zz1 = b2 / w0;
-    const b3 = Math.cos(X.P11 * a12) - X.CP11;
+    const b3 = libm.cos(X.P11 * a12) - X.CP11;
     let b4 = X.P11 * (bb1 - aa1) * b0;
     let b5;
-    if (iant === 8) { b5 = Math.sin(b4); b4 = Math.cos(b4); } else { b5 = 0; b4 = 1; }
+    if (iant === 8) { b5 = libm.sin(b4); b4 = libm.cos(b4); } else { b5 = 0; b4 = 1; }
     w0 = 1 - a11 * a11;
     const w00 = 1 - a12 * a12;
     const z2 = b3 / w00;
@@ -638,11 +639,11 @@ export function antinit2(C, iperfJunk = 0) {
     X.PFR = G.P1 * fr;
     X.P11 = X.PFR / 2.0;
     X.P11S = 8 * X.P11 * sd;
-    X.CPFR = Math.cos(X.PFR);
-    X.CP11 = Math.cos(X.P11);
-    X.SL = Math.sin(ifs * q1);
+    X.CPFR = libm.cos(X.PFR);
+    X.CP11 = libm.cos(X.P11);
+    X.SL = libm.sin(ifs * q1);
     const fdx = ws / (wd * G.P1 * .001);
-    const fdx1 = Math.log(fdx);
+    const fdx1 = libm.log(fdx);
     const fdx2 = .048 * ws;
     X.FR1 = fdx1 * fdx2 * fr;
   } else if (iant === 2 || iant === 3) {
@@ -655,9 +656,9 @@ export function antinit2(C, iperfJunk = 0) {
     const fr = G.F1 / fd;
     X.PFR = G.P1 * fr;
     X.P11 = X.PFR / 2.0;
-    X.CPFR = Math.cos(X.PFR);
-    X.CP11 = Math.cos(X.P11);
-    X.SL = Math.sin(ifs * q1);
+    X.CPFR = libm.cos(X.PFR);
+    X.CP11 = libm.cos(X.P11);
+    X.SL = libm.sin(ifs * q1);
   } else if (iant === 4) {
     X.R2 = parm[6]; X.R3 = parm[7];
     const fd = parm[8];
@@ -667,9 +668,9 @@ export function antinit2(C, iperfJunk = 0) {
     const fr = G.F1 / fd;
     X.PFR = G.P1 * fr;
     X.P11 = X.PFR / 2.0;
-    X.CPFR = Math.cos(X.PFR);
-    X.CP11 = Math.cos(X.P11);
-    X.SL = Math.sin(ifs * q1);
+    X.CPFR = libm.cos(X.PFR);
+    X.CP11 = libm.cos(X.P11);
+    X.SL = libm.sin(ifs * q1);
   } else if (iant === 5 || iant === 6) {
     const nel = ftrunc(parm[6]);
     const rl1 = parm[7] / 2.0;
@@ -684,8 +685,8 @@ export function antinit2(C, iperfJunk = 0) {
     X.SL = parm[6] * G.BETA;
     X.H1 = parm[7] * G.BETA * 2;
     U.GAMMA = parm[8] * q1;
-    U.SINTH = Math.sin(U.GAMMA);
-    U.COSTH = Math.cos(U.GAMMA);
+    U.SINTH = libm.sin(U.GAMMA);
+    U.COSTH = libm.cos(U.GAMMA);
     ifs = 0;
   } else if (iant === 8 || iant === 9) {
     const fd = parm[6];
@@ -694,21 +695,21 @@ export function antinit2(C, iperfJunk = 0) {
     const fr = G.F1 / fd;
     X.PFR = G.P1 * fr;
     X.P11 = X.PFR / 2.0;
-    X.CP11 = Math.cos(X.P11);
+    X.CP11 = libm.cos(X.P11);
     ifs = 0;
   } else if (iant === 10) {
     X.H1 = parm[6] * G.BETA;
     U.RO = parm[7] * G.BETA;
     let diam;
     if (U.RO > 0) { diam = parm[8]; U.RNUMB = parm[9]; } else { diam = 0; U.RNUMB = 0; }
-    CC.AH1 = Math.sin(X.H1);
-    CC.BH1 = Math.cos(X.H1);
+    CC.AH1 = libm.sin(X.H1);
+    CC.BH1 = libm.cos(X.H1);
     U.GAMMA = G.BETA * U.RNUMB * diam * .001;
-    const phi = Math.atan(G.D1 / G.E1) - .5 * Math.atan(G.D1 / (G.E1 - 1));
-    const epsr = Math.pow(powc(G.E1 - 1, 2) + powc(G.D1, 2), .25) / Math.sqrt(powc(G.E1, 2) + powc(G.D1, 2));
+    const phi = libm.atan(G.D1 / G.E1) - .5 * libm.atan(G.D1 / (G.E1 - 1));
+    const epsr = libm.pow(powc(G.E1 - 1, 2) + powc(G.D1, 2), .25) / Math.sqrt(powc(G.E1, 2) + powc(G.D1, 2));
     U.EPQ = powc(epsr, 2);
-    U.SINTH = epsr * Math.sin(phi);
-    U.COSTH = epsr * Math.cos(phi);
+    U.SINTH = epsr * libm.sin(phi);
+    U.COSTH = epsr * libm.cos(phi);
     ifs = 0;
   }
   // label 2000
@@ -733,7 +734,7 @@ function ccirgain(C, iant, u, v, z6, giso) {
   const z9 = gainrel(S, iant, u, v);
   if (z6 === 0.) return -floor;
   const dgs = z9 / z6;
-  let g9 = dgs <= .03162278 ? -30. : 20. * Math.log10(dgs);
+  let g9 = dgs <= .03162278 ? -30. : 20. * libm.log10(dgs);
   if (g9 < -floor) g9 = -floor;
   gain = g9 + gain;
   if (gain < -floor) gain = -floor;
@@ -803,7 +804,7 @@ function pattrn0(S, AZIM, ELEV, FACTOR) {
   F.XB = F.BETA * AD.BAYSPM;
   const EL = AD.DIPLNM * F.BETA;
   F.EIL = EL / 2.0;
-  F.CEIL = Math.cos(F.EIL);
+  F.CEIL = libm.cos(F.EIL);
   F.XR = AD.RRSPM * F.BETA;
   F.XS = AD.STKSPM * F.BETA;
   for (let Is = 1; Is <= AD.NOSTAK; Is++) {
@@ -824,7 +825,7 @@ function pattrn0(S, AZIM, ELEV, FACTOR) {
   }
   let XGN = -1000.;
   const XGAIN = f2(S, ELEV, AZIM);
-  if (XGAIN !== 0.) XGN = 10. * Math.log10(Math.abs(XGAIN * FACTOR));
+  if (XGAIN !== 0.) XGN = 10. * libm.log10(Math.abs(XGAIN * FACTOR));
   return [XGN, FACTOR];
 }
 
@@ -840,8 +841,8 @@ function dbltrap(S) {
     for (let J = 1; J <= 179; J++) { PINT = PINT + f2(S, T, P); P = P + D2R; }
     PINT = PINT * D2R;
     PINT = PINT + (D2R / 2.) * (f2(S, T, PHIF) + f2(S, T, PHIZ));
-    if (IP1 === 1 || IP1 === 91) TINT = TINT + D2R * PINT * Math.cos(T) / 2.0;
-    else TINT = TINT + D2R * PINT * Math.cos(T);
+    if (IP1 === 1 || IP1 === 91) TINT = TINT + D2R * PINT * libm.cos(T) / 2.0;
+    else TINT = TINT + D2R * PINT * libm.cos(T);
     T = T + D2R;
   }
   return TINT;
@@ -849,21 +850,21 @@ function dbltrap(S) {
 
 function f2(S, THETA, PHI) {
   const AD = S.ANTDAT, F = S.FWAVE;
-  const CPHI = Math.cos(PHI), SPHI = Math.sin(PHI);
-  const CTHETA = Math.cos(THETA), STHETA = Math.sin(THETA);
+  const CPHI = libm.cos(PHI), SPHI = libm.sin(PHI);
+  const CTHETA = libm.cos(THETA), STHETA = libm.sin(THETA);
   const CPSI = CTHETA * SPHI;
   let SPSI2 = 1. - CPSI * CPSI;
   if (SPSI2 <= 1.0E-12) SPSI2 = 1.0E-12;
-  const EF = (Math.cos(F.EIL * CPSI) - F.CEIL) / SPSI2;
+  const EF = (libm.cos(F.EIL * CPSI) - F.CEIL) / SPSI2;
   let FZPHR = 0., FYR = 0., FYI = 0.;
   const NBS = Math.abs(AD.NUMBAY);
   for (let I = 1; I <= NBS; I++) {
     const ARG = F.Y[I] * CPSI + F.PS[I];
-    FYR = FYR + F.R[I] * Math.cos(ARG);
-    FYI = FYI + F.R[I] * Math.sin(ARG);
+    FYR = FYR + F.R[I] * libm.cos(ARG);
+    FYI = FYI + F.R[I] * libm.sin(ARG);
   }
-  const FX = Math.sin(F.XR * CTHETA * CPHI);
-  for (let I = 1; I <= AD.NOSTAK; I++) FZPHR = FZPHR + F.C[I] * Math.sin(F.Z[I] * STHETA);
+  const FX = libm.sin(F.XR * CTHETA * CPHI);
+  for (let I = 1; I <= AD.NOSTAK; I++) FZPHR = FZPHR + F.C[I] * libm.sin(F.Z[I] * STHETA);
   const COF = STHETA * SPHI;
   const FZTHR = FZPHR * COF;
   FZPHR = FZPHR * CPHI;

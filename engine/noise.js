@@ -3,6 +3,7 @@
 // pwrdb, prbmuf, fnorml, syssy}.for
 import { ftrunc, fmax, fmin } from './fortran.js';
 import { noisy } from './ionos.js';
+import * as libm from './libm.js';
 
 const sq = (x) => x * x;
 
@@ -33,8 +34,8 @@ export function genfam(C, Y2, IBLK, FREQ, Z) {
   let IBK = IBLK;
   if (Y2 < 0.) IBK = IBK + 6;
   let U1 = -.75;
-  let X = Math.log10(FREQ);
-  const U = (8. * Math.pow(2., X) - 11.) / 4.;
+  let X = libm.log10(FREQ);
+  const U = (8. * libm.pow(2., X) - 11.) / 4.;
   let KOP = 1, PZ, PX, CZ;
   const fam = (i, j) => FAM[i + 14 * (j - 1)];
   for (;;) {
@@ -54,7 +55,7 @@ export function genfam(C, Y2, IBLK, FREQ, Z) {
     break;
   }
   const FA = CZ * PZ + PX;
-  if (FREQ > 20.) X = Math.log10(20.);
+  if (FREQ > 20.) X = libm.log10(20.);
   const V = [0, 0, 0, 0, 0, 0];
   for (let I = 1; I <= 5; I++) {
     if (I === 5 && FREQ > 10.) X = 1.;
@@ -96,19 +97,19 @@ export function genois(C) {
   }
   // atmospheric
   const atnos_sav = ATNOS;
-  const AU1 = Math.exp(sq(DUA / DFAC) + (ATNOS / 4.34294));
-  const VU1 = AU1 * AU1 * (Math.exp(DUA * DUA / BFAC) - 1.);
-  const AL1 = Math.exp(sq(DLA / DFAC) + (ATNOS / 4.34294));
-  const VL1 = AL1 * AL1 * (Math.exp(DLA * DLA / BFAC) - 1.);
+  const AU1 = libm.exp(sq(DUA / DFAC) + (ATNOS / 4.34294));
+  const VU1 = AU1 * AU1 * (libm.exp(DUA * DUA / BFAC) - 1.);
+  const AL1 = libm.exp(sq(DLA / DFAC) + (ATNOS / 4.34294));
+  const VL1 = AL1 * AL1 * (libm.exp(DLA * DLA / BFAC) - 1.);
   ATNOS = atnos_sav;
   // galactic
-  T.GNOS = 52. - 23. * Math.log10(FREQ);
+  T.GNOS = 52. - 23. * libm.log10(FREQ);
   const DUG = 2., DLG = 2., SMG = .5, SUG = .2, SLG = .2;
   S.C_NOISE.MODE_N2 = 1;
-  let AU2 = Math.exp(sq(DUG / DFAC) + (T.GNOS / 4.34294));
-  let VU2 = AU2 * AU2 * (Math.exp(DUG * DUG / BFAC) - 1.);
-  let AL2 = Math.exp(sq(DLG / DFAC) + (T.GNOS / 4.34294));
-  let VL2 = AL2 * AL2 * (Math.exp(DLG * DLG / BFAC) - 1.);
+  let AU2 = libm.exp(sq(DUG / DFAC) + (T.GNOS / 4.34294));
+  let VU2 = AU2 * AU2 * (libm.exp(DUG * DUG / BFAC) - 1.);
+  let AL2 = libm.exp(sq(DLG / DFAC) + (T.GNOS / 4.34294));
+  let VL2 = AL2 * AL2 * (libm.exp(DLG * DLG / BFAC) - 1.);
   if (FREQ <= R.FI[3 + 3 * (R.KFX - 1)]) {
     S.C_NOISE.MODE_N2 = 0;
     T.GNOS = 0.; AU2 = 0.; VU2 = 0.; AL2 = 0.; VL2 = 0.;
@@ -120,18 +121,18 @@ export function genois(C) {
   T.ZNOISE = XNOIS;
   if (MAN > 0) {
     XNOIS = 204.0 - XNOIS + 13.22;
-    XNOIS = XNOIS - 27.7 * Math.log10(FREQ);
+    XNOIS = XNOIS - 27.7 * libm.log10(FREQ);
   } else {
     if (MAN === 0) MA = 4;
     MA = fmin(4, MA);
-    XNOIS = XNINT[MA] - CONN[MA] * Math.log10(FREQ);
-    T.ZNOISE = 204.0 - XNINT[MA] + CONN[MA] * Math.log10(3.);
+    XNOIS = XNINT[MA] - CONN[MA] * libm.log10(FREQ);
+    T.ZNOISE = 204.0 - XNINT[MA] + CONN[MA] * libm.log10(3.);
   }
   const DUM = 9.7, DLM = 6., SUM = 1.5, SMM = 5.4, SLM = 1.5;
-  const AU3 = Math.exp(sq(DUM / DFAC) + (XNOIS / 4.34294));
-  const VU3 = AU3 * AU3 * (Math.exp(DUM * DUM / BFAC) - 1.);
-  const AL3 = Math.exp(sq(DLM / DFAC) + (XNOIS / 4.34294));
-  const VL3 = AL3 * AL3 * (Math.exp(DLM * DLM / BFAC) - 1.);
+  const AU3 = libm.exp(sq(DUM / DFAC) + (XNOIS / 4.34294));
+  const VU3 = AU3 * AU3 * (libm.exp(DUM * DUM / BFAC) - 1.);
+  const AL3 = libm.exp(sq(DLM / DFAC) + (XNOIS / 4.34294));
+  const VL3 = AL3 * AL3 * (libm.exp(DLM * DLM / BFAC) - 1.);
   const VU = VU1 + VU2 + VU3;
   const VL = VL1 + VL2 + VL3;
   const AU = AU1 + AU2 + AU3;
@@ -145,39 +146,39 @@ export function genois(C) {
   S.C_NOISES.XN_ATNOS = ATNOS;
   S.C_NOISES.XN_GALACTIC = T.GNOS;
   S.C_NOISES.XN_MMN = XNOIS;
-  const rnse = 4.34294 * Math.log(Math.pow(10., ATNOS * .1) + Math.pow(10., T.GNOS * .1)
-    + Math.pow(10., XNOIS * .1));
-  let SIGTSQu = Math.log(1. + VU / (AU * AU));
-  let SIGTSQl = Math.log(1. + VL / (AL * AL));
+  const rnse = 4.34294 * libm.log(libm.pow(10., ATNOS * .1) + libm.pow(10., T.GNOS * .1)
+    + libm.pow(10., XNOIS * .1));
+  let SIGTSQu = libm.log(1. + VU / (AU * AU));
+  let SIGTSQl = libm.log(1. + VL / (AL * AL));
   S.C_METHOD_USED.METHOD_USED = 2;
   if (!(DUA <= 12. && DLA <= 12.)) {
     let dxx = rnse;
     dxx = dxx + 204.;
-    const dxx2 = 2. * (Math.log(AU) - dxx / 4.34294);
-    const dxx3 = 2. * (Math.log(AL) - dxx / 4.34294);
+    const dxx2 = 2. * (libm.log(AU) - dxx / 4.34294);
+    const dxx3 = 2. * (libm.log(AL) - dxx / 4.34294);
     if (SIGTSQu > dxx2 && dxx2 > 0.) { S.C_METHOD_USED.METHOD_USED = 1; SIGTSQu = dxx2; }
     if (SIGTSQl > dxx3 && dxx3 > 0.) { S.C_METHOD_USED.METHOD_USED = 1; SIGTSQl = dxx3; }
   }
-  const XRNSE = 4.34294 * (Math.log(AU) - SIGTSQu / 2.) - 204.;
+  const XRNSE = 4.34294 * (libm.log(AU) - SIGTSQu / 2.) - 204.;
   A.DU = CFAC * Math.sqrt(SIGTSQu);
   A.DL = CFAC * Math.sqrt(SIGTSQl);
-  const QPA = Math.pow(10., (ATNOS - XRNSE) * 0.1);
-  let QPG = Math.pow(10., (T.GNOS - XRNSE) * 0.1);
+  const QPA = libm.pow(10., (ATNOS - XRNSE) * 0.1);
+  let QPG = libm.pow(10., (T.GNOS - XRNSE) * 0.1);
   if (S.C_NOISE.MODE_N2 === 0) QPG = 0.;
-  const QPM = Math.pow(10., (XNOIS - XRNSE) * 0.1);
+  const QPM = libm.pow(10., (XNOIS - XRNSE) * 0.1);
   A.SIGM = Math.sqrt(sq(QPA * SMA) + sq(QPG * SMG) + sq(QPM * SMM));
-  let PV = QPA * Math.exp((DUA - A.DU) * 0.23026);
+  let PV = QPA * libm.exp((DUA - A.DU) * 0.23026);
   const SYGU1 = sq(PV * SUA) + sq((PV - QPA) * SMA);
-  PV = QPG * Math.exp((DUG - A.DU) * 0.23026);
+  PV = QPG * libm.exp((DUG - A.DU) * 0.23026);
   const SYGU2 = sq(PV * SUG) + sq((PV - QPG) * SMG);
-  PV = QPM * Math.exp((DUM - A.DU) * 0.23026);
+  PV = QPM * libm.exp((DUM - A.DU) * 0.23026);
   const SYGU3 = sq(PV * SUM) + sq((PV - QPM) * SMM);
   A.SXGU = Math.sqrt(SYGU1 + SYGU2 + SYGU3);
-  PV = QPA * Math.exp((DLA - A.DL) * 0.23026);
+  PV = QPA * libm.exp((DLA - A.DL) * 0.23026);
   const SYGL1 = sq(PV * SLA) + sq((PV - QPA) * SMA);
-  PV = QPG * Math.exp((DLG - A.DL) * 0.23026);
+  PV = QPG * libm.exp((DLG - A.DL) * 0.23026);
   const SYGL2 = sq(PV * SLG) + sq((PV - QPG) * SMG);
-  PV = QPM * Math.exp((DLM - A.DL) * 0.23026);
+  PV = QPM * libm.exp((DLM - A.DL) * 0.23026);
   const SYGL3 = sq(PV * SLM) + sq((PV - QPM) * SMM);
   A.SXGL = Math.sqrt(SYGL1 + SYGL2 + SYGL3);
   A.RCNSE = XRNSE;
@@ -205,20 +206,20 @@ function genoisOld(C) {
     SUA = A.SXGU + (SIGX - A.SXGU) * SLOP;
     SLA = A.SXGL + (SIGSQ - A.SXGL) * SLOP;
   }
-  let AU = Math.exp(sq(DUA / DFAC) + (ATNOS / 4.34294));
-  let VU = AU * AU * (Math.exp(DUA * DUA / BFAC) - 1.);
-  let AL = Math.exp(sq(DLA / DFAC) + (ATNOS / 4.34294));
-  let VL = AL * AL * (Math.exp(DLA * DLA / BFAC) - 1.);
+  let AU = libm.exp(sq(DUA / DFAC) + (ATNOS / 4.34294));
+  let VU = AU * AU * (libm.exp(DUA * DUA / BFAC) - 1.);
+  let AL = libm.exp(sq(DLA / DFAC) + (ATNOS / 4.34294));
+  let VL = AL * AL * (libm.exp(DLA * DLA / BFAC) - 1.);
   if (FREQ <= R.FI[3 + 3 * (R.KFX - 1)]) T.GNOS = 0.;
-  else T.GNOS = 52. - 23. * Math.log10(FREQ);
+  else T.GNOS = 52. - 23. * libm.log10(FREQ);
   const DUG = 2.;
-  let AT = Math.exp(sq(DUG / DFAC) + (T.GNOS / 4.34294));
+  let AT = libm.exp(sq(DUG / DFAC) + (T.GNOS / 4.34294));
   AU = AU + AT;
-  VU = VU + AT * AT * (Math.exp(DUG * DUG / BFAC) - 1.);
+  VU = VU + AT * AT * (libm.exp(DUG * DUG / BFAC) - 1.);
   const DLG = 2.;
-  AT = Math.exp(sq(DLG / DFAC) + (T.GNOS / 4.34294));
+  AT = libm.exp(sq(DLG / DFAC) + (T.GNOS / 4.34294));
   AL = AL + AT;
-  VL = VL + AT * AT * (Math.exp(DLG * DLG / BFAC) - 1.);
+  VL = VL + AT * AT * (libm.exp(DLG * DLG / BFAC) - 1.);
   const SMG = .5, SUG = .2, SLG = .2;
   const MAN = S.ION.NOISE;
   let XNOIS = MAN;
@@ -226,49 +227,49 @@ function genoisOld(C) {
   T.ZNOISE = XNOIS;
   if (MAN > 0) {
     XNOIS = 204.0 - XNOIS + 13.22;
-    XNOIS = XNOIS - 27.7 * Math.log10(FREQ);
+    XNOIS = XNOIS - 27.7 * libm.log10(FREQ);
   } else {
     if (MAN === 0) MA = 4;
     MA = fmin(4, MA);
     const CONNo = 27.7;
-    XNOIS = XNINT_OLD[MA] - CONNo * Math.log10(FREQ);
+    XNOIS = XNINT_OLD[MA] - CONNo * libm.log10(FREQ);
     T.ZNOISE = 204.0 - XNINT_OLD[MA] + 13.22;
   }
   const DUM = 9.7;
-  AT = Math.exp(sq(DUM / DFAC) + (XNOIS / 4.34294));
+  AT = libm.exp(sq(DUM / DFAC) + (XNOIS / 4.34294));
   AU = AU + AT;
-  VU = VU + AT * AT * (Math.exp(DUM * DUM / BFAC) - 1.);
+  VU = VU + AT * AT * (libm.exp(DUM * DUM / BFAC) - 1.);
   const DLM = 6.;
-  AT = Math.exp(sq(DLM / DFAC) + (XNOIS / 4.34294));
+  AT = libm.exp(sq(DLM / DFAC) + (XNOIS / 4.34294));
   AL = AL + AT;
-  VL = VL + AT * AT * (Math.exp(DLM * DLM / BFAC) - 1.);
+  VL = VL + AT * AT * (libm.exp(DLM * DLM / BFAC) - 1.);
   const SUM = 1.5, SMM = 5.4, SLM = 1.5;
   const [, reff] = gain(C, 2, 0.0, FREQ);
   for (let IM = 1; IM <= 6; IM++) Z.EFF[IM] = reff;
   ATNOS = ATNOS - 204.;
   T.GNOS = T.GNOS - 204.;
   XNOIS = XNOIS - 204.;
-  let SIGTSQ = Math.log(1. + VU / (AU * AU));
-  const XRNSE = 4.34294 * (Math.log(AU) - SIGTSQ / 2.) - 204.;
+  let SIGTSQ = libm.log(1. + VU / (AU * AU));
+  const XRNSE = 4.34294 * (libm.log(AU) - SIGTSQ / 2.) - 204.;
   A.DU = CFAC * Math.sqrt(SIGTSQ);
-  SIGTSQ = Math.log(1. + VL / (AL * AL));
+  SIGTSQ = libm.log(1. + VL / (AL * AL));
   A.DL = CFAC * Math.sqrt(SIGTSQ);
   if (S.METSET.ITRUN !== 8) {
-    const QPA = Math.pow(10., (ATNOS - XRNSE) * 0.1);
-    const QPG = Math.pow(10., (T.GNOS - XRNSE) * 0.1);
-    const QPM = Math.pow(10., (XNOIS - XRNSE) * 0.1);
+    const QPA = libm.pow(10., (ATNOS - XRNSE) * 0.1);
+    const QPG = libm.pow(10., (T.GNOS - XRNSE) * 0.1);
+    const QPM = libm.pow(10., (XNOIS - XRNSE) * 0.1);
     A.SIGM = Math.sqrt(sq(QPA * SMA) + sq(QPG * SMG) + sq(QPM * SMM));
-    let PV = QPA * Math.exp((DUA - A.DU) * 0.23026);
+    let PV = QPA * libm.exp((DUA - A.DU) * 0.23026);
     A.SXGU = sq(PV * SUA) + sq((PV - QPA) * SMA);
-    PV = QPG * Math.exp((DUG - A.DU) * 0.23026);
+    PV = QPG * libm.exp((DUG - A.DU) * 0.23026);
     A.SXGU = A.SXGU + sq(PV * SUG) + sq((PV - QPG) * SMG);
-    PV = QPM * Math.exp((DUM - A.DU) * 0.23026);
+    PV = QPM * libm.exp((DUM - A.DU) * 0.23026);
     A.SXGU = Math.sqrt(A.SXGU + sq(PV * SUM) + sq((PV - QPM) * SMM));
-    PV = QPA * Math.exp((DLA - A.DL) * 0.23026);
+    PV = QPA * libm.exp((DLA - A.DL) * 0.23026);
     A.SXGL = sq(PV * SLA) + sq((PV - QPA) * SMA);
-    PV = QPG * Math.exp((DLG - A.DL) * 0.23026);
+    PV = QPG * libm.exp((DLG - A.DL) * 0.23026);
     A.SXGL = A.SXGL + sq(PV * SLG) + sq((PV - QPG) * SMG);
-    PV = QPM * Math.exp((DLM - A.DL) * 0.23026);
+    PV = QPM * libm.exp((DLM - A.DL) * 0.23026);
     A.SXGL = Math.sqrt(A.SXGL + sq(PV * SLM) + sq((PV - QPM) * SMM));
   }
   A.RCNSE = XRNSE;
@@ -288,22 +289,22 @@ export function gain(C, ITR, DELTA, FMC) {
     if (SIGMA <= 0) return [RAIN, EFF];
     const RELTA = DELTA;
     const X = 18000. * SIGMA / FMC;
-    const T = Math.cos(RELTA);
-    const Q = Math.sin(RELTA);
+    const T = libm.cos(RELTA);
+    const Q = libm.sin(RELTA);
     const R = Q * Q;
     const Sx = R * R;
     const ERT = ER - T * T;
     const RHO = Math.sqrt((ERT) * (ERT) + X * X);
     const RHO12 = Math.sqrt(RHO);
-    const ALPHA = -Math.atan(X / ERT);
+    const ALPHA = -libm.atan(X / ERT);
     const U = (ER * ER + X * X);
     const V = Math.sqrt(U);
-    const ASXV = Math.asin(X / V);
-    const CV = Math.sqrt(RHO * RHO + U * U * Sx - 2. * RHO * U * R * Math.cos(ALPHA + 2. * ASXV))
-      / (RHO + U * R + 2. * RHO12 * V * Q * Math.cos(ALPHA * .5 + ASXV));
-    const CH = Math.sqrt(RHO * RHO + Sx - 2. * RHO * R * Math.cos(ALPHA))
-      / (RHO + R + 2. * RHO12 * Q * Math.cos(ALPHA * .5));
-    RAIN = 4.3429 * Math.log(.5 * (CH * CH + CV * CV));
+    const ASXV = libm.asin(X / V);
+    const CV = Math.sqrt(RHO * RHO + U * U * Sx - 2. * RHO * U * R * libm.cos(ALPHA + 2. * ASXV))
+      / (RHO + U * R + 2. * RHO12 * V * Q * libm.cos(ALPHA * .5 + ASXV));
+    const CH = Math.sqrt(RHO * RHO + Sx - 2. * RHO * R * libm.cos(ALPHA))
+      / (RHO + R + 2. * RHO12 * Q * libm.cos(ALPHA * .5));
+    RAIN = 4.3429 * libm.log(.5 * (CH * CH + CV * CV));
     RAIN = Math.abs(RAIN);
     if (DELTA <= 0.00000001) RAIN = 6.;
     return [RAIN, EFF];

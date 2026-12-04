@@ -3,6 +3,7 @@
 // virtim,timvar,ef1var,versy,f2var,esind,ionset,setout}.for
 // Array index convention: Fortran A(i,j) with dims (d1,..) -> A[i + d1*(j-1)].
 import { ftrunc, sign, fmax, fmin, powc } from './fortran.js';
+import * as libm from './libm.js';
 
 // ------------------------------------------------------------------ REDMAP
 // Load the monthly coefficient set and interpolate in sunspot number.
@@ -79,30 +80,30 @@ export function geom(C) {
   D.DLONG = TLONG - RLONG;
   if (Math.abs(D.DLONG) > PI) D.DLONG = D.DLONG - sign(PI2, D.DLONG);
   if (S.ION.NPSL === 1) D.DLONG = D.DLONG - sign(PI2, D.DLONG);
-  let QCOS = Math.sin(TLAT) * Math.sin(RLAT) + Math.cos(TLAT) * Math.cos(RLAT) * Math.cos(D.DLONG);
+  let QCOS = libm.sin(TLAT) * libm.sin(RLAT) + libm.cos(TLAT) * libm.cos(RLAT) * libm.cos(D.DLONG);
   if (Math.abs(QCOS) > 1.0) QCOS = sign(1.0, QCOS);
-  D.GCD = Math.acos(QCOS);
+  D.GCD = libm.acos(QCOS);
   if (D.GCD < 0.000001) D.GCD = 0.000001;
   if (S.ION.NPSL === 1) D.GCD = PI2 - D.GCD;
   D.GCDKM = D.GCD * RZ;
   const GCD = D.GCD;
   // bearing T->R
-  if (Math.cos(TLAT) - EPSLON <= 0) {
+  if (libm.cos(TLAT) - EPSLON <= 0) {
     D.BTR = TLAT <= 0 ? 0.0 : PI;
   } else {
-    QCOS = (Math.sin(RLAT) - Math.sin(TLAT) * Math.cos(GCD)) / (Math.cos(TLAT) * Math.sin(GCD));
+    QCOS = (libm.sin(RLAT) - libm.sin(TLAT) * libm.cos(GCD)) / (libm.cos(TLAT) * libm.sin(GCD));
     if (Math.abs(QCOS) > 1.0) QCOS = sign(1.0, QCOS);
-    D.BTR = Math.acos(QCOS);
+    D.BTR = libm.acos(QCOS);
   }
   if (D.DLONG > 0.0) D.BTR = PI2 - D.BTR;
   // bearing R->T
   let BRT;
-  if (Math.cos(RLAT) - EPSLON <= 0) {
+  if (libm.cos(RLAT) - EPSLON <= 0) {
     BRT = RLAT <= 0 ? 0. : PI;
   } else {
-    QCOS = (Math.sin(TLAT) - Math.sin(RLAT) * Math.cos(GCD)) / (Math.cos(RLAT) * Math.sin(GCD));
+    QCOS = (libm.sin(TLAT) - libm.sin(RLAT) * libm.cos(GCD)) / (libm.cos(RLAT) * libm.sin(GCD));
     if (Math.abs(QCOS) > 1.0) QCOS = sign(1.0, QCOS);
-    BRT = Math.acos(QCOS);
+    BRT = libm.acos(QCOS);
   }
   if (D.DLONG < 0.0) BRT = PI2 - BRT;
   D.BTRD = D.BTR * R2D;
@@ -126,30 +127,30 @@ export function geom(C) {
   }
   for (let I = 1; I <= R.KM; I++) {
     const DRF = R.RD[I];
-    const CTLAT = Math.cos(TLAT);
+    const CTLAT = libm.cos(TLAT);
     let RFLT, RFLG;
     if (CTLAT - EPSLON < 0) {
       RFLT = TLAT - sign(DRF, TLAT);
       if (Math.abs(RFLT) > PIO2) RFLT = PIO2 * sign(1., RFLT);
       RFLG = RLONG;
     } else {
-      QCOS = Math.cos(DRF) * Math.sin(TLAT) + Math.sin(DRF) * Math.cos(TLAT) * Math.cos(D.BTR);
+      QCOS = libm.cos(DRF) * libm.sin(TLAT) + libm.sin(DRF) * libm.cos(TLAT) * libm.cos(D.BTR);
       if (Math.abs(QCOS) > 1.0) QCOS = sign(1.0, QCOS);
-      RFLT = PIO2 - Math.acos(QCOS);
-      if (Math.cos(RFLT) - EPSLON <= 0) {
+      RFLT = PIO2 - libm.acos(QCOS);
+      if (libm.cos(RFLT) - EPSLON <= 0) {
         RFLG = TLONG;
       } else {
-        QCOS = (Math.cos(DRF) - Math.sin(RFLT) * Math.sin(TLAT)) / (Math.cos(RFLT) * Math.cos(TLAT));
+        QCOS = (libm.cos(DRF) - libm.sin(RFLT) * libm.sin(TLAT)) / (libm.cos(RFLT) * libm.cos(TLAT));
         if (Math.abs(QCOS) > 1.0) QCOS = sign(1.0, QCOS);
-        RFLG = Math.acos(QCOS);
+        RFLG = libm.acos(QCOS);
         if (DRF >= PI) RFLG = PI2 - RFLG;
         RFLG = TLONG - sign(RFLG, D.DLONG);
         if (Math.abs(RFLG) > PI) RFLG = RFLG - sign(PI2, RFLG);
       }
     }
-    QCOS = Math.sin(GLT) * Math.sin(RFLT) + Math.cos(GLT) * Math.cos(RFLT) * Math.cos(RFLG - GLG);
+    QCOS = libm.sin(GLT) * libm.sin(RFLT) + libm.cos(GLT) * libm.cos(RFLT) * libm.cos(RFLG - GLG);
     if (Math.abs(QCOS) > 1.0) QCOS = sign(1.0, QCOS);
-    const GAT = Math.acos(QCOS);
+    const GAT = libm.acos(QCOS);
     R.GLAT[I] = PIO2 - GAT;
     R.CLAT[I] = RFLT;
     R.CLONG[I] = RFLG;
@@ -174,9 +175,9 @@ export function magvar(C, CENLAT, CENLG, II) {
   const HHM = Math.sqrt(UNE[1] * UNE[1] + UNE[2] * UNE[2] + UNE[3] * UNE[3]);
   G.GYZ[II] = 2.8 * HHM;
   const TMP = UNE[2] * UNE[2] + UNE[3] * UNE[3];
-  let GOB = Math.cos(CENLAT);
+  let GOB = libm.cos(CENLAT);
   if (GOB <= .000001) GOB = .000001;
-  G.GMDIP[II] = Math.atan(Math.atan(-UNE[1] / Math.sqrt(TMP)) / Math.sqrt(GOB));
+  G.GMDIP[II] = libm.atan(libm.atan(-UNE[1] / Math.sqrt(TMP)) / Math.sqrt(GOB));
   return CLG;
 }
 
@@ -215,10 +216,10 @@ export function magfin(lat, lon, height) {
   else if (P1 - RD < 0 && P1 + RD < 0) { P1 = -RD; P2 = 0; }
   const PHI = P2;
   const AR = HC / (HC + height);
-  const Cc = Math.sin(P1);
+  const Cc = libm.sin(P1);
   const Ss = Math.sqrt(CP[1] - Cc * Cc);
-  SP[2] = Math.sin(PHI);
-  CP[2] = Math.cos(PHI);
+  SP[2] = libm.sin(PHI);
+  CP[2] = libm.cos(PHI);
   AOR[1] = AR * AR;
   AOR[2] = AOR[1] * AR;
   for (let M = 3; M <= 7; M++) {
@@ -264,7 +265,7 @@ export function noisy(C, KJ, XLA, CEG) {
   let LM, LN;
   if (KJ === 8) { LM = 15; LN = 10; } else { LM = 29; LN = 15; }
   let Q = .0087266466 * CEG;
-  let C1 = Math.cos(Q), S1 = Math.sin(Q);
+  let C1 = libm.cos(Q), S1 = libm.sin(Q);
   SX[1] = S1;
   let CX = C1;
   for (let k = 2; k <= LN; k++) {
@@ -278,8 +279,8 @@ export function noisy(C, KJ, XLA, CEG) {
     ZZ[J] = R + T.P[J + 29 * 15 + 464 * (KJ - 1)];
   }
   Q = .01745329252 * (XLA + 90.);
-  S1 = Math.sin(Q);
-  C1 = Math.cos(Q);
+  S1 = libm.sin(Q);
+  C1 = libm.cos(Q);
   SX[1] = S1;
   CX = C1;
   let R = 0.;
@@ -364,8 +365,8 @@ export function virtim(C) {
   const S = C.S, O = S.ONE, AB = S.TWO_AB.AB, COFION = O.COFION;
   const { C: Cc, S: Ss } = VT;
   const TIME = (15. * S.TIME.GMT - 180.) * S.CON.D2R;
-  Cc[1] = Math.cos(TIME);
-  Ss[1] = Math.sin(TIME);
+  Cc[1] = libm.cos(TIME);
+  Ss[1] = libm.sin(TIME);
   for (let JB = 2; JB <= 8; JB++) {
     Cc[JB] = Cc[1] * Cc[JB - 1] - Ss[1] * Ss[JB - 1];
     Ss[JB] = Cc[1] * Ss[JB - 1] + Ss[1] * Cc[JB - 1];
@@ -401,8 +402,8 @@ export function timvar(C) {
     else if (CLOCK <= 0) CLOCK = CLOCK + 24.;
     G.CLCK[II] = CLOCK;
     let Z = CENLG - SSL;
-    let CYCEN = Math.sin(CENLAT) * Math.sin(SSP) + Math.cos(CENLAT) * Math.cos(SSP) * Math.cos(Z);
-    CYCEN = Math.acos(CYCEN);
+    let CYCEN = libm.sin(CENLAT) * libm.sin(SSP) + libm.cos(CENLAT) * libm.cos(SSP) * libm.cos(Z);
+    CYCEN = libm.acos(CYCEN);
     CYCEN = ef1var(C, CYCEN, II);
     const GM = Math.abs(R.GLAT[II]) * K.R2D - 45.;
     Z = CYCEN * K.R2D;
@@ -411,7 +412,7 @@ export function timvar(C) {
     let YM = noisy(C, 8, GM, Z);
     if (YM - 2.0 < 0) YM = 2.0;
     G.RAT[II] = YM;
-    const ABI = -.04 + Math.exp(-2.937 + .8445 * R.FI[1 + 3 * (II - 1)]);
+    const ABI = -.04 + libm.exp(-2.937 + .8445 * R.FI[1 + 3 * (II - 1)]);
     G.ABIY[II] = ABI;
   }
 }
@@ -429,8 +430,8 @@ export function ef1var(C, CYCEN, II) {
   R.YI[1 + o] = R.HI[1 + o] / BETAE;
   CYCEN = Math.abs(CYCEN);
   const Z = CYCEN * S.CON.R2D;
-  const COSZ = Math.cos(CYCEN);
-  const COSDI = Math.cos(S.GEOG.GMDIP[II]);
+  const COSZ = libm.cos(CYCEN);
+  const COSDI = libm.cos(S.GEOG.GMDIP[II]);
   const ZMAX = F1.ACHI[1] + F1.BCHI[1] * SSN + (F1.ACHI[2] + F1.BCHI[2] * SSN) * COSDI;
   M.ZENMAX[II] = ZMAX;
   M.ZENANG[II] = Z;
@@ -458,13 +459,13 @@ export function versy(C, KIK, LIK, II) {
   const CENLG = R.CLONG[II];
   const CENLAT = R.CLAT[II];
   const CLG = CENLG < 0 ? C360 + CENLG : CENLG;
-  const GOB = Math.cos(CENLAT);
+  const GOB = libm.cos(CENLAT);
   for (let IZ = KIK; IZ <= LIK; IZ++) {
     const X = IZ === 6 ? CENLAT : S.GEOG.GMDIP[II];
     const Y = CLG;
     const I = IKIM(9, IZ) + 1;
     const K = IKIM(1, IZ);
-    const SX = Math.sin(X);
+    const SX = libm.sin(X);
     G[1] = 1.;
     G[2] = SX;
     if (K !== 1) {
@@ -478,8 +479,8 @@ export function versy(C, KIK, LIK, II) {
       for (;;) {
         // label 150
         const KK = IKIM(JG, IZ) + 4;
-        G[KK - 2] = CX * Math.cos(T);
-        G[KK - 1] = CX * Math.sin(T);
+        G[KK - 2] = CX * libm.cos(T);
+        G[KK - 1] = CX * libm.sin(T);
         const LO = IKIM(JG + 1, IZ);
         if (KDIF - 2 !== 0) {
           if (LO - KK >= 0) {
@@ -526,7 +527,7 @@ export function f2var(C) {
     const EC = R.FI[1 + o];
     let FCEC = FC / EC;
     FCEC = fmax(FCEC, 1.1);
-    let RET = FCEC * Math.log((FCEC + 1.) / (FCEC - 1.));
+    let RET = FCEC * libm.log((FCEC + 1.) / (FCEC - 1.));
     RET = (RET - 2.) * R.YI[1 + o];
     const FC1 = R.FI[2 + o];
     if (FC1 > 0) {
@@ -534,14 +535,14 @@ export function f2var(C) {
       let RFT;
       if (ZMAX - DELZ - Z >= 0) {
         FFEC = fmax(FFEC, XF1);
-        RFT = FFEC * Math.log((FFEC + 1.) / (FFEC - 1.));
+        RFT = FFEC * libm.log((FFEC + 1.) / (FFEC - 1.));
         RFT = .5 * R.YI[2 + o] * (RFT - 2.);
       } else {
         FFEC = fmax(FFEC, XF1);
         const ZN = ZMAX - DELZ;
         const HN = 165. + .6428 * ZN;
         const YN = HN * (R.YI[2 + o] / R.HI[2 + o]);
-        let RFN = FFEC * Math.log((FFEC + 1.) / (FFEC - 1.));
+        let RFN = FFEC * libm.log((FFEC + 1.) / (FFEC - 1.));
         RFN = .5 * YN * (RFN - 2.);
         const SZ = (Z - ZN) / DELZ;
         RFT = RFN * (1. - SZ);
@@ -682,8 +683,8 @@ export function redaily(C, SSN, MONTH, IDAY) {
   for (let I = 1; I <= 13; I++) for (let J = 1; J <= 76; J++) F2COF[I + 13 * (J - 1)] = 0.0;
   const c = new Float64Array(10);
   c[1] = 1.;
-  c[2] = Math.cos(DJR);
-  c[3] = Math.sin(DJR);
+  c[2] = libm.cos(DJR);
+  c[3] = libm.sin(DJR);
   const C2 = powc(c[2], 2);
   const S2 = powc(c[3], 2);
   c[4] = C2 - S2;

@@ -11,6 +11,7 @@ import { ftrunc, powc, sign, FortranStop, FortranHang, fmax, fmin } from './fort
 import {
   cx, cadd, csub, cmul, cmulr, cdivr, cdiv, conjg, rsub, radd, rdiv, cabs, csqrt, csq,
 } from './cplx.js';
+import * as libm from './libm.js';
 
 const sq = (x) => x * x;
 
@@ -60,7 +61,7 @@ export function cang(C, z) {
     if (Y === 0) return 0.0;
     return K.PIO2;
   }
-  return Math.atan(Y / X) + CANG;
+  return libm.atan(Y / X) + CANG;
 }
 
 // ------------------------------------------------------------------ CSZ1
@@ -85,7 +86,7 @@ export function csz1(C, X) {
     }
     EN = 1.0;
     TN = -X2 / 4.0;
-    let CI = TN + K.GAMA + Math.log(X);
+    let CI = TN + K.GAMA + libm.log(X);
     for (;;) {
       EN = EN + 1.0;
       TN = -TN * X2 * (2.0 * EN - 2.0) / ((2.0 * EN - 1.0) * powc(2.0 * EN, 2));
@@ -110,7 +111,7 @@ export function csz1(C, X) {
     if (Number.isNaN((T - TM1) / T)) hang(X);
     AM2 = AM1; AM1 = A; BM2 = BM1; BM1 = B; TM1 = T;
   }
-  res = cadd(cx(0.0, K.PIO2), cdiv(cx(Math.cos(X), Math.sin(X)), cmul(cx(0.0, X), res)));
+  res = cadd(cx(0.0, K.PIO2), cdiv(cx(libm.cos(X), libm.sin(X)), cmul(cx(0.0, X), res)));
   return conjg(res);
 }
 
@@ -130,8 +131,8 @@ export function onej(C, X) {
     + 2.9218256E-3) * Y + 0.3989422819) * 2.50662827;
   const QSUM = (((((-3.6594E-6 * Y + 1.622E-5) * Y - 3.98708E-5) * Y + 1.064741E-4) * Y
     - 6.3904E-4) * Y + 3.74008364E-2) * 2.50662827 * T;
-  const TX = Math.cos(X - R135);
-  const TY = Math.sin(X - R135);
+  const TX = libm.cos(X - R135);
+  const TY = libm.sin(X - R135);
   const TS = Math.sqrt(2.0 / (PI * X));
   return TS * (PSUM * TX - QSUM * TY);
 }
@@ -144,7 +145,7 @@ export function sim(C) {
     const DJS = DJJ * DJJ;
     const ELn = O.ELL[O.NMX], ELj = O.ELL[J];
     const HS = ELn + ELj, HD = ELn - ELj;
-    const CW1 = Math.cos(HS), CW2 = Math.cos(HD), SW1 = Math.sin(HS), SW2 = Math.sin(HD);
+    const CW1 = libm.cos(HS), CW2 = libm.cos(HD), SW1 = libm.sin(HS), SW2 = libm.sin(HD);
     let TT = Math.sqrt(DJS + HS * HS);
     const UZ = TT - HS, VZ = TT + HS;
     TT = Math.sqrt(DJS + HD * HD);
@@ -178,7 +179,7 @@ export function zmut(C) {
   const U1 = PI2 * (T - U.EIL);
   const V1 = PI2 * (T + U.EIL);
   const W1 = 2.0 * PI2 * U.EIL;
-  const CW1 = Math.cos(W1), SW1 = Math.sin(W1);
+  const CW1 = libm.cos(W1), SW1 = libm.sin(W1);
   const CSU1 = csz1(C, U1), CSV1 = csz1(C, V1), CSUZP = csz1(C, UZP);
   let Z = cmul(csub(csz1(C, UZ), cmulr(CSU1, 2.0)), cx(CW1, -SW1));
   Z = cadd(Z, cmul(csub(csz1(C, VZ), cmulr(CSV1, 2.0)), cx(CW1, SW1)));
@@ -197,12 +198,12 @@ export function coll(C) {
   const U3 = PI2 * 2.0 * (HIJ + EIL);
   const V4 = PI2 * 2.0 * (HIJ + 3.0 * EIL);
   const CSU1 = csz1(C, U1), CSV2 = csz1(C, V2), CSU3 = csz1(C, U3);
-  const HLOG = Math.log(HIJ / (HIJ + EIL));
-  const H2LOG = Math.log((HIJ + 2. * EIL) / (HIJ + EIL));
-  const ze = (t) => cx(Math.cos(t), Math.sin(t));
+  const HLOG = libm.log(HIJ / (HIJ + EIL));
+  const H2LOG = libm.log((HIJ + 2. * EIL) / (HIJ + EIL));
+  const ze = (t) => cx(libm.cos(t), libm.sin(t));
   let T = PI2 * (HIJ - EIL);
   let ZE = ze(T);
-  let SUM = cadd(cmul(ZE, csub(csz1(C, UZ), CSU1)), cmulr(conjg(ZE), Math.log(HIJ / (HIJ - EIL))));
+  let SUM = cadd(cmul(ZE, csub(csz1(C, UZ), CSU1)), cmulr(conjg(ZE), libm.log(HIJ / (HIJ - EIL))));
   T = PI2 * (HIJ + EIL);
   ZE = ze(T);
   SUM = cadd(cadd(SUM, cmul(ZE, csub(CSU3, CSV2))), cmulr(conjg(ZE), H2LOG));
@@ -210,15 +211,15 @@ export function coll(C) {
   T = PI2 * (HIJ + 3.0 * EIL);
   ZE = ze(T);
   SUM = cadd(cadd(SUM, cmul(ZE, cadd(cmulr(CSV2, -1), csz1(C, V4)))),
-    cmulr(conjg(ZE), Math.log((HIJ + 2.0 * EIL) / (HIJ + 3.0 * EIL))));
-  const TS = 2.0 * Math.cos(PI2 * EIL);
+    cmulr(conjg(ZE), libm.log((HIJ + 2.0 * EIL) / (HIJ + 3.0 * EIL))));
+  const TS = 2.0 * libm.cos(PI2 * EIL);
   T = PI2 * HIJ;
   ZE = ze(T);
   SUM = cadd(cadd(SUM, cmul(cmulr(ZE, TS), cadd(cmulr(CSU1, -1), CSU3))), cmulr(cmulr(conjg(ZE), TS), HLOG));
   T = PI2 * (HIJ + 2.0 * EIL);
   ZE = ze(T);
   SUM = cadd(cadd(SUM, cmul(cmulr(ZE, TS), csub(CSU3, CSV2))), cmulr(cmulr(conjg(ZE), TS), H2LOG));
-  if (U.KODE > 0) return cdivr(cmulr(SUM, 30.0), 1.0 - Math.cos(2.0 * PI2 * EIL));
+  if (U.KODE > 0) return cdivr(cmulr(SUM, 30.0), 1.0 - libm.cos(2.0 * PI2 * EIL));
   return cmulr(SUM, 15.0);
 }
 
@@ -242,7 +243,7 @@ export function ech(C) {
   const U4 = PI2 * (T - TS), V4 = PI2 * (T + TS);
   const CSU1 = csz1(C, U1), CSV1 = csz1(C, V1), CSU2 = csz1(C, U2), CSV2 = csz1(C, V2);
   const CSUZP = csz1(C, UZP), CSVZP = csz1(C, VZP);
-  const ze = (t) => cx(Math.cos(t), Math.sin(t));
+  const ze = (t) => cx(libm.cos(t), libm.sin(t));
   const neg = (a) => cmulr(a, -1);
   let Z = cx(0.0, 0.0);
   let ZE = ze(PI2 * (EIL - HIJ));
@@ -253,12 +254,12 @@ export function ech(C) {
   Z = cadd(cadd(Z, cmul(conjg(ZE), cadd(neg(CSU1), CSVZP))), cmul(ZE, cadd(neg(CSV1), CSUZP)));
   ZE = ze(PI2 * (3.0 * EIL + HIJ));
   Z = cadd(cadd(Z, cmul(conjg(ZE), cadd(neg(CSU2), csz1(C, U4)))), cmul(ZE, cadd(neg(CSV2), csz1(C, V4))));
-  TS = 2.0 * Math.cos(PI2 * EIL);
+  TS = 2.0 * libm.cos(PI2 * EIL);
   ZE = ze(PI2 * HIJ);
   Z = cadd(cadd(Z, cmul(cmulr(conjg(ZE), TS), cadd(neg(CSV1), CSUZP))), cmul(cmulr(ZE, TS), cadd(neg(CSU1), CSVZP)));
   ZE = ze(PI2 * (2.0 * EIL + HIJ));
   Z = cadd(cadd(Z, cmul(cmulr(conjg(ZE), TS), csub(CSUZP, CSU2))), cmul(cmulr(ZE, TS), csub(CSVZP, CSV2)));
-  if (U.KODE > 0) return cdivr(cmulr(Z, 30.0), 1.0 - Math.cos(2.0 * PI2 * EIL));
+  if (U.KODE > 0) return cdivr(cmulr(Z, 30.0), 1.0 - libm.cos(2.0 * PI2 * EIL));
   return cmulr(Z, 15.0);
 }
 
@@ -270,11 +271,11 @@ function react(C, S) {
   const RHO2 = TERM * TERM;
   const CA = M.Z0 + SZ, CA1 = CA + M.H2, CA2 = CA - M.H2;
   const R = Math.sqrt(RHO2 + CA * CA), R1 = Math.sqrt(RHO2 + CA1 * CA1), R2 = Math.sqrt(RHO2 + CA2 * CA2);
-  const CR = Math.cos(K.PI2 * R) / R;
+  const CR = libm.cos(K.PI2 * R) / R;
   const FACX = 2.0 * M.CFAC * CR;
-  const CR1 = Math.cos(K.PI2 * R1) / R1, CR2 = Math.cos(K.PI2 * R2) / R2;
+  const CR1 = libm.cos(K.PI2 * R1) / R1, CR2 = libm.cos(K.PI2 * R2) / R2;
   return (((CR1 * CA1 + CR2 * CA2 - FACX * CA) * SY) / TERM + (FACX - CR1 - CR2) * SZ)
-    * Math.sin(K.PI2 * (M.H2 - Math.abs(S))) / S;
+    * libm.sin(K.PI2 * (M.H2 - Math.abs(S))) / S;
 }
 function resist(C, S) {
   const K = C.S.CON, M = C.S.MUT;
@@ -283,11 +284,11 @@ function resist(C, S) {
   const RHO2 = TERM * TERM;
   const CA = M.Z0 + SZ, CA1 = CA + M.H2, CA2 = CA - M.H2;
   const R = Math.sqrt(RHO2 + CA * CA), R1 = Math.sqrt(RHO2 + CA1 * CA1), R2 = Math.sqrt(RHO2 + CA2 * CA2);
-  const SR = Math.sin(K.PI2 * R) / R;
+  const SR = libm.sin(K.PI2 * R) / R;
   const FACR = 2.0 * M.CFAC * SR;
-  const SR1 = Math.sin(K.PI2 * R1) / R1, SR2 = Math.sin(K.PI2 * R2) / R2;
+  const SR1 = libm.sin(K.PI2 * R1) / R1, SR2 = libm.sin(K.PI2 * R2) / R2;
   return (((SR1 * CA1 + SR2 * CA2 - FACR * CA) * SY) / TERM + (FACR - SR1 - SR2) * SZ)
-    * Math.sin(K.PI2 * (M.H2 - Math.abs(S))) / S;
+    * libm.sin(K.PI2 * (M.H2 - Math.abs(S))) / S;
 }
 function agauss(C, f, H2) {
   const W = C.S.WAITS;
@@ -322,8 +323,8 @@ function agauss(C, f, H2) {
 function mutual(C) {
   const K = C.S.CON, M = C.S.MUT;
   const XCON = -0.1 * K.VOFL;
-  M.CT = Math.cos(M.RHI2);
-  M.PROD1 = -Math.sin(M.RHI2);
+  M.CT = libm.cos(M.RHI2);
+  M.PROD1 = -libm.sin(M.RHI2);
   M.X21 = 0.0;
   if (!(M.Y0 <= 0.005)) M.X21 = XCON * agauss(C, react, M.H2);
   M.R21 = XCON * agauss(C, resist, M.H2);
@@ -481,7 +482,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
   if (KOP === 12) return [H, 0.0];
   const WAVE = VOFL / FREQ;
   EFF = 0.0;
-  const Q = Math.sin(DELTA), T = Math.cos(DELTA);
+  const Q = libm.sin(DELTA), T = libm.cos(DELTA);
   const DIF = cx(ER, -60.0 * SIGMA * WAVE);
   const ACSQ = csqrt(csub(DIF, cx(T * T, 0)));
   const QPER = cdiv(csub(cmulr(DIF, Q), ACSQ), cadd(cmulr(DIF, Q), ACSQ));
@@ -498,16 +499,16 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
   let HWAVE = PI2 * X;
   const HQWAVE = 2.0 * HWAVE * Q;
   let RHI = PHI * D2R;
-  let SR = Math.sin(RHI), CR = Math.cos(RHI);
+  let SR = libm.sin(RHI), CR = libm.cos(RHI);
   const RETA = BETA * D2R;
-  let SB = Math.sin(RETA), CB = Math.cos(RETA);
+  let SB = libm.sin(RETA), CB = libm.cos(RETA);
   let lab;   // 615 (dB conversion) or 630 (return)
   switch (KOP) {
     case 1: {
       const TSC = 1.0 - T * SR * CB, TCS = T * CR * SB;
       const U1 = TSC - TCS, U2 = TSC + TCS;
-      const W1 = Math.cos(PSIH - HQWAVE), W3 = Math.cos(PSIV - HQWAVE);
-      RAIN = 3.20 * sq(CR * Math.sin(FAC * U1) * Math.sin(FAC * U2) / (U1 * U2))
+      const W1 = libm.cos(PSIH - HQWAVE), W3 = libm.cos(PSIV - HQWAVE);
+      RAIN = 3.20 * sq(CR * libm.sin(FAC * U1) * libm.sin(FAC * U2) / (U1 * U2))
         * (sq(CB - SR * T) * (CH * CH + 1.0 + 2.0 * CH * W1) + (SB * SB) * (CV * CV + 1.0 - 2.0 * CV * W3) * (Q * Q));
       EFF = -1.7;
       lab = 615; break;
@@ -516,13 +517,13 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       const DMPIO2 = Math.abs(DELTA - PIO2);
       RAIN = .00004;
       if (!(DMPIO2 <= 0.5 * D2R)) {
-        L.SFAC2 = Math.sin(FAC2);
-        L.CFAC2 = Math.cos(FAC2);
+        L.SFAC2 = libm.sin(FAC2);
+        L.CFAC2 = libm.cos(FAC2);
         const HQ = FAC2 * Q;
-        L.A = Math.cos(HQ) - L.CFAC2;
-        L.AS = Math.sin(HQ) - Q * L.SFAC2;
+        L.A = libm.cos(HQ) - L.CFAC2;
+        L.AS = libm.sin(HQ) - Q * L.SFAC2;
         if (KAS <= 1) {
-          L.FLOG = Math.log(FAC2);
+          L.FLOG = libm.log(FAC2);
           L.C2KEL = 2.0 * L.CFAC2 * L.CFAC2 - 1.0;
           L.S2KEL = 2.0 * L.CFAC2 * L.SFAC2;
           L.ZT = csz1(C, 4.0 * FAC2);
@@ -539,7 +540,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
           EFF = L.EFF17;
           break;
         }
-        const W3 = Math.cos(PSIV), W4 = Math.sin(PSIV);
+        const W3 = libm.cos(PSIV), W4 = libm.sin(PSIV);
         RAIN = 30.0 * (sq(L.A * (1.0 + CV * W3) + L.AS * CV * W4) + sq(L.A * CV * W4 + L.AS * (1.0 - CV * W3)))
           / (L.RIN * (T * T));
         RAIN = fmax(RAIN, .00004);
@@ -550,21 +551,21 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       lab = 615; break;
     }
     case 3: {
-      const SFAC = Math.sin(FAC), CFAC = Math.cos(FAC);
+      const SFAC = libm.sin(FAC), CFAC = libm.cos(FAC);
       MU.CFAC = CFAC;
-      const W1 = Math.cos(PSIH - HQWAVE), W3 = Math.cos(PSIV - HQWAVE);
+      const W1 = libm.cos(PSIH - HQWAVE), W3 = libm.cos(PSIV - HQWAVE);
       const CPHI = T * SB;
       const SPHI2 = 1. - CPHI * CPHI;
       RAIN = 0.0;
       if (SPHI2 === 0.0) { lab = 615; break; }
-      const GI = (Math.cos(FAC * CPHI) - CFAC) / SPHI2;
+      const GI = (libm.cos(FAC * CPHI) - CFAC) / SPHI2;
       const AA = Math.sqrt(1. + CV * CV - 2. * CV * W3) * GI;
       const BB = Math.sqrt(1. + CH * CH + 2. * CH * W1) * GI;
       if (KAS <= 1) {
         O.D1D[1] = 2.0 * HWAVE;
         O.D1D[2] = RATIO * FAC;
-        L.SFAC2 = Math.sin(FAC2);
-        L.CFAC2 = Math.cos(FAC2);
+        L.SFAC2 = libm.sin(FAC2);
+        L.CFAC2 = libm.cos(FAC2);
         for (let J = 1; J <= 2; J++) {
           let TT = Math.sqrt(O.D1D[J] * O.D1D[J] + FAC2 * FAC2);
           const UZ = TT - FAC2, VZ = TT + FAC2;
@@ -587,8 +588,8 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
     case 4: {
       RAIN = 0.0;
       if (EL1 < 0.25 || EL1 > 0.75) { lab = 615; break; }
-      const W1 = CH * Math.cos(PSIH - HQWAVE), W2 = CH * Math.sin(PSIH - HQWAVE);
-      const W3 = CV * Math.cos(PSIV - HQWAVE), W4 = CV * Math.sin(PSIV - HQWAVE);
+      const W1 = CH * libm.cos(PSIH - HQWAVE), W2 = CH * libm.sin(PSIH - HQWAVE);
+      const W3 = CV * libm.cos(PSIV - HQWAVE), W4 = CV * libm.sin(PSIV - HQWAVE);
       L.N = ftrunc(EX[2]);
       const N = L.N, NM1 = N - 1, NM2 = N - 2;
       L.NM1 = NM1;
@@ -647,9 +648,9 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       let ETR = 0.0, ETI = 0.0;
       const PR = -CB * PI2 * T;
       for (let J = 1; J <= L.N; J++) {
-        const CTK = Math.cos(PR * L.XK[J]), STK = Math.sin(PR * L.XK[J]);
-        const SIS = 1.0 / Math.sin(O.ELL[J]);
-        const TT = SIS * SIS * (Math.cos(O.ELL[J] * CPSI) - Math.cos(O.ELL[J]));
+        const CTK = libm.cos(PR * L.XK[J]), STK = libm.sin(PR * L.XK[J]);
+        const SIS = 1.0 / libm.sin(O.ELL[J]);
+        const TT = SIS * SIS * (libm.cos(O.ELL[J] * CPSI) - libm.cos(O.ELL[J]));
         ETR = ETR + TT * (L.CIX[J] * CTK - L.CIY[J] * STK);
         ETI = ETI + TT * (L.CIX[J] * STK + L.CIY[J] * CTK);
       }
@@ -661,15 +662,15 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
     case 5: {
       const TIP = 0.5 * EL1;
       if (TIP > X) return [floor, EFF];          // "TIP>H/WAVE" (printed, returns floor)
-      const CFAC = Math.cos(FAC);
+      const CFAC = libm.cos(FAC);
       MU.CFAC = CFAC;
       const SPHI2 = 1.0 - Q * Q;
       RAIN = 0.0;
       if (SPHI2 === 0.0) { lab = 615; break; }
-      const GI = (Math.cos(FAC * Q) - CFAC) / SPHI2;
-      const W3 = Math.cos(PSIV - HQWAVE);
+      const GI = (libm.cos(FAC * Q) - CFAC) / SPHI2;
+      const W3 = libm.cos(PSIV - HQWAVE);
       const ETETA1 = -T * GI * (1.0 + CV * W3);
-      let W4 = Math.sin(PSIV - HQWAVE);
+      let W4 = libm.sin(PSIV - HQWAVE);
       const ETETA2 = -T * GI * CV * W4;
       const HAC2 = HWAVE + HWAVE, HAC4 = HAC2 + HAC2;
       let AZH = csz1(C, HAC2);
@@ -677,8 +678,8 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       W4 = -AZH[1];
       AZH = csz1(C, HAC4);
       const W5 = AZH[0], W6 = -AZH[1];
-      let RIN = 60. * ((1. + Math.cos(HAC2)) * (GAMA + Math.log(HAC2) - W33) - 0.5 * Math.cos(HAC2)
-        * (GAMA + Math.log(HAC4) - W5) + Math.sin(HAC2) * (.5 * W6 - W4));
+      let RIN = 60. * ((1. + libm.cos(HAC2)) * (GAMA + libm.log(HAC2) - W33) - 0.5 * libm.cos(HAC2)
+        * (GAMA + libm.log(HAC4) - W5) + libm.sin(HAC2) * (.5 * W6 - W4));
       if (EL1 - 0.4 < 0) RIN = 800. * EL1 * EL1 * RINFR / 128.;
       const FMULT = 4. - XINTR * (SIGMA - 0.0001);
       RIN = 128. * FMULT * RIN / RINFR;
@@ -694,24 +695,24 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
     case 7: case 9: {
       let HT = EX[1] / WAVE;
       if (EX[1] < 0.0) HT = Math.abs(EX[1]);
-      const DELTAP = KOP === 7 ? Math.asin((HT - X) / EL1) : Math.asin((HT - X) / (2.0 * EL1));
-      const CDELP = Math.cos(DELTAP);
-      RHI = Math.asin(SR / CDELP);
-      CR = Math.cos(RHI);
-      SR = Math.sin(RHI);
+      const DELTAP = KOP === 7 ? libm.asin((HT - X) / EL1) : libm.asin((HT - X) / (2.0 * EL1));
+      const CDELP = libm.cos(DELTAP);
+      RHI = libm.asin(SR / CDELP);
+      CR = libm.cos(RHI);
+      SR = libm.sin(RHI);
       const CD = CB * CR + SB * SR, CS = CB * CR - SB * SR;
       const SS = SB * CR + CB * SR, SD = SB * CR - CB * SR;
       const SCP = T * CDELP, CCP = Q * CDELP;
-      const SDELP = Math.sin(DELTAP);
+      const SDELP = libm.sin(DELTAP);
       const SSP = T * SDELP, CSP = Q * SDELP;
       const U1 = 1.0 - (CSP + SCP * CD), U2 = 1.0 - (CSP + SCP * CS);
       const U3 = 1.0 - (-CSP + SCP * CD), U4 = 1.0 - (-CSP + SCP * CS);
       const CP5 = SSP + CCP * CD, CP6 = SSP + CCP * CS, CP7 = -SSP + CCP * CD, CP8 = -SSP + CCP * CS;
-      const W1 = Math.cos(PSIH - HQWAVE), W2 = Math.sin(PSIH - HQWAVE);
-      const W3 = Math.cos(PSIV - HQWAVE), W4 = Math.sin(PSIV - HQWAVE);
+      const W1 = libm.cos(PSIH - HQWAVE), W2 = libm.sin(PSIH - HQWAVE);
+      const W3 = libm.cos(PSIV - HQWAVE), W4 = libm.sin(PSIV - HQWAVE);
       const FU1 = FAC2 * U1, FU2 = FAC2 * U2, FU3 = FAC2 * U3, FU4 = FAC2 * U4;
-      const V1 = Math.sin(FU1), V2 = Math.sin(FU2), V3 = Math.sin(FU3), V4 = Math.sin(FU4);
-      let Z1 = Math.cos(FU1), Z2 = Math.cos(FU2), Z3 = Math.cos(FU3), Z4 = Math.cos(FU4);
+      const V1 = libm.sin(FU1), V2 = libm.sin(FU2), V3 = libm.sin(FU3), V4 = libm.sin(FU4);
+      let Z1 = libm.cos(FU1), Z2 = libm.cos(FU2), Z3 = libm.cos(FU3), Z4 = libm.cos(FU4);
       if (KOP === 9) {
         const A1 = 1.0 + Z1 * Z2 - V1 * V2 - Z1 - Z2;
         const B1 = -V1 * Z2 - Z1 * V2 + V1 + V2;
@@ -769,10 +770,10 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       let WH = WK * XH;
       if (XH < 0.0) WH = PI2 * Math.abs(XH);
       const WLH = WL + WH;
-      const SWL = Math.sin(WL), CWL = Math.cos(WL);
-      const SWLH = Math.sin(WLH);
+      const SWL = libm.sin(WL), CWL = libm.cos(WL);
+      const SWLH = libm.sin(WLH);
       const SWLH2 = SWLH * SWLH; void SWLH2;
-      const CWLH = Math.cos(WLH);
+      const CWLH = libm.cos(WLH);
       const RC = csqrt(rsub(1., csq(cmulr(WKOK2, CB))));
       const RV = cdiv(rsub(SB, cmul(WKOK2, RC)), radd(SB, cmul(WKOK2, RC)));
       const RH = cdiv(rsub(SB, cmul(WK2OK, RC)), radd(SB, cmul(WK2OK, RC)));
@@ -780,47 +781,47 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       PSIV = cang(C, RV);
       PSIH = cang(C, RH);
       const CPSIPH = CB * SPH;
-      const PSIPH = Math.acos(CPSIPH);
-      const SPSIPH = Math.sin(PSIPH);
+      const PSIPH = libm.acos(CPSIPH);
+      const SPSIPH = libm.sin(PSIPH);
       const SPSIPH2 = SPSIPH * SPSIPH;
       const WB = WH * SB;
-      const SWB = Math.sin(WB), CWB = Math.cos(WB);
+      const SWB = libm.sin(WB), CWB = libm.cos(WB);
       const A4 = CWL * CWB - SB * SWL * SWB - CWLH;
       const B4 = SB * SWL * CWB + CWL * SWB - SB * SWLH;
       const AB4 = Math.sqrt(A4 * A4 + B4 * B4);
-      const BP = AB4 !== 0.0 ? Math.atan2(B4, A4) : 0.0;
+      const BP = AB4 !== 0.0 ? libm.atan2(B4, A4) : 0.0;
       const WC = WL * CPSIPH;
-      const SWC = Math.sin(WC), CWC = Math.cos(WC);
+      const SWC = libm.sin(WC), CWC = libm.cos(WC);
       const A5 = CWC - CWL, B5 = SWC - CPSIPH * SWL;
       const AB5 = Math.sqrt(A5 * A5 + B5 * B5);
-      const BPP = AB5 !== 0.0 ? Math.atan2(B5, A5) : 0.0;
+      const BPP = AB5 !== 0.0 ? libm.atan2(B5, A5) : 0.0;
       const PARV = BPP + PSIV - 2. * WH * SB;
       const PARH = BPP + PSIH - 2. * WH * SB;
       let F2, F11, G2, G11;
       if (SPSIPH2 === 0.0) { F2 = 0.0; F11 = 0.0; G2 = 0.0; G11 = 0.0; }
       else {
         const DAB5 = AB5 * SPH * SB / SPSIPH2;
-        F11 = DAB5 * (Math.cos(BPP) - RVAB * Math.cos(PARV));
-        G11 = DAB5 * (Math.sin(BPP) - RVAB * Math.sin(PARV));
+        F11 = DAB5 * (libm.cos(BPP) - RVAB * libm.cos(PARV));
+        G11 = DAB5 * (libm.sin(BPP) - RVAB * libm.sin(PARV));
         const HAB5 = AB5 * CPH / SPSIPH2;
-        F2 = HAB5 * (Math.cos(BPP) + RHAB * Math.cos(PARH));
-        G2 = HAB5 * (Math.sin(BPP) + RHAB * Math.sin(PARH));
+        F2 = HAB5 * (libm.cos(BPP) + RHAB * libm.cos(PARH));
+        G2 = HAB5 * (libm.sin(BPP) + RHAB * libm.sin(PARH));
       }
       let F12, G12;
       if (CB === 0.0) { F12 = 0.0; G12 = 0.0; }
       else {
         const DAB4 = AB4 / CB;
-        F12 = -DAB4 * (Math.cos(BP) + RVAB * Math.cos(PSIV - BP));
-        G12 = -DAB4 * (Math.sin(BP) + RVAB * Math.sin(PSIV - BP));
+        F12 = -DAB4 * (libm.cos(BP) + RVAB * libm.cos(PSIV - BP));
+        G12 = -DAB4 * (libm.sin(BP) + RVAB * libm.sin(PSIV - BP));
       }
       const F1 = F11 + F12, G1 = G11 + G12;
       const G = 30. * (F1 * F1 + G1 * G1 + F2 * F2 + G2 * G2);
       const W2H = 2. * WH, W4H = 2. * W2H;
       const CI2 = csz1(C, W2H)[0], CI4 = csz1(C, W4H)[0];
-      const CIN2 = GAMA + Math.log(W2H) - CI2;
-      const CIN4 = GAMA + Math.log(W4H) - CI4;
+      const CIN2 = GAMA + libm.log(W2H) - CI2;
+      const CIN4 = GAMA + libm.log(W4H) - CI4;
       const SI2 = -csz1(C, W2H)[1], SI4 = -csz1(C, W4H)[1];
-      const CW2H = Math.cos(W2H), SW2H = Math.sin(W2H);
+      const CW2H = libm.cos(W2H), SW2H = libm.sin(W2H);
       const VRT = 30. * ((1 + CW2H) * CIN2 - 0.5 * CW2H * CIN4 - SW2H * (SI2 - 0.5 * SI4));
       let RIN = VRT;
       if (!(X >= 0.2)) RIN = 400. * X * X * RINTW / 16.;
@@ -828,17 +829,17 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       RIN = 16. * FMULT * RIN / RINTW;
       L.RIN = RIN;
       RAIN = G / RIN;
-      if (!(X > 0.20)) EFF = 20.0 * Math.log10(X * (6.335 + X * (67.95 - X * (693.0 - X * 1600.0))));
+      if (!(X > 0.20)) EFF = 20.0 * libm.log10(X * (6.335 + X * (67.95 - X * (693.0 - X * 1600.0))));
       lab = 615; break;
     }
     case 10:
       throw new FortranStop('Antenna type 10 not used for HFMUFES GAIN.');
     case 11: {
-      const CFAC2 = Math.cos(FAC2), SFAC2 = Math.sin(FAC2);
+      const CFAC2 = libm.cos(FAC2), SFAC2 = libm.sin(FAC2);
       L.CFAC2 = CFAC2; L.SFAC2 = SFAC2;
-      const W1 = Math.cos(PSIH - HQWAVE), W2 = Math.sin(PSIH - HQWAVE);
-      const W3 = Math.cos(PSIV - HQWAVE);
-      let W4 = Math.sin(PSIV - HQWAVE);
+      const W1 = libm.cos(PSIH - HQWAVE), W2 = libm.sin(PSIH - HQWAVE);
+      const W3 = libm.cos(PSIV - HQWAVE);
+      let W4 = libm.sin(PSIV - HQWAVE);
       const CRB = CR * CB * Q, SRT = SR * T, CBS = CR * SB, SRQ = Q * SR;
       const CPHI = SRQ + T * CR * CB;
       const SPHI2 = 1.0 - CPHI * CPHI;
@@ -849,16 +850,16 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       let ETHET1, ETHET2, EPHI1, EPHI2;
       if (SPHI2 === 0.0) { ETHET1 = 0.0; ETHET2 = 0.0; EPHI1 = 0.0; EPHI2 = 0.0; }
       else {
-        const CIG = (Math.cos(FAC2 * CPHI) - CFAC2) / SPHI2;
+        const CIG = (libm.cos(FAC2 * CPHI) - CFAC2) / SPHI2;
         EPHI1 = -CBS * CIG;
         ETHET1 = (CRB - SRT) * CIG;
-        const SIG = (Math.sin(FAC2 * CPHI) - CPHI * SFAC2) / SPHI2;
+        const SIG = (libm.sin(FAC2 * CPHI) - CPHI * SFAC2) / SPHI2;
         ETHET2 = (CRB - SRT) * SIG;
         EPHI2 = -CBS * SIG;
       }
       if (SPHIP2 !== 0.0) {
-        const CIGP = (Math.cos(FAC2 * CPHIP) - CFAC2) / SPHIP2;
-        const SIGP = (Math.sin(FAC2 * CPHIP) - CPHIP * SFAC2) / SPHIP2;
+        const CIGP = (libm.cos(FAC2 * CPHIP) - CFAC2) / SPHIP2;
+        const SIGP = (libm.sin(FAC2 * CPHIP) - CPHIP * SFAC2) / SPHIP2;
         ETHET1 = ETHET1 - (CRB + SRT) * CV * (W3 * CIGP - W4 * SIGP);
         ETHET2 = ETHET2 - (CRB + SRT) * CV * (W4 * CIGP + W3 * SIGP);
         EPHI1 = EPHI1 - CBS * CH * (W1 * CIGP - W2 * SIGP);
@@ -870,7 +871,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
         AZH = csz1(C, FAC4);
         const W33 = AZH[0];
         W4 = AZH[1];
-        L.FLOG = Math.log(FAC2) + GAMA;
+        L.FLOG = libm.log(FAC2) + GAMA;
         L.RIN = 30. * (0.5 * (L.FLOG - W5) + 0.6931471806 + CFAC2 * (CFAC2 * (L.FLOG - 2.0 * W33 + W5)
           - SFAC2 * (W6 - 2.0 * W4)));
       }
@@ -883,10 +884,10 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       break;
     }
     case 14: {
-      const CFAC = Math.cos(FAC);
+      const CFAC = libm.cos(FAC);
       MU.CFAC = CFAC;
-      const W1 = Math.cos(PSIH - HQWAVE), W2 = Math.sin(PSIH - HQWAVE);
-      const W3 = Math.cos(PSIV - HQWAVE), W4 = Math.sin(PSIV - HQWAVE);
+      const W1 = libm.cos(PSIH - HQWAVE), W2 = libm.sin(PSIH - HQWAVE);
+      const W3 = libm.cos(PSIV - HQWAVE), W4 = libm.sin(PSIV - HQWAVE);
       const TIP = 0.5 * EL1 * SR;
       if (TIP > X) throw new FortranStop(' TIP > X in HUMUFES GAIN calculations.');
       const CSB = CR * SB;
@@ -897,12 +898,12 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       let ETHETA1, EPHI1, ETHETA2, EPHI2;
       if (SPHI2 === 0.0) { ETHETA1 = 0; EPHI1 = 0; }
       else {
-        const GI = (Math.cos(FAC * CPHI) - CFAC) / SPHI2;
+        const GI = (libm.cos(FAC * CPHI) - CFAC) / SPHI2;
         ETHETA1 = (CSB * Q - SR * T) * GI;
         EPHI1 = CR * CB * GI;
       }
       if (SPHIP2 !== 0.0) {
-        const DI = (Math.cos(FAC * CPHIP) - CFAC) / SPHIP2;
+        const DI = (libm.cos(FAC * CPHIP) - CFAC) / SPHIP2;
         ETHETA1 = ETHETA1 - ((CSB * Q + SR * T) * DI * CV * W3);
         EPHI1 = EPHI1 + DI * CH * W1 * CR * CB;
         ETHETA2 = -(CSB * Q + SR * T) * DI * CV * W4;
@@ -931,20 +932,20 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
       lab = 615; break;
     }
     case 15: {
-      const W1 = Math.cos(PSIH), W2 = Math.sin(PSIH), W3 = Math.cos(PSIV), W4 = Math.sin(PSIV);
+      const W1 = libm.cos(PSIH), W2 = libm.sin(PSIH), W3 = libm.cos(PSIV), W4 = libm.sin(PSIV);
       const TT = Q * SR;
       const TS = 1.0 - T * CR * CB;
       const TT2 = TS + TT;
       const TS2 = FAC2 * TT2;
-      const STS4 = Math.sin(TS2) / TT2;
-      const CTS4 = (1.0 - Math.cos(TS2)) / TT2;
+      const STS4 = libm.sin(TS2) / TT2;
+      const CTS4 = (1.0 - libm.cos(TS2)) / TT2;
       const TT1 = TS - TT;
       const TS1 = FAC2 * TT1;
-      const STS1 = Math.sin(TS1), CTS1 = Math.cos(TS1);
+      const STS1 = libm.sin(TS1), CTS1 = libm.cos(TS1);
       const R1 = (1.0 - CTS1) / TT1;
       const FI1 = STS1 / TT1;
-      const R4 = (1.0 - CTS1) * Math.cos(FAC4 * SR * Q) + STS1 * Math.sin(FAC4 * SR * Q);
-      const FI4 = STS1 * Math.cos(FAC4 * SR * Q) - Math.sin(FAC4 * SR * Q) * (1.0 - CTS1);
+      const R4 = (1.0 - CTS1) * libm.cos(FAC4 * SR * Q) + STS1 * libm.sin(FAC4 * SR * Q);
+      const FI4 = STS1 * libm.cos(FAC4 * SR * Q) - libm.sin(FAC4 * SR * Q) * (1.0 - CTS1);
       const R2 = CTS4 * CTS1 + STS4 * STS1;
       const FI2 = CTS1 * STS4 - CTS4 * STS1;
       const F4C = (FI4 * CTS1 - R4 * STS1) / TT1;
@@ -971,7 +972,7 @@ export function mufesgan(C, KOP, KAS, TOAZ, YSIG, YEPS, YND, YNL, YNH, TEX, DELT
   }
   if (lab === 615) {
     if (RAIN <= rain_min) RAIN = rain_min;
-    RAIN = 10.0 * Math.log10(RAIN);
+    RAIN = 10.0 * libm.log10(RAIN);
     if (KOP === 2) RAIN = RAIN + H;
     if (KOP === 3 || KOP === 5) RAIN = RAIN + PHI;
     if (RAIN < floor) RAIN = floor;
@@ -1012,12 +1013,12 @@ function mufes17(C, L, p) {
     for (let J = 1; J <= 48; J++) {
       const P = DP * (XI[J] + 1.0);
       const RQ = PI2 * Math.sqrt(P * P + EL1 * EL1);
-      const PLOG = Math.log(P * CW);
+      const PLOG = libm.log(P * CW);
       const QQ = QU * P * PLOG;
       const EQ = ETA2 + QQ;
-      const TA = Math.atan2(EQ, ETA1);
-      DELR2 = DELR2 + (Math.cos(L.ALPHA - TA - 2. * RQ) + CFAC2 * CFAC2 * Math.cos(L.ALPHA - TA - 4. * PI * P)
-        - 2. * CFAC2 * Math.cos(L.ALPHA - TA - PI2 * P - RQ)) / Math.sqrt(ETA1 * ETA1 + EQ * EQ) * PLOG * DP * HH[J];
+      const TA = libm.atan2(EQ, ETA1);
+      DELR2 = DELR2 + (libm.cos(L.ALPHA - TA - 2. * RQ) + CFAC2 * CFAC2 * libm.cos(L.ALPHA - TA - 4. * PI * P)
+        - 2. * CFAC2 * libm.cos(L.ALPHA - TA - PI2 * P - RQ)) / Math.sqrt(ETA1 * ETA1 + EQ * EQ) * PLOG * DP * HH[J];
     }
     DELR2 = -120.0 * PI * cabs(L.ETA) / EX[2] * DELR2;
     L.RIN = L.RZERO + DELR1 + DELR2;
@@ -1027,14 +1028,14 @@ function mufes17(C, L, p) {
     const XX = L.CAYA / 2.0 * (XI[J] + 1.0);
     const TD = Math.sqrt(XX * XX + FAC2 * FAC2);
     const TS = onej(C, XX * T);
-    HRATIO = cadd(HRATIO, cmulr(cx(Math.cos(TD) - Math.cos(XX) * L.CFAC2, -Math.sin(TD) + Math.sin(XX) * L.CFAC2), HH[J] * TS));
+    HRATIO = cadd(HRATIO, cmulr(cx(libm.cos(TD) - libm.cos(XX) * L.CFAC2, -libm.sin(TD) + libm.sin(XX) * L.CFAC2), HH[J] * TS));
   }
   HRATIO = rsub(1.0, cdivr(cmulr(cmul(cmulr(HRATIO, L.CAYA), L.ETA), T), 120.0 * PI2 * L.A));
   L.RAIN17 = 0.0;
   if (!(Math.abs(HRATIO[0]) > 2. || Math.abs(HRATIO[1]) > 1.)) {
-    const BP = Math.atan2(L.AS, L.A);
-    const CAYVH = 1. + CV * CV + 2. * CV * Math.cos(PSIV - 2. * BP);
-    const TB = L.A / (T * Math.cos(BP));
+    const BP = libm.atan2(L.AS, L.A);
+    const CAYVH = 1. + CV * CV + 2. * CV * libm.cos(PSIV - 2. * BP);
+    const TB = L.A / (T * libm.cos(BP));
     const s = 30. / L.RIN * (TB * TB) * CAYVH;
     L.RAIN17 = cmul(cmulr(HRATIO, s), conjg(HRATIO))[0];
   }
@@ -1157,20 +1158,20 @@ function mufes6(C, L, p) {
     }
   }
   // label 355
-  const STHETA = Math.cos(DELTA);
+  const STHETA = libm.cos(DELTA);
   const CPSI = STHETA * SB;
   let AZV = cx(0, 0), AZH = cx(0, 0);
-  const CTHETAZ = Math.cos(THETAZ * D2R);
-  const SBZ = Math.sin(DELTAP * D2R);
+  const CTHETAZ = libm.cos(THETAZ * D2R);
+  const SBZ = libm.sin(DELTAP * D2R);
   let FACTOR = CELE;
   for (let M = 1; M <= NE; M++) {
     const EM = M;
     const ZM = X + (EM - 1.0) * DZ;
     if (M % NEE === 1 || NEE === 1) FACTOR = FACTOR * CELE;
     let TT = PI2 * ZM * (Q - CTHETAZ);
-    L.ZT = cx(Math.cos(TT), Math.sin(TT));
+    L.ZT = cx(libm.cos(TT), libm.sin(TT));
     TT = 2.0 * PI2 * ZM * Q;
-    const ZTR = cx(Math.cos(TT), -Math.sin(TT));
+    const ZTR = cx(libm.cos(TT), -libm.sin(TT));
     AZV = cadd(AZV, cmulr(cmul(L.ZT, rsub(1., cmul(QPER, ZTR))), FACTOR));
     AZH = cadd(AZH, cmulr(cmul(L.ZT, radd(1., cmul(QPAR, ZTR))), FACTOR));
   }
@@ -1183,24 +1184,24 @@ function mufes6(C, L, p) {
       if (N % NBB === 1 || NBB === 1) FACTOR = FACTOR * CBAY;
       const TT = PI2 * DY * (EN - 1.0);
       const TS = CPSI - STHETA * SBZ;
-      L.ZT = cx(Math.cos(TT * TS), Math.sin(TT * TS));
+      L.ZT = cx(libm.cos(TT * TS), libm.sin(TT * TS));
       AF = cadd(AF, cmulr(L.ZT, FACTOR));
     }
   }
-  let TT = Math.sin(PI2 * DX * STHETA * CB);
+  let TT = libm.sin(PI2 * DX * STHETA * CB);
   L.ZT = cmulr(cadd(cmul(cmulr(AZV, (SB * SB) * (Q * Q)), conjg(AZV)), cmul(cmulr(AZH, CB * CB), conjg(AZH))), TT * TT);
   const SPSI2 = 1.0 - CPSI * CPSI;
   L.RAIN6 = 0.0;
   if (SPSI2 === 0.0) return 615;
-  TT = (Math.cos(PI2 * U.EIL * CPSI) - Math.cos(PI2 * U.EIL)) / SPSI2;
+  TT = (libm.cos(PI2 * U.EIL * CPSI) - libm.cos(PI2 * U.EIL)) / SPSI2;
   const TRAIN = cdivr(cmulr(cmul(cmul(L.ZT, AF), conjg(AF)), TT * TT), L.RIN)[0];
   if (!(U.KODE < 0)) {
-    L.RAIN6 = 480.0 * sq(1.0 / Math.sin(PI2 * U.EIL)) * TRAIN;
+    L.RAIN6 = 480.0 * sq(1.0 / libm.sin(PI2 * U.EIL)) * TRAIN;
     return 615;
   }
   const CTU = cx(-0.0419290, +0.0461374), CTD = cx(-0.0184019, +0.0612938);
-  const CURNT = cadd(cadd(cx(Math.sin(PI2 * U.EIL), 0), cmulr(CTU, 1.0 - Math.cos(PI2 * U.EIL))),
-    cmulr(CTD, 1.0 - Math.cos(PI * U.EIL)));
+  const CURNT = cadd(cadd(cx(libm.sin(PI2 * U.EIL), 0), cmulr(CTU, 1.0 - libm.cos(PI2 * U.EIL))),
+    cmulr(CTD, 1.0 - libm.cos(PI * U.EIL)));
   L.RAIN6 = rdiv(480.0 * TRAIN, cmul(CURNT, conjg(CURNT)))[0];
   return 615;
 }
@@ -1215,7 +1216,7 @@ function mufes13(C, L, p) {
     L.N = ftrunc(EX[4]);
     const N = L.N;
     ELL[N] = FAC;
-    XK[N] = ELL[N] * (1.0 / Math.tan(EX[2] * D2R));
+    XK[N] = ELL[N] * (1.0 / libm.tan(EX[2] * D2R));
     O.NMX = N - 1;
     for (let II = 1; II <= O.NMX; II++) {
       const NII = N - II, NIP = NII + 1;
@@ -1226,16 +1227,16 @@ function mufes13(C, L, p) {
     const { TX, TY, YR, YI } = L;
     for (let I = 1; I <= O.NMX; I++) {
       const MID = I + 1;
-      if (I !== 1) YI[m2(I, I)] = -YZ * (1. / Math.tan(XK[MID] - XK[I]) + 1. / Math.tan(XK[I] - XK[I - 1]));
-      YI[m2(I, MID)] = -YZ / Math.sin(XK[MID] - XK[I]);
+      if (I !== 1) YI[m2(I, I)] = -YZ * (1. / libm.tan(XK[MID] - XK[I]) + 1. / libm.tan(XK[I] - XK[I - 1]));
+      YI[m2(I, MID)] = -YZ / libm.sin(XK[MID] - XK[I]);
       YI[m2(MID, I)] = YI[m2(I, MID)];
     }
-    YI[m2(1, 1)] = -YZ * (1.0 / Math.tan(XK[2] - XK[1]));
-    const COT = 1.0 / (YZ * (1.0 / Math.tan(ELL[N] / 2.0)));
+    YI[m2(1, 1)] = -YZ * (1.0 / libm.tan(XK[2] - XK[1]));
+    const COT = 1.0 / (YZ * (1.0 / libm.tan(ELL[N] / 2.0)));
     const ZTS = 0.0;
     const TA = ZTS * ZTS + COT * COT;
     const YRN = ZTS / TA;
-    YI[m2(N, N)] = -(COT / TA + YZ * (1.0 / Math.tan(XK[N] - XK[O.NMX])));
+    YI[m2(N, N)] = -(COT / TA + YZ * (1.0 / libm.tan(XK[N] - XK[O.NMX])));
     const CONST = 1.41421356237 / 177.0;
     for (let I = 1; I <= N; I++) {
       const JEND = I;
@@ -1295,14 +1296,14 @@ function mufes13(C, L, p) {
   CQ2 = 2.0 * CQ2;
   for (let J = 1; J <= L.N; J++) {
     const ARG5 = CQ2 * XK[J];
-    const CR5 = Math.cos(ARG5), SR5 = Math.sin(ARG5);
-    const CCB = Math.cos(XK[J] * CBETA) / Math.sin(ELL[J]);
-    const SCB = Math.sin(XK[J] * CBETA) / Math.sin(ELL[J]);
-    const TT = Math.cos(ELL[J] * CPSI) - Math.cos(ELL[J]);
+    const CR5 = libm.cos(ARG5), SR5 = libm.sin(ARG5);
+    const CCB = libm.cos(XK[J] * CBETA) / libm.sin(ELL[J]);
+    const SCB = libm.sin(XK[J] * CBETA) / libm.sin(ELL[J]);
+    const TT = libm.cos(ELL[J] * CPSI) - libm.cos(ELL[J]);
     const A = (L.CIX[J] * CCB - L.CIY[J] * SCB) * TT;
     const BB = (L.CIY[J] * CCB + L.CIX[J] * SCB) * TT;
-    const W1 = CH * Math.cos(PSIH - HQWAVE), W2 = CH * Math.sin(PSIH - HQWAVE);
-    const W3 = CV * Math.cos(PSIV - HQWAVE), W4 = CV * Math.sin(PSIV - HQWAVE);
+    const W1 = CH * libm.cos(PSIH - HQWAVE), W2 = CH * libm.sin(PSIH - HQWAVE);
+    const W3 = CV * libm.cos(PSIV - HQWAVE), W4 = CV * libm.sin(PSIV - HQWAVE);
     const Cc = 1.0 - (W3 * CR5 + W4 * SR5);
     const DD = W4 * CR5 - W3 * SR5;
     ETR = ETR + A * Cc + BB * DD;
@@ -1326,36 +1327,36 @@ function mufes16(p) {
   const FAK = PI2 * EL2;
   let HT = EX[4] / WAVE;
   if (EX[4] < 0.0) HT = Math.abs(EX[4]);
-  const DEL = Math.asin((HT - X) / (EL1 + EL2));
-  const W1 = CH * Math.cos(PSIH - HQWAVE), W2 = CH * Math.sin(PSIH - HQWAVE);
-  const W3 = CV * Math.cos(PSIV - HQWAVE), W4 = CV * Math.sin(PSIV - HQWAVE);
-  const CDEL = Math.cos(DEL), SDEL = Math.sin(DEL);
-  const SX1 = Math.sin(EX[1] * D2R);
-  const BP1 = Math.asin(SX1 / CDEL);
-  const CP1 = Math.cos(BP1), SP1 = Math.sin(BP1);
-  const SX2 = Math.sin(EX[2] * D2R);
-  const BP2 = Math.asin(SX2 / CDEL);
-  const CP2 = Math.cos(BP2), SP2 = Math.sin(BP2);
+  const DEL = libm.asin((HT - X) / (EL1 + EL2));
+  const W1 = CH * libm.cos(PSIH - HQWAVE), W2 = CH * libm.sin(PSIH - HQWAVE);
+  const W3 = CV * libm.cos(PSIV - HQWAVE), W4 = CV * libm.sin(PSIV - HQWAVE);
+  const CDEL = libm.cos(DEL), SDEL = libm.sin(DEL);
+  const SX1 = libm.sin(EX[1] * D2R);
+  const BP1 = libm.asin(SX1 / CDEL);
+  const CP1 = libm.cos(BP1), SP1 = libm.sin(BP1);
+  const SX2 = libm.sin(EX[2] * D2R);
+  const BP2 = libm.asin(SX2 / CDEL);
+  const CP2 = libm.cos(BP2), SP2 = libm.sin(BP2);
   const RP1M = ((CB * CP1 - SB * SP1) * CR + (SB * CP1 + CB * SP1) * SR) * CDEL;
   const RP2P = ((CB * CP2 - SB * SP2) * CR - (SB * CP2 + CB * SP2) * SR) * CDEL;
   const RM2M = ((CB * CP2 + SB * SP2) * CR + (SB * CP2 - CB * SP2) * SR) * CDEL;
   const RM1P = ((CB * CP1 + SB * SP1) * CR - (SB * CP1 - CB * SP1) * SR) * CDEL;
   const ARGL1 = FAC4 * SDEL * Q;
-  const SL1 = Math.sin(ARGL1);
+  const SL1 = libm.sin(ARGL1);
   const CL1 = Math.sqrt(1.0 - SL1 * SL1);
   const W1H1 = W1 * CL1 + W2 * SL1, W2H1 = W2 * CL1 - W1 * SL1;
   const W3H1 = W3 * CL1 + W4 * SL1, W4H1 = W4 * CL1 - W3 * SL1;
   const ARGL2 = 2.0 * FAK * SDEL * Q;
-  const SL2 = Math.sin(ARGL2);
+  const SL2 = libm.sin(ARGL2);
   const CL2 = Math.sqrt(1.0 - SL2 * SL2);
   const W1H2 = W1 * CL2 + W2 * SL2, W2H2 = W2 * CL2 - W1 * SL2;
   const W3H2 = W3 * CL2 + W4 * SL2, W4H2 = W4 * CL2 - W3 * SL2;
   const U1 = 1.0 - (Q * SDEL + T * RP1M), U2 = 1.0 - (Q * SDEL + T * RP2P);
   const U3 = 1.0 - (Q * SDEL + T * RM2M), U4 = 1.0 - (Q * SDEL + T * RM1P);
-  const C11 = Math.cos(FAC2 * U1), S11 = Math.sin(FAC2 * U1);
-  const C22 = Math.cos(FAK * U2), S22 = Math.sin(FAK * U2);
-  const C23 = Math.cos(FAK * U3), S23 = Math.sin(FAK * U3);
-  const C14 = Math.cos(FAC2 * U4), S14 = Math.sin(FAC2 * U4);
+  const C11 = libm.cos(FAC2 * U1), S11 = libm.sin(FAC2 * U1);
+  const C22 = libm.cos(FAK * U2), S22 = libm.sin(FAK * U2);
+  const C23 = libm.cos(FAK * U3), S23 = libm.sin(FAK * U3);
+  const C14 = libm.cos(FAC2 * U4), S14 = libm.sin(FAC2 * U4);
   const U1G = 1.0 / (1.0 + Q * SDEL - T * RP1M), U2G = 1.0 / (1.0 + Q * SDEL - T * RP2P);
   const U3G = 1.0 / (1.0 + Q * SDEL - T * RM2M), U4G = 1.0 / (1.0 + Q * SDEL - T * RM1P);
   const VR1 = (1.0 - C11) / U1, VI1 = S11 / U1, VR2 = (1.0 - C22) / U2, VI2 = S22 / U2;

@@ -118,8 +118,12 @@ The reference is `jawatson/voacapl` @ `c12a98b` (in `ref/`, untracked;
 `tools/make_oracles.sh` builds everything).
 
 - **Oracles.** `r4` is the program as shipped. `r8` is the float64 build.
-  `r8v`/`dbgv` are the r8 build linked against V8's own fdlibm (`ref/v8math`),
-  so `sin`, `log`, `exp`… return the same bits as node.
+  `r8v`/`dbgv` are the r8 build linked against V8's fdlibm (`ref/v8math`,
+  built without FMA contraction), so `sin`, `log`, `exp`, `pow`… return the
+  same bits as `engine/libm.js`, the engine's JavaScript port of that code.
+  The engine does not use `Math.sin` & co.: their last bit differs between
+  platforms, and libm.js gives the same bits everywhere
+  (`tests/libm.test.mjs`).
 - **State dumps.** `tools/commons.py` inventories every COMMON block. From
   that one inventory, a generated Fortran `DUMPST` and the JS
   `engine/state.js` dump identical state at the same checkpoints.

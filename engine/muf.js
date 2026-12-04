@@ -1,6 +1,7 @@
 // Layer MUFs and electron density profile.
 // Ports of voacapw/{curmuf (CURMUF_orig), lecden, gethp, bendy, pen, f2dis, xlin}.for
 import { ftrunc, ipow, fmax, fmin, aif } from './fortran.js';
+import * as libm from './libm.js';
 
 // ------------------------------------------------------------------ LECDEN
 // Electron density profile for sample area K -> HTR(1:50,1), FNSQ(1:50,1)
@@ -67,7 +68,7 @@ export function lecden(C, K) {
   const HEX = HI[1 + o] - XTAIL * YI[1 + o];
   const FNX = 1. - XTAIL * XTAIL;
   const ALP = 2. * (HI[1 + o] - HEX) / (FNX * YI[1 + o] * YI[1 + o]);
-  const FSQ = FNX * Math.exp(-ALP * (HEX - HD));
+  const FSQ = FNX * libm.exp(-ALP * (HEX - HD));
   HTR[1] = HD;
   HTR[5] = HEX;
   let HDIF = (HTR[5] - HTR[1]) * .25;
@@ -116,7 +117,7 @@ export function lecden(C, K) {
       FNE = FCE * (1. - Z * Z);
       lab = H - HEX < 0 ? 275 : 285;
     } else lab = 285;
-    if (lab === 275) FND = FCE * FSQ * Math.exp(ALP * (H - HD));
+    if (lab === 275) FND = FCE * FSQ * libm.exp(ALP * (H - HD));
     // label 285
     if (FI[2 + o] > 0 && HB1 - H <= 0 && H - HT1 <= 0) {
       if (LIN <= 0) {
@@ -212,13 +213,13 @@ export function bendy(C, I, K, F) {
   const R = C.S.RON, j = I + 3 * (K - 1);
   let X = F / R.FI[j];
   X = fmin(X, 0.999);
-  return 0.5 * X * R.YI[j] * Math.log((1. + X) / (1. - X));
+  return 0.5 * X * R.YI[j] * libm.log((1. + X) / (1. - X));
 }
 export function pen(C, I, K, F) {
   const R = C.S.RON, j = I + 3 * (K - 1);
   let X = F / R.FI[j];
   X = fmax(X, 1.001);
-  return R.YI[j] * Math.log((1. + X) / (X - 1.)) * X;
+  return R.YI[j] * libm.log((1. + X) / (X - 1.)) * X;
 }
 
 // ------------------------------------------------------------------ F2DIS
@@ -314,7 +315,7 @@ export function curmuf(C) {
   let FX2 = XT2 * FI[x(3, KS)];
   if (D.GCDKM - DZF < 0) {
     const A = -1. + 1. / XT2;
-    const BETA = 1. + A * Math.exp(-BEX * D.GCDKM / DZF);
+    const BETA = 1. + A * libm.exp(-BEX * D.GCDKM / DZF);
     FX2 = BETA * FX2;
     XT2 = XT2 * BETA;
   }
@@ -324,17 +325,17 @@ export function curmuf(C) {
   else { HTE = 104.25; HPE = 125.30; }
   let DELE = fmax(0.0, D.AMIND);
   let DEL = DELE * D2R;
-  let PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + HPE));
+  let PHE = libm.asin(RZ * libm.cos(DEL) / (RZ + HPE));
   let NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
   let PSI = D.GCDKM / (2. * RZ);
   let XHOPS = NHOPS + 1;
   PSI = PSI / XHOPS;
-  let CPSI = Math.cos(PSI);
-  let SPSI = Math.sin(PSI);
+  let CPSI = libm.cos(PSI);
+  let SPSI = libm.sin(PSI);
   let TANP = SPSI / (1. - CPSI + HPE / RZ);
-  PHE = Math.atan(TANP);
+  PHE = libm.atan(TANP);
   DEL = PIO2 - PHE - PSI;
-  let CDEL = Math.cos(DEL);
+  let CDEL = libm.cos(DEL);
   let SPHE = RZ * CDEL / (RZ + HTE);
   let SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
   M.EMUF[IT] = FXE * SECP;
@@ -357,16 +358,16 @@ export function curmuf(C) {
   }
   let DEL2 = fmax(0.0, D.AMIND);
   DEL = DEL2 * D2R;
-  PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + HP2));
+  PHE = libm.asin(RZ * libm.cos(DEL) / (RZ + HP2));
   NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
   XHOPS = NHOPS + 1;
   PSI = D.GCDKM / ((2. * RZ) * XHOPS);
-  CPSI = Math.cos(PSI);
-  SPSI = Math.sin(PSI);
+  CPSI = libm.cos(PSI);
+  SPSI = libm.sin(PSI);
   TANP = SPSI / (1. - CPSI + HP2 / RZ);
-  PHE = Math.atan(TANP);
+  PHE = libm.atan(TANP);
   DEL = PIO2 - PHE - PSI;
-  CDEL = Math.cos(DEL);
+  CDEL = libm.cos(DEL);
   SPHE = RZ * CDEL / (RZ + HT2);
   SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
   let FOB1 = FX2 * SECP;
@@ -381,9 +382,9 @@ export function curmuf(C) {
     const SPH = XFSQ * XMUT * XHP * (HT2 + 2. * (RZ + HT2) * XHP);
     HPX2 = HP2 + SPH;
     TANP = SPSI / (1. - CPSI + HPX2 / RZ);
-    PHE = Math.atan(TANP);
+    PHE = libm.atan(TANP);
     DEL = PIO2 - PHE - PSI;
-    CDEL = Math.cos(DEL);
+    CDEL = libm.cos(DEL);
     SPHE = RZ * CDEL / (RZ + HT2);
     SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
     FOB2 = FX2 * SECP;
@@ -416,17 +417,17 @@ export function curmuf(C) {
     const [HP1, HT1] = gethp(C, FX1);
     let DEL1 = fmax(0.0, D.AMIND);
     DEL = DEL1 * D2R;
-    PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + HP1));
+    PHE = libm.asin(RZ * libm.cos(DEL) / (RZ + HP1));
     NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
     PSI = D.GCDKM / (2. * RZ);
     XHOPS = NHOPS + 1;
     PSI = PSI / XHOPS;
-    CPSI = Math.cos(PSI);
-    SPSI = Math.sin(PSI);
+    CPSI = libm.cos(PSI);
+    SPSI = libm.sin(PSI);
     TANP = SPSI / (1. - CPSI + HP1 / RZ);
-    PHE = Math.atan(TANP);
+    PHE = libm.atan(TANP);
     DEL = PIO2 - PHE - PSI;
-    CDEL = Math.cos(DEL);
+    CDEL = libm.cos(DEL);
     SPHE = RZ * CDEL / (RZ + HT1);
     SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
     FOB1 = FX1 * SECP;
@@ -441,9 +442,9 @@ export function curmuf(C) {
       const SPH = XFSQ * XMUT * XHP * (HT1 + 2. * (RZ + HT1) * XHP);
       HPY2 = HP1 + SPH;
       TANP = SPSI / (1. - CPSI + HPY2 / RZ);
-      PHE = Math.atan(TANP);
+      PHE = libm.atan(TANP);
       DEL = PIO2 - PHE - PSI;
-      CDEL = Math.cos(DEL);
+      CDEL = libm.cos(DEL);
       SPHE = RZ * CDEL / (RZ + HT1);
       SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
       FOB2 = FX1 * SECP;
@@ -469,11 +470,11 @@ export function curmuf(C) {
   for (let k = 1; k <= R.KM; k++) {
     if (E.FS[x(2, k)] <= 0) continue;
     DEL = DELS * D2R;
-    PHE = Math.asin(RZ * Math.cos(DEL) / (RZ + E.HS[k]));
+    PHE = libm.asin(RZ * libm.cos(DEL) / (RZ + E.HS[k]));
     NHOPS = ftrunc(.5 * D.GCDKM / ((PIO2 - DEL - PHE) * RZ));
     HOP = NHOPS + 1;
     PSI = 0.5 * D.GCD / HOP;
-    const TDEL = (Math.cos(PSI) - RZ / (RZ + E.HS[k])) / Math.sin(PSI);
+    const TDEL = (libm.cos(PSI) - RZ / (RZ + E.HS[k])) / libm.sin(PSI);
     CDEL = 1. / Math.sqrt(1. + TDEL * TDEL);
     SPHE = RZ * CDEL / (RZ + E.HS[k]);
     SECP = 1. / Math.sqrt(1. - SPHE * SPHE);
@@ -490,7 +491,7 @@ export function curmuf(C) {
     M.AFMUF[4] = 0.0; M.NHOPMF[4] = 0; M.YFOT[4] = 0.0; M.YMUF[4] = 0.0;
     M.YHPF[4] = 0.0; M.SIGL[4] = 0.0; M.SIGU[4] = 0.0; M.ESMUF[IT] = 0.0;
   } else {
-    M.DELMUF[4] = Math.atan(TDELX) * R2D;
+    M.DELMUF[4] = libm.atan(TDELX) * R2D;
     M.HPMUF[4] = E.HS[KSX];
     M.HTMUF[4] = M.HPMUF[4];
     M.FVMUF[4] = E.FS[x(2, KSX)];

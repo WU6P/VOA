@@ -2,6 +2,7 @@
 // Ports of voacapw/{relbil, serprb, mpath}.for
 import { ftrunc, fmax, fmin } from './fortran.js';
 import { fnorml, pwrdb } from './noise.js';
+import * as libm from './libm.js';
 
 const TME = [0, 0.0, 0.1257, 0.2533, 0.3853, 0.5244, 0.6745, 0.8416, 1.0364, 1.2815, 1.6449];
 
@@ -61,25 +62,25 @@ export function relbil(C, IF, freq) {
     }
     for (let IM = 1; IM <= INUM; IM++) {
       let ZEXP = .1 * (AM.SIGPOW[IM] - AM.TLLOW[IM] - DXDSLW);
-      if (ZEXP > -10.) XDSLW = XDSLW + Math.pow(10., ZEXP);
+      if (ZEXP > -10.) XDSLW = XDSLW + libm.pow(10., ZEXP);
       ZEXP = .1 * (AM.SIGPOW[IM] - DXSIGS);
-      if (ZEXP > -10.) XSIGS = XSIGS + Math.pow(10., ZEXP);
+      if (ZEXP > -10.) XSIGS = XSIGS + libm.pow(10., ZEXP);
       ZEXP = .1 * (AM.SIGPOW[IM] + AM.TLHGH[IM] - DXDSUP);
-      if (ZEXP > -10.) XDSUP = XDSUP + Math.pow(10., ZEXP);
+      if (ZEXP > -10.) XDSUP = XDSUP + libm.pow(10., ZEXP);
       ZEXP = .1 * (AM.FLDST[IM] - DXFLD);
-      if (ZEXP > -10.) XFLD = XFLD + Math.pow(10., ZEXP);
+      if (ZEXP > -10.) XFLD = XFLD + libm.pow(10., ZEXP);
     }
     let SIGMED = -500.;
-    if (XSIGS > 0.) SIGMED = DXSIGS + 10. * Math.log10(XSIGS);
-    O.DBLOSL[IF] = XDSLW > 0. ? Math.abs(SIGMED - 10. * Math.log10(XDSLW) - DXDSLW) : 0.;
+    if (XSIGS > 0.) SIGMED = DXSIGS + 10. * libm.log10(XSIGS);
+    O.DBLOSL[IF] = XDSLW > 0. ? Math.abs(SIGMED - 10. * libm.log10(XDSLW) - DXDSLW) : 0.;
     if (O.DBLOSL[IF] < .2) O.DBLOSL[IF] = .2;
     if (O.DBLOSL[IF] > 30.) O.DBLOSL[IF] = 30.;
-    O.DBLOSU[IF] = XDSUP > 0. ? Math.abs(DXDSUP + 10. * Math.log10(XDSUP) - SIGMED) : 0.;
+    O.DBLOSU[IF] = XDSUP > 0. ? Math.abs(DXDSUP + 10. * libm.log10(XDSUP) - SIGMED) : 0.;
     if (O.DBLOSU[IF] < .2) O.DBLOSU[IF] = .2;
     if (O.DBLOSU[IF] > 30.) O.DBLOSU[IF] = 30.;
     O.DBW[IF] = SIGMED;
     const DELSIG = SIGMED - AM.SIGPOW[IR];
-    O.DBU[IF] = XFLD > 0. ? DXFLD + 10. * Math.log10(XFLD) : -500.;
+    O.DBU[IF] = XFLD > 0. ? DXFLD + 10. * libm.log10(XFLD) : -500.;
     O.SNDB[IF] = AM.SN[IR] + DELSIG;
     D.D10R = Math.sqrt(DU2 + O.DBLOSL[IF] * O.DBLOSL[IF]);
     D.D50R = O.SNDB[IF];

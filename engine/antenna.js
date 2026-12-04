@@ -9,6 +9,7 @@ import { unit } from './input.js';
 import { antinit2, antcal } from './ccir.js';
 import { ioninit, iongain } from './ioncap.js';
 import { mufesint, mufesgan } from './mufes.js';
+import * as libm from './libm.js';
 
 // ------------------------------------------------------------- DAZEL0
 // Great-circle azimuth (deg) and distance (km); double precision in Fortran.
@@ -44,24 +45,24 @@ export function dazel0(ZTLAT, ZTLON, ZRLAT, ZRLON) {
     let WLAT, ELAT;
     if (DELON - 0.0 <= 0) { WLAT = RLATS * DTOR; ELAT = TLATS * DTOR; }
     else { WLAT = TLATS * DTOR; ELAT = RLATS * DTOR; }
-    let SDLAT = Math.sin(0.5 * ADLAT * DTOR);
-    const SDLON = Math.sin(0.5 * ADLON * DTOR);
-    const SADLN = Math.sin(ADLON * DTOR);
-    const CWLAT = Math.cos(WLAT);
-    const CELAT = Math.cos(ELAT);
+    let SDLAT = libm.sin(0.5 * ADLAT * DTOR);
+    const SDLON = libm.sin(0.5 * ADLON * DTOR);
+    const SADLN = libm.sin(ADLON * DTOR);
+    const CWLAT = libm.cos(WLAT);
+    const CELAT = libm.cos(ELAT);
     const P = 2.0 * (SDLAT * SDLAT + SDLON * SDLON * CWLAT * CELAT);
     const SGC = Math.sqrt(P * (2.0 - P));
-    SDLAT = Math.sin(ELAT - WLAT);
-    const CWAZ = (2.0 * CELAT * Math.sin(WLAT) * SDLON * SDLON + SDLAT) / SGC;
+    SDLAT = libm.sin(ELAT - WLAT);
+    const CWAZ = (2.0 * CELAT * libm.sin(WLAT) * SDLON * SDLON + SDLAT) / SGC;
     const SWAZ = SADLN * CELAT / SGC;
-    const WAZ = Math.atan2(SWAZ, CWAZ) * RTOD;
-    const CEAZ = (2.0 * CWLAT * Math.sin(ELAT) * SDLON * SDLON - SDLAT) / SGC;
+    const WAZ = libm.atan2(SWAZ, CWAZ) * RTOD;
+    const CEAZ = (2.0 * CWLAT * libm.sin(ELAT) * SDLON * SDLON - SDLAT) / SGC;
     const SEAZ = SADLN * CWLAT / SGC;
-    let EAZ = Math.atan2(SEAZ, CEAZ) * RTOD;
+    let EAZ = libm.atan2(SEAZ, CEAZ) * RTOD;
     EAZ = 360.0 - EAZ;
     ZTAZ = DELON - 0.0 <= 0 ? EAZ : WAZ;
     const CGC = 1.0 - P;
-    GC = Math.atan2(SGC, CGC);
+    GC = libm.atan2(SGC, CGC);
     void DELHT;
   }
   return { az: ZTAZ, dgc: GC * RERTH };

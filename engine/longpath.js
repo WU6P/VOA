@@ -3,6 +3,7 @@
 // lngpat, convh, gettop, tabs, babs}.for
 import { fmt, ftrunc, fmax, fmin, aif } from './fortran.js';
 import { gain, pwrdb, prbmuf } from './noise.js';
+import * as libm from './libm.js';
 
 const x3 = (j, k) => j + 3 * (k - 1);
 const x45 = (i, k) => i + 45 * (k - 1);
@@ -72,7 +73,7 @@ export function settxr(C) {
       X.IMODE[x45(1, K)] = U.MODMUF;
     }
     const GYZK = G.GYZ[alex ? LX5[K] : K];             // Alex: GYZ(LX(K)), LX = 1,3,5
-    const BC = Math.pow(FREQ + GYZK, 1.98);
+    const BC = libm.pow(FREQ + GYZK, 1.98);
     const AC = 677.2 * G.ABIY[K];
     for (let IA = 1; IA <= 45; IA++) {
       const a = x45(IA, K);
@@ -83,23 +84,23 @@ export function settxr(C) {
       if (X.HPFLX[a] < 70.) continue;
       if (!alex && X.DELFX[a] < D.AMIND) continue;      // removed in SETTXR_alex
       const DEL = X.DELFX[a] * K0.D2R;
-      const CDEL = Math.cos(DEL);
+      const CDEL = libm.cos(DEL);
       if (!(R.FI[x3(1, K)] < X.FVFLX[a])) {
         let XNSQ;
         if (SD.HTLOSS <= X.HTFLX[a]) XNSQ = 10.2;
         else {
           const HNUX = 61. + 3. * (X.HTFLX[a] - 70.) / 18.;
-          XNSQ = SD.XNUZ * Math.exp(-2. * (HNUX - 60.) / SD.HNU);
+          XNSQ = SD.XNUZ * libm.exp(-2. * (HNUX - 60.) / SD.HNU);
         }
         const HEFF = fmin(100., X.HTFLX[a]);
         let SINP = K0.RZ * CDEL / (K0.RZ + HEFF);
         let SECP = 1. / Math.sqrt(1. - SINP * SINP);
         L.ANDVX[a] = SECP * AC / (BC + XNSQ);
         const XV = fmax(X.FVFLX[a] / R.FI[x3(1, K)], SD.XVE);
-        const ADX = SD.AFE + SD.BFE * Math.log(XV);
+        const ADX = SD.AFE + SD.BFE * libm.log(XV);
         SINP = K0.RZ * CDEL / (K0.RZ + X.HPFLX[a]);
         SECP = 1. / Math.sqrt(1. - SINP * SINP);
-        L.ADVX[a] = SECP * X.AFFLX[a] * (Math.pow(X.FVFLX[a] + GYZK, 1.98) + XNSQ) / (BC + XNSQ) + ADX;
+        L.ADVX[a] = SECP * X.AFFLX[a] * (libm.pow(X.FVFLX[a] + GYZK, 1.98) + XNSQ) / (BC + XNSQ) + ADX;
         L.AOFX[a] = 0.0;
       } else {
         const XNSQ = 10.2;
@@ -108,7 +109,7 @@ export function settxr(C) {
         L.ANDVX[a] = SECP * AC / (BC + XNSQ);
         SINP = K0.RZ * CDEL / (K0.RZ + X.HPFLX[a]);
         SECP = 1. / Math.sqrt(1. - SINP * SINP);
-        L.ADVX[a] = SECP * X.AFFLX[a] * (Math.pow(X.FVFLX[a] + GYZK, 1.98) + XNSQ) / (BC + XNSQ);
+        L.ADVX[a] = SECP * X.AFFLX[a] * (libm.pow(X.FVFLX[a] + GYZK, 1.98) + XNSQ) / (BC + XNSQ);
         L.AOFX[a] = 0.0;
         if (E.FS[x3(2, K)] > 0.) {
           let FSDEAD = Y.IFOB[xfob(1, 3, K)];
@@ -120,7 +121,7 @@ export function settxr(C) {
           let P = prbmuf(C, FMHZ, ESD, U.YMUF[4], 4);
           P = fmax(.1, P);
           P = fmin(.9, P);
-          L.AOFX[a] = -10. * Math.log10(1. - P);
+          L.AOFX[a] = -10. * libm.log10(1. - P);
         }
       }
       let Yg = 0.0;
@@ -135,7 +136,7 @@ export function settxr(C) {
       CPHET = Math.sqrt(CPHET);
       const IS = U.MODMUF;
       const PROS = prbmuf(C, FREQ, U.YMUF[IS], U.YMUF[IS], IS);
-      const XLS = -10. * Math.log10(PROS) / CPHET;
+      const XLS = -10. * libm.log10(PROS) / CPHET;
       if ((S.INFORM.INFO & 2) > 0) {
         C.w99('(2(A,I2),A,2F7.2,A,2F7.2)', ' "SETTXR" LAY=', IS, '  IA=', IA, '  FRQ,YMUF=', FREQ, U.YMUF[IS],
           '   MD OTMs,OTM=', XLS, XLS * CPHET);
@@ -239,13 +240,13 @@ export function seltxr(C) {
 // returns [CH, PTOT]
 export function convh(C, GD, PHE, DEL, HP, RAY) {
   const K0 = C.S.CON;
-  const DENOM = fmax(Math.abs(Math.sin(GD)), .000001);
+  const DENOM = fmax(Math.abs(libm.sin(GD)), .000001);
   const PSI = K0.PIO2 - DEL - PHE;
   let GM = GD - 2. * PSI;
   GM = fmax(GM, 0.001);
   const PTOT = 2. * RAY + (K0.RZ + HP) * GM;
-  const SMALLC = (PTOT / K0.RZ) * Math.cos(DEL) / DENOM;
-  let CH = 10. * Math.log10(SMALLC);
+  const SMALLC = (PTOT / K0.RZ) * libm.cos(DEL) / DENOM;
+  let CH = 10. * libm.log10(SMALLC);
   CH = fmin(CH, 15.);
   return [CH, PTOT];
 }
@@ -254,7 +255,7 @@ export function convh(C, GD, PHE, DEL, HP, RAY) {
 export function gettop(C, DIKM) {
   const S = C.S, R = S.RON, K0 = S.CON, FREQ = S.FRQ.FREQ;
   const DEL = S.LPATH.DELOPT * K0.D2R;
-  const RCOSD = K0.RZ * Math.cos(DEL);
+  const RCOSD = K0.RZ * libm.cos(DEL);
   const FPE = [0, 0, 0, 0];
   for (let JF = 1; JF <= 3; JF++) {
     const HT = R.HI[x3(1, JF)];
@@ -279,11 +280,11 @@ export function tabs(C, DEL, HP, DM) {
   const S = C.S, K0 = S.CON, FREQ = S.FRQ.FREQ;
   if (DM <= 0 || HP - 70. <= 0) return 1000.;
   const XI = 0.1;
-  const AB = 10.2 + Math.pow(FREQ + S.GEOG.GYZ[3], 1.98);
+  const AB = 10.2 + libm.pow(FREQ + S.GEOG.GYZ[3], 1.98);
   let AM = 677.2 * XI / AB;
-  const RCOSD = K0.RZ * Math.cos(DEL);
+  const RCOSD = K0.RZ * libm.cos(DEL);
   let SPHE = RCOSD / (K0.RZ + HP);
-  const PHE = Math.atan(SPHE / Math.sqrt(1. - SPHE * SPHE));
+  const PHE = libm.atan(SPHE / Math.sqrt(1. - SPHE * SPHE));
   const PSI = K0.PIO2 - PHE - DEL;
   const XMHOP = .5 * DM / PSI;
   SPHE = RCOSD / (K0.RZ + 100.);
@@ -297,11 +298,11 @@ export function babs(C, DEL, HP, DF) {
   const S = C.S, K0 = S.CON, FREQ = S.FRQ.FREQ;
   if (DF <= 0 || HP - 70. < 0) return 1000.;
   let AF = S.SIGD.ACAV;
-  const AB = 10.2 + Math.pow(FREQ + S.GEOG.GYZ[3], 1.98);
+  const AB = 10.2 + libm.pow(FREQ + S.GEOG.GYZ[3], 1.98);
   AF = 677.2 * AF / AB;
-  const RCOSD = K0.RZ * Math.cos(DEL);
+  const RCOSD = K0.RZ * libm.cos(DEL);
   let SPHE = RCOSD / (K0.RZ + HP);
-  const PHE = Math.atan(SPHE / Math.sqrt(1. - SPHE * SPHE));
+  const PHE = libm.atan(SPHE / Math.sqrt(1. - SPHE * SPHE));
   const PSI = K0.PIO2 - PHE - DEL;
   const XMHOP = .5 * DF / PSI;
   SPHE = RCOSD / (K0.RZ + 100.);
@@ -321,14 +322,14 @@ export function lngpat(C) {
   const t = (i) => x45(i, 1), r = (i) => x45(i, R2);
   const DEL = .5 * K0.D2R * (X.DELFX[t(L1)] + X.DELFX[r(L2)]);
   const HPX = .5 * (X.HPFLX[t(L1)] + X.HPFLX[r(L2)]);
-  const RCOSD = K0.RZ * Math.cos(DEL);
+  const RCOSD = K0.RZ * libm.cos(DEL);
   const SPHE = RCOSD / (K0.RZ + HPX);
-  const PHE = Math.atan(SPHE / Math.sqrt(1. - SPHE * SPHE));
+  const PHE = libm.atan(SPHE / Math.sqrt(1. - SPHE * SPHE));
   const DT = .5 * X.GDFLX[t(L1)] / K0.RZ;
   const DR = .5 * X.GDFLX[r(L2)] / K0.RZ;
-  const RAY = K0.RZ * Math.cos(PHE + DEL) / SPHE;
+  const RAY = K0.RZ * libm.cos(PHE + DEL) / SPHE;
   const [CH, PTOT] = convh(C, D.GCD, PHE, DEL, HPX, RAY);
-  const FREE = 36.58 + 20. * Math.log10(.6214 * PTOT * FREQ) - CH;
+  const FREE = 36.58 + 20. * libm.log10(.6214 * PTOT * FREQ) - CH;
   const DI = D.GCD - DT - DR;
   const DIKM = DI * K0.RZ;
   let DM, AMx, AF, DF;
@@ -369,18 +370,18 @@ export function lngpat(C) {
   AM.ABPS[1] = (L.ANDVX[t(L1)] + L.ANDVX[r(L2)]) * .5;
   AM.OBF[1] = (L.AOFX[t(L1)] + L.AOFX[r(L2)]) * .5;
   AM.SIGPOW[1] = pwrdb(C, FREQ) - TLOSL;
-  AM.FLDST[1] = 107.2 + pwrdb(C, FREQ) + 20. * Math.log10(FREQ) - TLOSL - AM.RGAIN[1];
+  AM.FLDST[1] = 107.2 + pwrdb(C, FREQ) + 20. * libm.log10(FREQ) - TLOSL - AM.RGAIN[1];
   AM.SN[1] = AM.SIGPOW[1] - A.RCNSE - AM.EFF[1];
   let ITRY = 1;
   let IS = AM.NMODE[1];
   let DSLFF = 0, DSUFF = 0;
   for (;;) {
     let P = prbmuf(C, FREQ, U.YMUF[IS], U.YMUF[IS], IS);
-    const ZLMUF = -10. * Math.log10(P);
+    const ZLMUF = -10. * libm.log10(P);
     P = prbmuf(C, FREQ, U.YFOT[IS], U.YFOT[IS], IS);
-    const ZLFOT = -10. * Math.log10(P);
+    const ZLFOT = -10. * libm.log10(P);
     P = prbmuf(C, FREQ, U.YHPF[IS], U.YHPF[IS], IS);
-    const ZLHPF = -10. * Math.log10(P);
+    const ZLHPF = -10. * libm.log10(P);
     const CPR = U.FVMUF[IS] / U.YMUF[IS];
     SD.DSLF = (ZLFOT - ZLMUF) / CPR;
     SD.DSUF = (ZLMUF - ZLHPF) / CPR;

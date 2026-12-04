@@ -3,6 +3,7 @@
 // first 10 columns name the card.
 import { readFmt, fmt, nint, ftrunc, FortranStop } from './fortran.js';
 import { rdciraf, parseZones, zonesToTP } from './ciraf.js';
+import * as libm from './libm.js';
 
 // --- virtual sequential files ------------------------------------------------
 // A unit is {lines: [...], i: next record}.  Writes append to lines.
@@ -273,7 +274,7 @@ export function decred(C) {
         A.IATS[iantr] = iat;
         if (iat === 1) {
           if (P.PWRKW[iantr] <= 0) P.PWRKW[iantr] = 1;
-          P.PWRDBA[iantr] = 30 + 10 * Math.log10(P.PWRKW[iantr]);
+          P.PWRDBA[iantr] = 30 + 10 * libm.log10(P.PWRKW[iantr]);
         }
         if (iantr > A.NUMANTS) A.NUMANTS = iantr;
         void minfreq; void maxfreq;
